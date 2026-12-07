@@ -185,7 +185,7 @@ footer a{color:inherit}
       <button type="button" class="catalog-refresh" onclick="window.location.reload()">↻ Обновить страницу</button>
       <span class="catalog-refresh-note">Перезагружает каталог. Цены и ассортимент в таблицах обновляются только после проверки и внесения новых данных.</span>
     </div>
-    <p>Шесть магазинов в каталоге: SportSpar, CORSO, H&amp;M Germany, adidas Germany, Outlet46 и Zara.</p>
+    <p>Семь магазинов в каталоге: SportSpar, CORSO, H&amp;M Germany, adidas Germany, Outlet46, Zara и Lidl Germany.</p>
   </header>
   <main class="home-main">
     <section class="catalog-update-panel" aria-labelledby="catalog-update-title">
@@ -242,6 +242,13 @@ footer a{color:inherit}
         <a class="store-button" href="/sale_de/zara/">Открыть страницу Zara</a>
         <a class="plain-link" href="https://www.zara.com/de/" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
       </article>
+      <article class="store-card">
+        <div class="store-mark" style="color:#0050aa">LIDL</div>
+        <h2>Lidl Германия</h2>
+        <p>Техника, товары для дома, одежда, спорт, сад и другие товары со скидками более 50%.</p>
+        <a class="store-button" href="/sale_de/lidl/">Открыть каталог Lidl</a>
+        <a class="plain-link" href="https://www.lidl.de/" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
+      </article>
     </div>
     <p class="home-footnote">Сайты принадлежат разным магазинам. Цены, ассортимент, условия заказа и доставки определяются каждым магазином отдельно.</p>
   </main>
@@ -251,7 +258,7 @@ footer a{color:inherit}
 (async function loadStoreCheckStatus(){
   const target = document.getElementById('catalog-store-status');
   if (!target) return;
-  const labels = {'SportSpar':'SportSpar','CORSO':'CORSO','H&M Germany':'H&M Германия','adidas Germany':'adidas Германия','Outlet46':'Outlet46','Zara Germany':'Zara Германия'};
+  const labels = {'SportSpar':'SportSpar','CORSO':'CORSO','H&M Germany':'H&M Германия','adidas Germany':'adidas Германия','Outlet46':'Outlet46','Zara Germany':'Zara Германия','Lidl Germany':'Lidl Германия'};
   try {
     const response = await fetch('./store-status.json?ts=' + Date.now(), {cache:'no-store'});
     if (!response.ok) throw new Error('HTTP ' + response.status);
