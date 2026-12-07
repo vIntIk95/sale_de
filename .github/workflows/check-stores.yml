@@ -7,7 +7,6 @@ on:
       - ".github/workflows/check-stores.yml"
       - "scripts/update_cyberport.py"
       - "cyberport/index.html"
-      - "cyberport/cyberport-products.json"
   schedule:
     - cron: "17 5 * * *"
 
