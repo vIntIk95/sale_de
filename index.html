@@ -86,6 +86,19 @@ footer a{color:inherit}
 .adidas-price{font-weight:800;color:#c52e29}
 .adidas-price del{font-size:13px;font-weight:500;color:#7b8492;margin-left:5px}
 .adidas-off{font-size:13px;font-weight:800;color:#c52e29}
+
+.catalog-update-panel{background:#fff;border:1px solid #e3e7ed;border-radius:14px;padding:18px;margin:0 0 18px;box-shadow:0 3px 14px #17202b0a}
+.catalog-update-panel h2{margin:0 0 6px;font-size:19px}
+.catalog-update-panel p{margin:0 0 12px;color:#667085;font-size:14px}
+.catalog-update-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.catalog-run-button{display:inline-block;background:#c52e29;color:#fff;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:750}
+.catalog-run-button:hover{background:#a9231f}
+.catalog-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.catalog-status{padding:9px 11px;background:#f8fafc;border:1px solid #e8ecf1;border-radius:9px;font-size:13px}
+.catalog-status b{display:block;color:#182230;margin-bottom:2px}
+.catalog-status.ok{border-color:#b7dfc5;background:#f1faf4}
+.catalog-status.bad{border-color:#f0c3c0;background:#fff5f4}
+.catalog-update-note{display:block;color:#667085;font-size:12px;margin-top:8px}
 </style></head>
 <body>
 
@@ -96,6 +109,17 @@ footer a{color:inherit}
     <p>Каталог скидок SportSpar и быстрый переход в ассортимент CORSO, H&amp;M Germany и adidas Germany — всё на одной стартовой странице.</p>
   </header>
   <main class="home-main">
+    <section class="catalog-update-panel" aria-labelledby="catalog-update-title">
+      <h2 id="catalog-update-title">Проверка магазинов</h2>
+      <p>Показываем, когда GitHub Actions в последний раз проверил доступность официальных страниц магазинов.</p>
+      <div id="catalog-store-status" class="catalog-status-grid" aria-live="polite">
+        <div class="catalog-status">Загружаем последний отчёт…</div>
+      </div>
+      <div class="catalog-update-actions">
+        <a class="catalog-run-button" href="https://github.com/vIntIk95/sale_de/actions/workflows/check-stores.yml" target="_blank" rel="noopener">Запустить проверку ↗</a>
+      </div>
+      <span class="catalog-update-note">После перехода в GitHub нажмите «Run workflow». Проверка доступности не подтверждает цены и наличие товаров; таблицы пока не меняются автоматически.</span>
+    </section>
     <div class="store-grid">
       <article class="store-card">
         <div class="store-mark">SPORTSPAR</div>
@@ -573,4 +597,40 @@ footer a{color:inherit}
 </main>
 <footer>Источник исходной подборки: раздел <a href="https://www.sportspar.de/aktionen" target="_blank" rel="noopener">акций SportSpar</a>. Перед покупкой проверьте актуальную цену, скидку и наличие размеров.</footer>
 </section>
+
+<script>
+(async function loadStoreCheckStatus(){
+  const target = document.getElementById('catalog-store-status');
+  if (!target) return;
+  const labels = {
+    'SportSpar':'SportSpar',
+    'CORSO':'CORSO',
+    'H&M Germany':'H&M Германия',
+    'adidas Germany':'adidas Германия',
+    'Outlet46':'Outlet46'
+  };
+  try {
+    const response = await fetch('./store-status.json?ts=' + Date.now(), {cache:'no-store'});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const report = await response.json();
+    if (!report.stores || !report.stores.length) {
+      target.innerHTML = '<div class="catalog-status">Проверка ещё не запускалась. Нажмите «Запустить проверку».</div>';
+      return;
+    }
+    target.innerHTML = report.stores.map(item => {
+      const cls = item.ok ? 'ok' : 'bad';
+      const state = item.ok ? 'Страница отвечает' : 'Ошибка доступа';
+      return '<div class="catalog-status ' + cls + '"><b>' + (labels[item.store] || item.store) + '</b>' + state + '</div>';
+    }).join('');
+    const note = document.querySelector('.catalog-update-note');
+    if (note && report.checked_at) {
+      const date = new Date(report.checked_at);
+      note.textContent = 'Последняя проверка: ' + date.toLocaleString('ru-RU') + '. ' + (report.note || '');
+    }
+  } catch (error) {
+    target.innerHTML = '<div class="catalog-status bad">Не удалось загрузить отчёт. Возможно, проверка ещё не запускалась.</div>';
+  }
+})();
+</script>
+
 </body></html>
