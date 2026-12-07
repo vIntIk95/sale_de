@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SportSpar — каталог скидок выше 50%</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f4f6f8;color:#182230;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:#121c27;color:#fff;padding:28px max(18px,calc((100vw - 1000px)/2))}
+.kicker{color:#ffb4ad;font-size:12px;font-weight:700;letter-spacing:.13em}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:9px 0}
+header p{color:#cbd5e1;margin:0;max-width:760px}
+main{max-width:1000px;margin:22px auto;padding:0 16px}
+.note{background:#fff7e6;border:1px solid #f1d8a7;color:#674d19;padding:13px 15px;border-radius:10px;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+nav a{display:inline-block;background:#fff;border:1px solid #e1e5eb;border-radius:999px;padding:8px 12px;text-decoration:none;color:#344054;font-size:14px}
+.category{margin:25px 0 30px;scroll-margin-top:12px}
+h2{font-size:21px;margin:0 0 10px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.count{font-size:12px;font-weight:500;color:#667085;background:#e9edf2;padding:3px 8px;border-radius:999px}
+.products{background:#fff;border:1px solid #e3e7ed;border-radius:12px;overflow:hidden}
+.product{padding:13px 15px;border-bottom:1px solid #edf0f3}
+.product:last-child{border-bottom:0}
+.product-main{display:flex;gap:8px;align-items:flex-start}
+.number{color:#98a2b3;flex:0 0 24px}
+.product-name{color:#182230;font-weight:650;text-decoration:underline;text-decoration-color:#c3cad4;text-underline-offset:3px;overflow-wrap:anywhere}
+.product-name:active{color:#b72f2b}
+.facts{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:7px 0 0 32px;font-size:14px}
+.discount{color:#c52e29;font-weight:800}
+.price{font-weight:750}
+.old{color:#7b8492;text-decoration:line-through}
+footer{max-width:1000px;margin:22px auto 38px;padding:0 16px;color:#667085;font-size:13px}
+footer a{color:inherit}
+@media(min-width:700px){.product{display:flex;align-items:center;justify-content:space-between;gap:18px}.facts{margin:0;flex:0 0 auto}}
+@media(max-width:480px){header{padding:26px 18px}main{padding:0 12px}.note{font-size:13px}nav a{font-size:13px;padding:7px 10px}h2{font-size:19px}.product{padding:12px}.facts{gap:10px;margin-left:32px}}
+
+.home-hero,.corso-hero{background:#121c27;color:#fff;padding:34px max(18px,calc((100vw - 1000px)/2))}
+.home-hero p,.corso-hero p{color:#cbd5e1;max-width:760px;margin:0}
+.home-main,.corso-main{max-width:1000px;margin:24px auto;padding:0 16px}
+.store-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.store-card{background:#fff;border:1px solid #e3e7ed;border-radius:16px;padding:22px;display:flex;flex-direction:column;min-height:245px;box-shadow:0 3px 14px #17202b0a}
+.store-mark{font-size:12px;letter-spacing:.16em;font-weight:850;color:#c52e29}
+.corso-mark{color:#285f9e}
+.store-card h2{margin:12px 0 5px}
+.store-card p{color:#667085;margin:0 0 18px}
+.store-button{display:block;text-align:center;background:#17202b;color:#fff;text-decoration:none;padding:12px 14px;border-radius:10px;font-weight:700;margin-top:auto}
+.plain-link{display:block;text-align:center;color:#475467;margin-top:12px;font-size:14px}
+.home-footnote{font-size:13px;color:#667085;margin-top:18px}
+.corso-page{background:#f4f6f8}
+.back-link{display:inline-block;margin:0 0 18px;color:#344054}
+.corso-warning{background:#fff7e6;border:1px solid #f1d8a7;color:#674d19;padding:14px 16px;border-radius:11px;font-size:14px;margin-bottom:18px}
+.corso-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.corso-links a{display:flex;flex-direction:column;gap:4px;padding:16px;background:#fff;border:1px solid #e3e7ed;border-radius:12px;text-decoration:none;color:#182230}
+.corso-links a b{text-decoration:underline;text-decoration-color:#c3cad4;text-underline-offset:3px}
+.corso-links a span{font-size:13px;color:#667085}
+.corso-source{font-size:14px;color:#667085;margin-top:18px}
+#sportspar{scroll-margin-top:12px}
+@media(max-width:480px){.home-hero,.corso-hero{padding:27px 18px}.home-main,.corso-main{padding:0 12px}.store-card{padding:18px}}
+
+
+.corso-discounts{margin:22px 0 26px}
+.corso-discounts h2{font-size:21px;margin:0 0 8px}
+.corso-discount-intro,.corso-discount-caveat{font-size:14px;color:#667085}
+.corso-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e3e7ed;border-radius:12px}
+.corso-table{width:100%;border-collapse:collapse;min-width:420px}
+.corso-table th,.corso-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #edf0f3}
+.corso-table th{background:#f8fafc;color:#475467;font-size:13px}
+.corso-table tr:last-child td{border-bottom:0}
+.corso-table td:nth-child(2){font-weight:750;color:#c52e29}
+.corso-table a{color:#182230}
+
+.corso-discounts{margin:22px 0 26px}
+.corso-discounts h2{font-size:21px;margin:0 0 8px}
+.corso-discount-intro,.corso-discount-caveat{font-size:14px;color:#667085}
+.corso-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e3e7ed;border-radius:12px}
+.corso-table{width:100%;border-collapse:collapse;min-width:420px}
+.corso-table th,.corso-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #edf0f3}
+.corso-table th{background:#f8fafc;color:#475467;font-size:13px}
+.corso-table tr:last-child td{border-bottom:0}
+.corso-table td:nth-child(2){font-weight:750;color:#c52e29}
+.corso-table a{color:#182230}
+.corso-discount-total{font-weight:700;color:#c52e29}
+.corso-action-button{display:block;text-align:center;background:#17202b;color:#fff!important;text-decoration:none;padding:12px 14px;border-radius:10px;font-weight:700}
+.adidas-product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;margin:15px 0}
+.adidas-product{display:flex;flex-direction:column;gap:8px;padding:12px;background:#fff;border:1px solid #e3e7ed;border-radius:12px;color:#182230;text-decoration:none}
+.adidas-product img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f8fafc;border-radius:8px}
+.adidas-product b{font-size:14px;line-height:1.35}
+.adidas-price{font-weight:800;color:#c52e29}
+.adidas-price del{font-size:13px;font-weight:500;color:#7b8492;margin-left:5px}
+.adidas-off{font-size:13px;font-weight:800;color:#c52e29}
+
+/* adidas discount table: match the H&M table layout */
+.adidas-table-wrap{
+  width:100%;
+  overflow-x:auto;
+  background:#fff;
+  border:1px solid #e3e7ed;
+  border-radius:12px;
+  margin:16px 0 18px;
+  -webkit-overflow-scrolling:touch;
+}
+.adidas-table{
+  width:100%;
+  min-width:720px;
+  border-collapse:collapse;
+  table-layout:fixed;
+  background:#fff;
+}
+.adidas-table th,.adidas-table td{
+  padding:12px 14px;
+  text-align:left;
+  vertical-align:middle;
+  border-bottom:1px solid #edf0f3;
+  overflow-wrap:break-word;
+}
+.adidas-table th{
+  background:#f8fafc;
+  color:#475467;
+  font-size:13px;
+  font-weight:700;
+}
+.adidas-table tr:last-child td{border-bottom:0}
+.adidas-table th:nth-child(1),.adidas-table td:nth-child(1){width:34%}
+.adidas-table th:nth-child(2),.adidas-table td:nth-child(2){width:15%;white-space:nowrap}
+.adidas-table th:nth-child(3),.adidas-table td:nth-child(3){width:15%;white-space:nowrap}
+.adidas-table th:nth-child(4),.adidas-table td:nth-child(4){width:11%;white-space:nowrap}
+.adidas-table th:nth-child(5),.adidas-table td:nth-child(5){width:25%}
+.adidas-table td:first-child{font-weight:750;color:#c52e29}
+.adidas-table td:nth-child(3){font-weight:750}
+.adidas-table a{color:#182230;text-underline-offset:3px}
+@media(max-width:720px){
+  .adidas-table{min-width:720px}
+  .adidas-table th,.adidas-table td{padding:10px 12px}
+}
+
+
+.outlet46-section{max-width:1000px;margin:26px auto 34px;padding:0 16px;scroll-margin-top:12px}
+.outlet-intro,.outlet-note{font-size:14px;color:#667085}
+.outlet-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e3e7ed;border-radius:12px;margin:16px 0}
+.outlet-table{width:100%;min-width:860px;border-collapse:collapse;table-layout:fixed}
+.outlet-table th,.outlet-table td{padding:12px 13px;text-align:left;vertical-align:middle;border-bottom:1px solid #edf0f3;overflow-wrap:break-word}
+.outlet-table th{background:#f8fafc;color:#475467;font-size:13px}
+.outlet-table tr:last-child td{border-bottom:0}
+.outlet-table th:nth-child(1),.outlet-table td:nth-child(1){width:15%}
+.outlet-table th:nth-child(2),.outlet-table td:nth-child(2){width:35%}
+.outlet-table th:nth-child(3),.outlet-table td:nth-child(3){width:12%;white-space:nowrap}
+.outlet-table th:nth-child(4),.outlet-table td:nth-child(4){width:10%;white-space:nowrap}
+.outlet-table th:nth-child(5),.outlet-table td:nth-child(5){width:9%;white-space:nowrap}
+.outlet-table th:nth-child(6),.outlet-table td:nth-child(6){width:19%}
+.outlet-table td:nth-child(2){font-weight:750;color:#c52e29}
+.outlet-table td:nth-child(3){font-weight:750}
+.outlet-table .outlet-discount{font-weight:750;color:#c52e29}
+.outlet-table a{color:#182230;text-underline-offset:3px}
+@media(max-width:720px){.outlet46-section{padding:0 12px}.outlet-table{min-width:860px}}
+\n
+.catalog-refresh-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 12px}
+.catalog-refresh{appearance:none;border:0;border-radius:10px;background:#c52e29;color:#fff;padding:11px 17px;font:700 15px/1.2 inherit;cursor:pointer;box-shadow:0 2px 6px #17202b18}
+.catalog-refresh:hover{background:#a9231f}
+.catalog-refresh:focus-visible{outline:3px solid #f3a6a2;outline-offset:3px}
+.catalog-refresh-note{font-size:13px;color:#cbd5e1;max-width:560px}
+
+
+.catalog-update-panel{background:#fff;border:1px solid #e3e7ed;border-radius:14px;padding:18px;margin:0 0 18px;box-shadow:0 3px 14px #17202b0a}
+.catalog-update-panel h2{margin:0 0 6px;font-size:19px}
+.catalog-update-panel p{margin:0 0 12px;color:#667085;font-size:14px}
+.catalog-update-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.catalog-run-button{display:inline-block;background:#c52e29;color:#fff;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:750}
+.catalog-run-button:hover{background:#a9231f}
+.catalog-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.catalog-status{padding:9px 11px;background:#f8fafc;border:1px solid #e8ecf1;border-radius:9px;font-size:13px}
+.catalog-status b{display:block;color:#182230;margin-bottom:2px}
+.catalog-status.ok{border-color:#b7dfc5;background:#f1faf4}
+.catalog-status.bad{border-color:#f0c3c0;background:#fff5f4}
+.catalog-update-note{display:block;color:#667085;font-size:12px;margin-top:8px}
+
+.site-page-nav{max-width:1000px;margin:18px auto 0;padding:0 16px}
+.site-page-nav a{display:inline-block;background:#fff;border:1px solid #e1e5eb;border-radius:999px;padding:8px 13px;text-decoration:none;color:#344054;font-size:14px;font-weight:650}
+.site-page-nav a:hover{background:#f8fafc}
+.page-foot{max-width:1000px;margin:24px auto 36px;padding:0 16px;color:#667085;font-size:13px}
+</style></head>
+<body>
+<nav class="site-page-nav"><a href="index.html">← Все магазины</a></nav>
+<section id="sportspar">
+
+<header><div class="kicker">КАТАЛОГ СКИДОК</div><h1>SportSpar — скидки выше 50%</h1>
+<p>Товары сгруппированы по категориям. Нажмите на название товара, чтобы открыть его на SportSpar.</p></header>
+<main>
+<div class="note"><b>Важно:</b> здесь собраны 78 позиций из предыдущей подборки, а не весь актуальный каталог магазина. Категории определены по названию товара. Для большинства товаров ссылка ведёт на поиск по сайту SportSpar; цены, скидки и наличие могут измениться.</div>
+<nav aria-label="Категории"><a href="#cat-0">Женская обувь</a> <a href="#cat-2">Обувь (унисекс / пол не указан)</a> <a href="#cat-3">Женская одежда</a> <a href="#cat-4">Мужская одежда</a> <a href="#cat-5">Детская одежда и товары</a> <a href="#cat-6">Одежда (пол не указан)</a> <a href="#cat-7">Аксессуары и спорттовары</a></nav>
+
+    <section class="category" id="cat-0">
+      <h2>Женская обувь <span class="count">5 товаров</span></h2>
+      <div class="products">
+        <article class="product">
+          <div class="product-main"><span class="number">1.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Diadora Winner Damen Leder Sneaker 501.179584-C8633" target="_blank" rel="noopener">Diadora Winner Damen Leder Sneaker 501.179584-C8633</a></div>
+          <div class="facts"><span class="discount">−75%</span><span class="price">24,99 €</span><span class="old">100,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">2.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Diadora Tokyo Damen Retro Sneaker 501.181247-60153" target="_blank" rel="noopener">Diadora Tokyo Damen Retro Sneaker 501.181247-60153</a></div>
+          <div class="facts"><span class="discount">−70%</span><span class="price">29,99 €</span><span class="old">100,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">3.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Diadora Passo 3 W Laufschuhe 101.179548-C0519" target="_blank" rel="noopener">Diadora Passo 3 W Laufschuhe 101.179548-C0519</a></div>
+          <div class="facts"><span class="discount">−72%</span><span class="price">27,99 €</span><span class="old">100,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">4.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Diadora Passo 3 W Laufschuhe 101.179548-D0513" target="_blank" rel="noopener">Diadora Passo 3 W Laufschuhe 101.179548-D0513</a></div>
+          <div class="facts"><span class="discount">−72%</span><span class="price">27,99 €</span><span class="old">100,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">5.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Diadora Tokyo Damen Retro Sneaker 501.181247-50219" target="_blank" rel="noopener">Diadora Tokyo Damen Retro Sneaker 501.181247-50219</a></div>
+          <div class="facts"><span class="discount">−70%</span><span class="price">29,99 €</span><span class="old">100,00 €</span></div>
+        </article></div>
+    </section>
+    <section class="category" id="cat-2">
+      <h2>Обувь (унисекс / пол не указан) <span class="count">9 товаров</span></h2>
+      <div class="products">
+        <article class="product">
+          <div class="product-main"><span class="number">1.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=CAT Caterpillar Hendon Fleece Schuhe" target="_blank" rel="noopener">CAT Caterpillar Hendon Fleece Schuhe</a></div>
+          <div class="facts"><span class="discount">−59%</span><span class="price">55,55 €</span><span class="old">135,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">2.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=adidas WORLD CUP SG Fußballschuhe ID4044" target="_blank" rel="noopener">adidas WORLD CUP SG Fußballschuhe ID4044</a></div>
+          <div class="facts"><span class="discount">−69%</span><span class="price">54,99 €</span><span class="old">180,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">3.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=ellesse Slider Badelatschen Adelaide-Navy" target="_blank" rel="noopener">ellesse Slider Badelatschen Adelaide-Navy</a></div>
+          <div class="facts"><span class="discount">−71%</span><span class="price">7,99 €</span><span class="old">27,99 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">4.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=adidas Predator Sala Hallenschuhe JQ3917" target="_blank" rel="noopener">adidas Predator Sala Hallenschuhe JQ3917</a></div>
+          <div class="facts"><span class="discount">−67%</span><span class="price">39,99 €</span><span class="old">120,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">5.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Diadora Tokyo Unisex Sneaker 501.181247-60040" target="_blank" rel="noopener">Diadora Tokyo Unisex Sneaker 501.181247-60040</a></div>
+          <div class="facts"><span class="discount">−70%</span><span class="price">29,99 €</span><span class="old">100,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">6.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=adidas Predator Sala Leder Hallenschuhe JR4226" target="_blank" rel="noopener">adidas Predator Sala Leder Hallenschuhe JR4226</a></div>
+          <div class="facts"><span class="discount">−57%</span><span class="price">—</span><span class="old">—</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">7.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA PWRFrame TR 2 Trainingsschuhe 377970-11" target="_blank" rel="noopener">PUMA PWRFrame TR 2 Trainingsschuhe 377970-11</a></div>
+          <div class="facts"><span class="discount">−60%</span><span class="price">39,99 €</span><span class="old">100,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">8.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=O’NEILL Grand Teton Mid Boots 90223026-JCU" target="_blank" rel="noopener">O’NEILL Grand Teton Mid Boots 90223026-JCU</a></div>
+          <div class="facts"><span class="discount">−62%</span><span class="price">37,99 €</span><span class="old">99,95 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">9.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=O’NEILL Grand Teton Mid Boots 90223026-25Y" target="_blank" rel="noopener">O’NEILL Grand Teton Mid Boots 90223026-25Y</a></div>
+          <div class="facts"><span class="discount">−62%</span><span class="price">37,99 €</span><span class="old">99,95 €</span></div>
+        </article></div>
+    </section>
+    <section class="category" id="cat-3">
+      <h2>Женская одежда <span class="count">10 товаров</span></h2>
+      <div class="products">
+        <article class="product">
+          <div class="product-main"><span class="number">1.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA TAD Essentials Damen 7/8 Leggings 525899-60" target="_blank" rel="noopener">PUMA TAD Essentials Damen 7/8 Leggings 525899-60</a></div>
+          <div class="facts"><span class="discount">−68%</span><span class="price">12,99 €</span><span class="old">40,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">2.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Essentials Elevated Damen T-Shirt 691813-47" target="_blank" rel="noopener">PUMA Essentials Elevated Damen T-Shirt 691813-47</a></div>
+          <div class="facts"><span class="discount">−71%</span><span class="price">7,99 €</span><span class="old">28,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">3.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Essentials Damen T-Shirt 692916-89" target="_blank" rel="noopener">PUMA Essentials Damen T-Shirt 692916-89</a></div>
+          <div class="facts"><span class="discount">−72%</span><span class="price">6,99 €</span><span class="old">25,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">4.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Essentials Elevated Comfort Damen Hoodie 691814-47" target="_blank" rel="noopener">PUMA Essentials Elevated Comfort Damen Hoodie 691814-47</a></div>
+          <div class="facts"><span class="discount">−69%</span><span class="price">16,99 €</span><span class="old">55,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">5.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA HER Comfort Damen Jogginghose 691888-88" target="_blank" rel="noopener">PUMA HER Comfort Damen Jogginghose 691888-88</a></div>
+          <div class="facts"><span class="discount">−75%</span><span class="price">13,99 €</span><span class="old">55,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">6.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Her Relaxed Damen Sweatshirt 691885-01" target="_blank" rel="noopener">PUMA Her Relaxed Damen Sweatshirt 691885-01</a></div>
+          <div class="facts"><span class="discount">−74%</span><span class="price">—</span><span class="old">—</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">7.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Essential Sweatpants Damen 586839-04" target="_blank" rel="noopener">PUMA Essential Sweatpants Damen 586839-04</a></div>
+          <div class="facts"><span class="discount">−60%</span><span class="price">17,99 €</span><span class="old">45,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">8.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Lotto Outdoor Damen Softshelljacke UJAX10001NET" target="_blank" rel="noopener">Lotto Outdoor Damen Softshelljacke UJAX10001NET</a></div>
+          <div class="facts"><span class="discount">−78%</span><span class="price">12,99 €</span><span class="old">59,99 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">9.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=adidas Tiro Cut 3-Stripes Damen Trainingsjacke IZ2054" target="_blank" rel="noopener">adidas Tiro Cut 3-Stripes Damen Trainingsjacke IZ2054</a></div>
+          <div class="facts"><span class="discount">−69%</span><span class="price">19,99 €</span><span class="old">65,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">10.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=adidas DFB Authentic Damen Shorts JF2609" target="_blank" rel="noopener">adidas DFB Authentic Damen Shorts JF2609</a></div>
+          <div class="facts"><span class="discount">−64%</span><span class="price">19,99 €</span><span class="old">55,00 €</span></div>
+        </article></div>
+    </section>
+    <section class="category" id="cat-4">
+      <h2>Мужская одежда <span class="count">9 товаров</span></h2>
+      <div class="products">
+        <article class="product">
+          <div class="product-main"><span class="number">1.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA McLaren Jogginghose 637521-01" target="_blank" rel="noopener">PUMA McLaren Jogginghose 637521-01</a></div>
+          <div class="facts"><span class="discount">−65%</span><span class="price">29,99 €</span><span class="old">85,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">2.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA McLaren Bomberjacke 714087-01" target="_blank" rel="noopener">PUMA McLaren Bomberjacke 714087-01</a></div>
+          <div class="facts"><span class="discount">−65%</span><span class="price">89,99 €</span><span class="old">260,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">3.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA McLaren Essentials Shorts 637454-01" target="_blank" rel="noopener">PUMA McLaren Essentials Shorts 637454-01</a></div>
+          <div class="facts"><span class="discount">−65%</span><span class="price">16,99 €</span><span class="old">48,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">4.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA EVOSTRIPE Herren Trainingshose 585814-03" target="_blank" rel="noopener">PUMA EVOSTRIPE Herren Trainingshose 585814-03</a></div>
+          <div class="facts"><span class="discount">−75%</span><span class="price">14,99 €</span><span class="old">60,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">5.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Borussia Dortmund PUMATECH Jacke 778793-10" target="_blank" rel="noopener">PUMA Borussia Dortmund PUMATECH Jacke 778793-10</a></div>
+          <div class="facts"><span class="discount">−78%</span><span class="price">19,99 €</span><span class="old">90,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">6.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Herren Markierungsleibchen 657251-45" target="_blank" rel="noopener">PUMA Herren Markierungsleibchen 657251-45</a></div>
+          <div class="facts"><span class="discount">−70%</span><span class="price">2,99 €</span><span class="old">10,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">7.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=CASTORE Glasgow Rangers Trainingsoberteil" target="_blank" rel="noopener">CASTORE Glasgow Rangers Trainingsoberteil</a></div>
+          <div class="facts"><span class="discount">−79%</span><span class="price">16,99 €</span><span class="old">80,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">8.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=adidas Manchester United Torwarttrikot JJ1383" target="_blank" rel="noopener">adidas Manchester United Torwarttrikot JJ1383</a></div>
+          <div class="facts"><span class="discount">−68%</span><span class="price">34,99 €</span><span class="old">110,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">9.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=adidas Neuseeland Black Ferns Rugby Shirt JM2813" target="_blank" rel="noopener">adidas Neuseeland Black Ferns Rugby Shirt JM2813</a></div>
+          <div class="facts"><span class="discount">−69%</span><span class="price">13,99 €</span><span class="old">45,00 €</span></div>
+        </article></div>
+    </section>
+    <section class="category" id="cat-5">
+      <h2>Детская одежда и товары <span class="count">4 товаров</span></h2>
+      <div class="products">
+        <article class="product">
+          <div class="product-main"><span class="number">1.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA PWRTRAIN Kinder Trainingshose 528950-01" target="_blank" rel="noopener">PUMA PWRTRAIN Kinder Trainingshose 528950-01</a></div>
+          <div class="facts"><span class="discount">−78%</span><span class="price">9,99 €</span><span class="old">45,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">2.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA BMW Motorsport Kinder Sweatshorts 630648-04" target="_blank" rel="noopener">PUMA BMW Motorsport Kinder Sweatshorts 630648-04</a></div>
+          <div class="facts"><span class="discount">−80%</span><span class="price">7,99 €</span><span class="old">40,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">3.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA EVOSTRIPE Kinder Sweatjacke 672882-03" target="_blank" rel="noopener">PUMA EVOSTRIPE Kinder Sweatjacke 672882-03</a></div>
+          <div class="facts"><span class="discount">−73%</span><span class="price">14,99 €</span><span class="old">55,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">4.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=adidas Entrada Kinder Jogginghose H57518" target="_blank" rel="noopener">adidas Entrada Kinder Jogginghose H57518</a></div>
+          <div class="facts"><span class="discount">−58%</span><span class="price">16,99 €</span><span class="old">40,00 €</span></div>
+        </article></div>
+    </section>
+    <section class="category" id="cat-6">
+      <h2>Одежда (пол не указан) <span class="count">30 товаров</span></h2>
+      <div class="products">
+        <article class="product">
+          <div class="product-main"><span class="number">1.</span><a class="product-name" href="https://www.sportspar.de/adidas-originals-oversized-nylon-herren-bomberjacke-jx7783" target="_blank" rel="noopener">adidas Originals Oversized Nylon Bomberjacke JX7783</a></div>
+          <div class="facts"><span class="discount">−73%</span><span class="price">34,99 €</span><span class="old">130,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">2.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Minicats Padded Jacket" target="_blank" rel="noopener">PUMA Minicats Padded Jacket</a></div>
+          <div class="facts"><span class="discount">−71%</span><span class="price">15,99 €</span><span class="old">55,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">3.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA PUMATECH Full-Zip Hoodie 692185-01" target="_blank" rel="noopener">PUMA PUMATECH Full-Zip Hoodie 692185-01</a></div>
+          <div class="facts"><span class="discount">−68%</span><span class="price">23,99 €</span><span class="old">75,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">4.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Essentials Elevated Hoodie 692016-87" target="_blank" rel="noopener">PUMA Essentials Elevated Hoodie 692016-87</a></div>
+          <div class="facts"><span class="discount">−67%</span><span class="price">17,99 €</span><span class="old">55,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">5.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Essentials Small No. 1 Logo Hoodie" target="_blank" rel="noopener">PUMA Essentials Small No. 1 Logo Hoodie</a></div>
+          <div class="facts"><span class="discount">−67%</span><span class="price">14,99 €</span><span class="old">45,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">6.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Essentials Small No. 1 Logo Hoodie" target="_blank" rel="noopener">PUMA Essentials Small No. 1 Logo Hoodie</a></div>
+          <div class="facts"><span class="discount">−64%</span><span class="price">17,99 €</span><span class="old">50,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">7.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Essentials Logo Lab Story Hoodie 692024-01" target="_blank" rel="noopener">PUMA Essentials Logo Lab Story Hoodie 692024-01</a></div>
+          <div class="facts"><span class="discount">−70%</span><span class="price">17,99 €</span><span class="old">60,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">8.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Essentials Elevated Jogginghose 692055-87" target="_blank" rel="noopener">PUMA Essentials Elevated Jogginghose 692055-87</a></div>
+          <div class="facts"><span class="discount">−69%</span><span class="price">16,99 €</span><span class="old">55,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">9.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Essentials Block Jogginghose 691700-16" target="_blank" rel="noopener">PUMA Essentials Block Jogginghose 691700-16</a></div>
+          <div class="facts"><span class="discount">−68%</span><span class="price">15,99 €</span><span class="old">50,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">10.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Class Relaxed Pinnacle Trainingsjacke 692071-16" target="_blank" rel="noopener">PUMA Class Relaxed Pinnacle Trainingsjacke 692071-16</a></div>
+          <div class="facts"><span class="discount">−69%</span><span class="price">19,99 €</span><span class="old">65,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">11.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA PUMATECH Weste 692188-01" target="_blank" rel="noopener">PUMA PUMATECH Weste 692188-01</a></div>
+          <div class="facts"><span class="discount">−74%</span><span class="price">16,99 €</span><span class="old">65,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">12.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA LIGA Baselayer Leggings 655925-04" target="_blank" rel="noopener">PUMA LIGA Baselayer Leggings 655925-04</a></div>
+          <div class="facts"><span class="discount">−67%</span><span class="price">14,99 €</span><span class="old">45,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">13.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Marokko Freizeit Shorts 777093-01" target="_blank" rel="noopener">PUMA Marokko Freizeit Shorts 777093-01</a></div>
+          <div class="facts"><span class="discount">−64%</span><span class="price">15,99 €</span><span class="old">45,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">14.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=BEN SHERMAN Feel the Groove T-Shirt 1012965-BLACK" target="_blank" rel="noopener">BEN SHERMAN Feel the Groove T-Shirt 1012965-BLACK</a></div>
+          <div class="facts"><span class="discount">−86%</span><span class="price">6,49 €</span><span class="old">45,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">15.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=BEN SHERMAN Flocked Logo T-Shirt 0076268-010" target="_blank" rel="noopener">BEN SHERMAN Flocked Logo T-Shirt 0076268-010</a></div>
+          <div class="facts"><span class="discount">−86%</span><span class="price">6,49 €</span><span class="old">45,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">16.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=BEN SHERMAN Feel the Groove T-Shirt 1012965-WHITE" target="_blank" rel="noopener">BEN SHERMAN Feel the Groove T-Shirt 1012965-WHITE</a></div>
+          <div class="facts"><span class="discount">−71%</span><span class="price">12,99 €</span><span class="old">45,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">17.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=BEN SHERMAN Flocked Logo T-Shirt 0076268-PETROL" target="_blank" rel="noopener">BEN SHERMAN Flocked Logo T-Shirt 0076268-PETROL</a></div>
+          <div class="facts"><span class="discount">−86%</span><span class="price">6,49 €</span><span class="old">45,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">18.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=BEN SHERMAN Seasonal Stripe T-Shirt" target="_blank" rel="noopener">BEN SHERMAN Seasonal Stripe T-Shirt</a></div>
+          <div class="facts"><span class="discount">−71%</span><span class="price">12,99 €</span><span class="old">45,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">19.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Lambretta Vintage Track Jacket SS4100" target="_blank" rel="noopener">Lambretta Vintage Track Jacket SS4100</a></div>
+          <div class="facts"><span class="discount">−74%</span><span class="price">17,99 €</span><span class="old">70,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">20.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=FILA Joey Retro Crew Sweatshirt LMSPM013" target="_blank" rel="noopener">FILA Joey Retro Crew Sweatshirt LMSPM013</a></div>
+          <div class="facts"><span class="discount">−77%</span><span class="price">15,00 €</span><span class="old">64,99 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">21.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=hummel hmlMOVER Tights 213171-2001" target="_blank" rel="noopener">hummel hmlMOVER Tights 213171-2001</a></div>
+          <div class="facts"><span class="discount">−90%</span><span class="price">1,99 €</span><span class="old">19,95 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">22.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA teamLIGA Training Sweatshirt 657238-05" target="_blank" rel="noopener">PUMA teamLIGA Training Sweatshirt 657238-05</a></div>
+          <div class="facts"><span class="discount">−80%</span><span class="price">9,99 €</span><span class="old">50,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">23.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Lyle &amp; Scott Regular Fit Langarmhemd LW1302VOG-Z271" target="_blank" rel="noopener">Lyle &amp; Scott Regular Fit Langarmhemd LW1302VOG-Z271</a></div>
+          <div class="facts"><span class="discount">−74%</span><span class="price">19,99 €</span><span class="old">78,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">24.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Lyle &amp; Scott Regular Fit Langarmhemd LW1302VOG-626" target="_blank" rel="noopener">Lyle &amp; Scott Regular Fit Langarmhemd LW1302VOG-626</a></div>
+          <div class="facts"><span class="discount">−74%</span><span class="price">19,99 €</span><span class="old">78,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">25.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA teamGOAL Training Sweatshirt 656478-03" target="_blank" rel="noopener">PUMA teamGOAL Training Sweatshirt 656478-03</a></div>
+          <div class="facts"><span class="discount">−67%</span><span class="price">14,99 €</span><span class="old">45,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">26.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=FILA Sandro Retro Hoodie" target="_blank" rel="noopener">FILA Sandro Retro Hoodie</a></div>
+          <div class="facts"><span class="discount">−77%</span><span class="price">16,00 €</span><span class="old">69,99 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">27.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Bench Albany Fleece Sweatshirt, Black" target="_blank" rel="noopener">Bench Albany Fleece Sweatshirt, Black</a></div>
+          <div class="facts"><span class="discount">−70%</span><span class="price">11,99 €</span><span class="old">39,99 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">28.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Bench Albany Fleece Sweatshirt, Charcoal" target="_blank" rel="noopener">Bench Albany Fleece Sweatshirt, Charcoal</a></div>
+          <div class="facts"><span class="discount">−70%</span><span class="price">11,99 €</span><span class="old">39,99 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">29.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Bench Albany Fleece Sweatshirt, Navy" target="_blank" rel="noopener">Bench Albany Fleece Sweatshirt, Navy</a></div>
+          <div class="facts"><span class="discount">−70%</span><span class="price">11,99 €</span><span class="old">39,99 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">30.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Lambretta Full Zip Hoodie SS1241" target="_blank" rel="noopener">Lambretta Full Zip Hoodie SS1241</a></div>
+          <div class="facts"><span class="discount">−77%</span><span class="price">15,99 €</span><span class="old">70,00 €</span></div>
+        </article></div>
+    </section>
+    <section class="category" id="cat-7">
+      <h2>Аксессуары и спорттовары <span class="count">7 товаров</span></h2>
+      <div class="products">
+        <article class="product">
+          <div class="product-main"><span class="number">1.</span><a class="product-name" href="https://www.sportspar.de/puma-captain-armband-12er-pack-kapitaensbinden-050011-01" target="_blank" rel="noopener">PUMA Captain Armband, 12 шт.</a></div>
+          <div class="facts"><span class="discount">−60%</span><span class="price">11,99 €</span><span class="old">29,95 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">2.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Olympique Marseille Bucket Hat 026512-02" target="_blank" rel="noopener">PUMA Olympique Marseille Bucket Hat 026512-02</a></div>
+          <div class="facts"><span class="discount">−76%</span><span class="price">5,99 €</span><span class="old">25,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">3.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=Russell Hobbs Fiesta Popcornmaschine 24630-56" target="_blank" rel="noopener">Russell Hobbs Fiesta Popcornmaschine 24630-56</a></div>
+          <div class="facts"><span class="discount">−58%</span><span class="price">24,99 €</span><span class="old">59,95 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">4.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA x EA SPORTS Orbita LaLiga Fußball 084287-01" target="_blank" rel="noopener">PUMA x EA SPORTS Orbita LaLiga Fußball 084287-01</a></div>
+          <div class="facts"><span class="discount">−67%</span><span class="price">9,99 €</span><span class="old">30,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">5.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=adidas V Logo Schal JW1640" target="_blank" rel="noopener">adidas V Logo Schal JW1640</a></div>
+          <div class="facts"><span class="discount">−74%</span><span class="price">8,99 €</span><span class="old">35,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">6.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=adidas Predator Training Fußball JH1331" target="_blank" rel="noopener">adidas Predator Training Fußball JH1331</a></div>
+          <div class="facts"><span class="discount">−57%</span><span class="price">12,99 €</span><span class="old">30,00 €</span></div>
+        </article>
+        <article class="product">
+          <div class="product-main"><span class="number">7.</span><a class="product-name" href="https://www.sportspar.de/search?sSearch=PUMA Orbita 5 Hybrid Fußball 083783-02" target="_blank" rel="noopener">PUMA Orbita 5 Hybrid Fußball 083783-02</a></div>
+          <div class="facts"><span class="discount">−70%</span><span class="price">8,99 €</span><span class="old">30,00 €</span></div>
+        </article></div>
+    </section>
+</main>
+<footer>Источник исходной подборки: раздел <a href="https://www.sportspar.de/aktionen" target="_blank" rel="noopener">акций SportSpar</a>. Перед покупкой проверьте актуальную цену, скидку и наличие размеров.</footer>
+</section>
+</body></html>
