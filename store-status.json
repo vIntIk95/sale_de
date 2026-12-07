@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-07T17:31:32.639758+00:00",
+  "checked_at": "2026-12-07T17:37:27.839643+00:00",
   "note": "Проверка доступности страниц, не проверка цен и не обновление товарных таблиц.",
   "stores": [
     {
@@ -8,7 +8,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
-      "checked_at": "2026-12-07T17:31:30.241833+00:00"
+      "checked_at": "2026-12-07T17:36:54.299437+00:00"
     },
     {
       "store": "CORSO",
@@ -16,21 +16,21 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
-      "checked_at": "2026-12-07T17:31:30.828521+00:00"
+      "checked_at": "2026-12-07T17:36:55.100485+00:00"
     },
     {
       "store": "H&M Germany",
       "url": "https://www2.hm.com/de_de/sale.html",
       "ok": false,
       "error": "HTTP Error 403: Forbidden",
-      "checked_at": "2026-12-07T17:31:30.980507+00:00"
+      "checked_at": "2026-12-07T17:36:55.144820+00:00"
     },
     {
       "store": "adidas Germany",
       "url": "https://www.adidas.de/letzte_groessen-outlet",
       "ok": false,
-      "error": "HTTP Error 403: Forbidden",
-      "checked_at": "2026-12-07T17:31:31.245262+00:00"
+      "error": "The read operation timed out",
+      "checked_at": "2026-12-07T17:37:25.324100+00:00"
     },
     {
       "store": "Outlet46",
@@ -38,7 +38,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
-      "checked_at": "2026-12-07T17:31:32.023108+00:00"
+      "checked_at": "2026-12-07T17:37:26.318390+00:00"
     },
     {
       "store": "Zara Germany",
@@ -46,7 +46,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html",
-      "checked_at": "2026-12-07T17:31:32.309710+00:00"
+      "checked_at": "2026-12-07T17:37:26.684490+00:00"
     },
     {
       "store": "Lidl Germany",
@@ -54,7 +54,15 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html;charset=utf-8",
-      "checked_at": "2026-12-07T17:31:32.639620+00:00"
+      "checked_at": "2026-12-07T17:37:27.160255+00:00"
+    },
+    {
+      "store": "Zalando Lounge Germany",
+      "url": "https://www.zalando-lounge.de/",
+      "ok": true,
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "checked_at": "2026-12-07T17:37:27.839479+00:00"
     }
   ]
 }
