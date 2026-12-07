@@ -46,6 +46,23 @@ footer a{color:inherit}
 .store-category-title p{margin:0;color:#667085;font-size:14px}
 .store-category-count{flex:0 0 auto;padding:5px 10px;border-radius:999px;background:#e9edf2;color:#475467;font-size:12px;font-weight:700}
 .store-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+
+.category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:2px 0 28px}
+.category-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:290px;padding:24px;background:#fff;border:1px solid #e3e7ed;border-radius:18px;text-decoration:none;color:#182230;box-shadow:0 4px 16px #17202b0a;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.category-card:hover{transform:translateY(-3px);border-color:#c5ccd6;box-shadow:0 9px 24px #17202b12}
+.category-icon{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:16px;background:#f1f4f7;font-size:30px;margin-bottom:18px}
+.clothing-card .category-icon{background:#fff0ed}
+.electronics-card .category-icon{background:#edf4ff}
+.home-card .category-icon{background:#edf8f0}
+.category-card-kicker{font-size:11px;letter-spacing:.13em;font-weight:850;color:#8a94a3}
+.category-card h2{font-size:21px;line-height:1.2;margin:8px 0 9px;display:block}
+.category-card p{font-size:14px;line-height:1.5;color:#667085;margin:0 0 20px}
+.category-card-link{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:12px;color:#c52e29;font-size:14px;font-weight:800}
+.category-card-link span{font-size:18px;transition:transform .18s ease}
+.category-card:hover .category-card-link span{transform:translateX(4px)}
+@media(max-width:850px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.category-grid{grid-template-columns:1fr;gap:12px}.category-card{min-height:230px;padding:20px}.category-card h2{font-size:20px}}
+
 @media(max-width:480px){.category-nav{gap:7px}.category-nav a{font-size:13px;padding:8px 10px}.store-category-heading{align-items:flex-start;flex-direction:column}.store-category-title h2{font-size:20px}}
 
 .store-card{background:#fff;border:1px solid #e3e7ed;border-radius:16px;padding:22px;display:flex;flex-direction:column;min-height:245px;box-shadow:0 3px 14px #17202b0a}
@@ -192,14 +209,38 @@ footer a{color:inherit}
 <section class="home" id="home">
   <header class="home-hero">
     <div class="kicker">МАГАЗИНЫ И СКИДКИ</div>
-    <h1>Выберите магазин</h1>
+    <h1>Выберите категорию</h1>
     <div class="catalog-refresh-row">
       <button type="button" class="catalog-refresh" onclick="window.location.reload()">↻ Обновить страницу</button>
       <span class="catalog-refresh-note">Перезагружает каталог. Цены и ассортимент в таблицах обновляются только после проверки и внесения новых данных.</span>
     </div>
-    <p>Тринадцать магазинов в каталоге: SportSpar, CORSO, H&amp;M Germany, adidas Germany, Outlet46, Zara, Lidl, Zalando Lounge и пять крупных магазинов техники Германии.</p>
+    <p>Сначала выберите интересующую категорию, а затем перейдите к магазинам с подходящими скидками.</p>
   </header>
   <main class="home-main">
+
+    <section class="category-grid" aria-label="Категории товаров">
+      <a class="category-card clothing-card" href="/sale_de/clothing/">
+        <span class="category-icon" aria-hidden="true">👕</span>
+        <span class="category-card-kicker">7 МАГАЗИНОВ</span>
+        <h2>Одежда, обувь и спорт</h2>
+        <p>Одежда, кроссовки, спортивная экипировка, аксессуары и модные аутлеты.</p>
+        <span class="category-card-link">Смотреть магазины <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="category-card electronics-card" href="/sale_de/electronics/">
+        <span class="category-icon" aria-hidden="true">💻</span>
+        <span class="category-card-kicker">5 МАГАЗИНОВ</span>
+        <h2>Электроника и техника</h2>
+        <p>Ноутбуки, компьютеры, смартфоны, телевизоры, бытовая техника и комплектующие.</p>
+        <span class="category-card-link">Смотреть магазины <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="category-card home-card" href="/sale_de/home/">
+        <span class="category-icon" aria-hidden="true">🏠</span>
+        <span class="category-card-kicker">1 МАГАЗИН</span>
+        <h2>Дом, товары и супермаркет</h2>
+        <p>Товары для дома, сада, спорта и повседневных покупок.</p>
+        <span class="category-card-link">Смотреть магазины <span aria-hidden="true">→</span></span>
+      </a>
+    </section>
     <section class="catalog-update-panel" aria-labelledby="catalog-update-title">
       <h2 id="catalog-update-title">Проверка магазинов</h2>
       <p>Показываем, когда GitHub Actions в последний раз проверил доступность официальных страниц магазинов.</p>
@@ -211,137 +252,7 @@ footer a{color:inherit}
       </div>
       <span class="catalog-update-note">Результаты проверки показывают доступность страниц, но не подтверждают актуальность цен и наличие товаров.</span>
     </section>
-<nav class="category-nav" aria-label="Категории магазинов">
-      <a href="#clothing">👕 Одежда и обувь <span>7</span></a>
-      <a href="#electronics">💻 Электроника и техника <span>5</span></a>
-      <a href="#home">🏠 Дом и супермаркет <span>1</span></a>
-    </nav>
-    
-    <section class="store-category" id="clothing">
-      <div class="store-category-heading">
-        <div class="store-category-title">
-          <h2><span aria-hidden="true">👕</span> Одежда, обувь и спорт</h2>
-          <p>Одежда, обувь, спортивные товары, аксессуары и модные аутлеты.</p>
-        </div>
-        <span class="store-category-count">7 магазинов</span>
-      </div>
-      <div class="store-grid">
-        <article class="store-card">
-        <div class="store-mark">SPORTSPAR</div>
-        <h2>SportSpar</h2>
-        <p>Подборка товаров со скидками выше 50%, разбитая по категориям.</p>
-        <a class="store-button" href="/sale_de/sportspar/">Открыть каталог SportSpar</a>
-        <a class="plain-link" href="https://www.sportspar.de/" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
-      </article>
-        <article class="store-card">
-        <div class="store-mark corso-mark">CORSO</div>
-        <h2>CORSO</h2>
-        <p>Одежда, обувь, аксессуары и специальные предложения.</p>
-        <a class="store-button" href="/sale_de/corso/">Выбрать разделы CORSO</a>
-        <a class="plain-link" href="https://corso.de/" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
-      </article>
-        <article class="store-card">
-        <div class="store-mark" style="color:#111">H&amp;M</div>
-        <h2>H&amp;M Германия</h2>
-        <p>Женская, мужская и детская одежда, обувь, аксессуары и товары для дома.</p>
-        <a class="store-button" href="/sale_de/hm/">Выбрать разделы H&amp;M</a>
-        <a class="plain-link" href="https://www2.hm.com/de_de/index.html" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
-      </article>
-        <article class="store-card">
-        <div class="store-mark" style="color:#c52e29">OUTLET46</div>
-        <h2>Outlet46 Германия</h2>
-        <p>Одежда, обувь, спорт, товары для дома, электроника и повседневные товары со скидками.</p>
-        <a class="store-button" href="/sale_de/outlet46/">Открыть каталог Outlet46</a>
-        <a class="plain-link" href="https://www.outlet46.de/" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
-      </article>
-        <article class="store-card">
-        <div class="store-mark" style="color:#111">ADIDAS</div>
-        <h2>adidas Германия</h2>
-        <p>Спортивная обувь, одежда, аксессуары, коллекции и официальный Outlet.</p>
-        <a class="store-button" href="/sale_de/adidas/">Выбрать разделы adidas</a>
-        <a class="plain-link" href="https://www.adidas.de/" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
-      </article>
-        <article class="store-card">
-        <div class="store-mark" style="color:#111">ZARA</div>
-        <h2>Zara Германия</h2>
-        <p>Одежда, обувь и аксессуары Zara для женщин, мужчин и детей.</p>
-        <a class="store-button" href="/sale_de/zara/">Открыть страницу Zara</a>
-        <a class="plain-link" href="https://www.zara.com/de/" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
-      </article>
-        <article class="store-card">
-        <div class="store-mark" style="color:#111">LOUNGE BY ZALANDO</div>
-        <h2>Zalando Lounge Германия</h2>
-        <p>Кампании моды, обуви, аксессуаров и товаров для дома с максимальными скидками свыше 50%.</p>
-        <a class="store-button" href="/sale_de/zalando-lounge/">Открыть предложения Lounge</a>
-        <a class="plain-link" href="https://www.zalando-lounge.de/" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
-      </article>
-      </div>
-    </section>
-    <section class="store-category" id="electronics">
-      <div class="store-category-heading">
-        <div class="store-category-title">
-          <h2><span aria-hidden="true">💻</span> Электроника и техника</h2>
-          <p>Компьютеры, смартфоны, телевизоры, бытовая техника и комплектующие.</p>
-        </div>
-        <span class="store-category-count">5 магазинов</span>
-      </div>
-      <div class="store-grid">
-        <article class="store-card">
-        <div class="store-mark" style="color:#e30613">MEDIAMARKT</div>
-        <h2>MediaMarkt Германия</h2>
-        <p>Смартфоны, компьютеры, телевизоры, бытовая техника и акции недели.</p>
-        <a class="store-button" href="/sale_de/mediamarkt/">Открыть предложения MediaMarkt</a>
-        <a class="plain-link" href="https://www.mediamarkt.de/de/campaign/angebote-aktionen" target="_blank" rel="noopener">Все акции на сайте ↗</a>
-      </article>
-        <article class="store-card">
-        <div class="store-mark" style="color:#df001b">SATURN</div>
-        <h2>Saturn Германия</h2>
-        <p>Электроника, смартфоны, компьютеры, ТВ и еженедельные предложения.</p>
-        <a class="store-button" href="/sale_de/saturn/">Открыть предложения Saturn</a>
-        <a class="plain-link" href="https://www.saturn.de/de/campaign/angebote-aktionen" target="_blank" rel="noopener">Все акции на сайте ↗</a>
-      </article>
-        <article class="store-card">
-        <div class="store-mark" style="color:#e30613">NOTEBOOKSBILLIGER.DE</div>
-        <h2>notebooksbilliger.de</h2>
-        <p>Ноутбуки, ПК, мониторы, комплектующие, смартфоны и предложения недели.</p>
-        <a class="store-button" href="/sale_de/notebooksbilliger/">Открыть предложения NBB</a>
-        <a class="plain-link" href="https://www.notebooksbilliger.de/aktionen" target="_blank" rel="noopener">Все акции на сайте ↗</a>
-      </article>
-        <article class="store-card">
-        <div class="store-mark" style="color:#0056a6">CYBERPORT</div>
-        <h2>Cyberport Германия</h2>
-        <p>Компьютеры, Apple, смартфоны, ТВ, техника для дома и специальные акции.</p>
-        <a class="store-button" href="/sale_de/cyberport/">Открыть предложения Cyberport</a>
-        <a class="plain-link" href="https://www.cyberport.de/angebote.html" target="_blank" rel="noopener">Все предложения на сайте ↗</a>
-      </article>
-        <article class="store-card">
-        <div class="store-mark" style="color:#111">ALTERNATE</div>
-        <h2>ALTERNATE Германия</h2>
-        <p>Комплектующие, ПК, ноутбуки, игровые товары, периферия и TagesDeals.</p>
-        <a class="store-button" href="/sale_de/alternate/">Открыть предложения ALTERNATE</a>
-        <a class="plain-link" href="https://www.alternate.de/Angebote" target="_blank" rel="noopener">Все акции на сайте ↗</a>
-      </article>
-      </div>
-    </section>
-    <section class="store-category" id="home">
-      <div class="store-category-heading">
-        <div class="store-category-title">
-          <h2><span aria-hidden="true">🏠</span> Дом, товары и супермаркет</h2>
-          <p>Товары для дома, повседневные покупки, сад, спорт и сезонные предложения.</p>
-        </div>
-        <span class="store-category-count">1 магазин</span>
-      </div>
-      <div class="store-grid">
-        <article class="store-card">
-        <div class="store-mark" style="color:#0050aa">LIDL</div>
-        <h2>Lidl Германия</h2>
-        <p>Техника, товары для дома, одежда, спорт, сад и другие товары со скидками более 50%.</p>
-        <a class="store-button" href="/sale_de/lidl/">Открыть каталог Lidl</a>
-        <a class="plain-link" href="https://www.lidl.de/" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
-      </article>
-      </div>
-    </section>
-        <p class="home-footnote">Сайты принадлежат разным магазинам. Цены, ассортимент, условия заказа и доставки определяются каждым магазином отдельно.</p>
+    <p class="home-footnote">Выберите категорию, чтобы увидеть магазины. В каждом магазине доступны отдельные подборки скидок и ссылки на официальные предложения.</p>
   </main>
 </section>
 
