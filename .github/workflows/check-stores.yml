@@ -2,6 +2,9 @@ name: Проверка магазинов
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/check-stores.yml"
   schedule:
     - cron: "17 5 * * *"
 
