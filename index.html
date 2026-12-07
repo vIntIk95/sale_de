@@ -185,7 +185,7 @@ footer a{color:inherit}
       <button type="button" class="catalog-refresh" onclick="window.location.reload()">↻ Обновить страницу</button>
       <span class="catalog-refresh-note">Перезагружает каталог. Цены и ассортимент в таблицах обновляются только после проверки и внесения новых данных.</span>
     </div>
-    <p>Восемь магазинов в каталоге: SportSpar, CORSO, H&amp;M Germany, adidas Germany, Outlet46, Zara, Lidl и Zalando Lounge.</p>
+    <p>Тринадцать магазинов в каталоге: SportSpar, CORSO, H&amp;M Germany, adidas Germany, Outlet46, Zara, Lidl, Zalando Lounge и пять крупных магазинов техники Германии.</p>
   </header>
   <main class="home-main">
     <section class="catalog-update-panel" aria-labelledby="catalog-update-title">
@@ -256,6 +256,41 @@ footer a{color:inherit}
         <a class="store-button" href="/sale_de/zalando-lounge/">Открыть предложения Lounge</a>
         <a class="plain-link" href="https://www.zalando-lounge.de/" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
       </article>
+      <article class="store-card">
+        <div class="store-mark" style="color:#e30613">MEDIAMARKT</div>
+        <h2>MediaMarkt Германия</h2>
+        <p>Смартфоны, компьютеры, телевизоры, бытовая техника и акции недели.</p>
+        <a class="store-button" href="/sale_de/mediamarkt/">Открыть предложения MediaMarkt</a>
+        <a class="plain-link" href="https://www.mediamarkt.de/de/campaign/angebote-aktionen" target="_blank" rel="noopener">Все акции на сайте ↗</a>
+      </article>
+      <article class="store-card">
+        <div class="store-mark" style="color:#df001b">SATURN</div>
+        <h2>Saturn Германия</h2>
+        <p>Электроника, смартфоны, компьютеры, ТВ и еженедельные предложения.</p>
+        <a class="store-button" href="/sale_de/saturn/">Открыть предложения Saturn</a>
+        <a class="plain-link" href="https://www.saturn.de/de/campaign/angebote-aktionen" target="_blank" rel="noopener">Все акции на сайте ↗</a>
+      </article>
+      <article class="store-card">
+        <div class="store-mark" style="color:#e30613">NOTEBOOKSBILLIGER.DE</div>
+        <h2>notebooksbilliger.de</h2>
+        <p>Ноутбуки, ПК, мониторы, комплектующие, смартфоны и предложения недели.</p>
+        <a class="store-button" href="/sale_de/notebooksbilliger/">Открыть предложения NBB</a>
+        <a class="plain-link" href="https://www.notebooksbilliger.de/aktionen" target="_blank" rel="noopener">Все акции на сайте ↗</a>
+      </article>
+      <article class="store-card">
+        <div class="store-mark" style="color:#0056a6">CYBERPORT</div>
+        <h2>Cyberport Германия</h2>
+        <p>Компьютеры, Apple, смартфоны, ТВ, техника для дома и специальные акции.</p>
+        <a class="store-button" href="/sale_de/cyberport/">Открыть предложения Cyberport</a>
+        <a class="plain-link" href="https://www.cyberport.de/angebote.html" target="_blank" rel="noopener">Все предложения на сайте ↗</a>
+      </article>
+      <article class="store-card">
+        <div class="store-mark" style="color:#111">ALTERNATE</div>
+        <h2>ALTERNATE Германия</h2>
+        <p>Комплектующие, ПК, ноутбуки, игровые товары, периферия и TagesDeals.</p>
+        <a class="store-button" href="/sale_de/alternate/">Открыть предложения ALTERNATE</a>
+        <a class="plain-link" href="https://www.alternate.de/Angebote" target="_blank" rel="noopener">Все акции на сайте ↗</a>
+      </article>
     </div>
     <p class="home-footnote">Сайты принадлежат разным магазинам. Цены, ассортимент, условия заказа и доставки определяются каждым магазином отдельно.</p>
   </main>
@@ -265,7 +300,7 @@ footer a{color:inherit}
 (async function loadStoreCheckStatus(){
   const target = document.getElementById('catalog-store-status');
   if (!target) return;
-  const labels = {'SportSpar':'SportSpar','CORSO':'CORSO','H&M Germany':'H&M Германия','adidas Germany':'adidas Германия','Outlet46':'Outlet46','Zara Germany':'Zara Германия','Lidl Germany':'Lidl Германия','Zalando Lounge Germany':'Zalando Lounge Германия'};
+  const labels = {'SportSpar':'SportSpar','CORSO':'CORSO','H&M Germany':'H&M Германия','adidas Germany':'adidas Германия','Outlet46':'Outlet46','Zara Germany':'Zara Германия','Lidl Germany':'Lidl Германия','Zalando Lounge Germany':'Zalando Lounge Германия','MediaMarkt Germany':'MediaMarkt','Saturn Germany':'Saturn','notebooksbilliger.de':'notebooksbilliger.de','Cyberport Germany':'Cyberport','ALTERNATE Germany':'ALTERNATE'};
   try {
     const response = await fetch('./store-status.json?ts=' + Date.now(), {cache:'no-store'});
     if (!response.ok) throw new Error('HTTP ' + response.status);

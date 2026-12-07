@@ -36,6 +36,11 @@ jobs:
               "Zara Germany": "https://www.zara.com/de/",
               "Lidl Germany": "https://www.lidl.de/",
               "Zalando Lounge Germany": "https://www.zalando-lounge.de/",
+              "MediaMarkt Germany": "https://www.mediamarkt.de/",
+              "Saturn Germany": "https://www.saturn.de/",
+              "notebooksbilliger.de": "https://www.notebooksbilliger.de/",
+              "Cyberport Germany": "https://www.cyberport.de/",
+              "ALTERNATE Germany": "https://www.alternate.de/",
           }
 
           results = []
