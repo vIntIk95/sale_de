@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORSO — каталог и акции</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f4f6f8;color:#182230;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:#121c27;color:#fff;padding:28px max(18px,calc((100vw - 1000px)/2))}
+.kicker{color:#ffb4ad;font-size:12px;font-weight:700;letter-spacing:.13em}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:9px 0}
+header p{color:#cbd5e1;margin:0;max-width:760px}
+main{max-width:1000px;margin:22px auto;padding:0 16px}
+.note{background:#fff7e6;border:1px solid #f1d8a7;color:#674d19;padding:13px 15px;border-radius:10px;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+nav a{display:inline-block;background:#fff;border:1px solid #e1e5eb;border-radius:999px;padding:8px 12px;text-decoration:none;color:#344054;font-size:14px}
+.category{margin:25px 0 30px;scroll-margin-top:12px}
+h2{font-size:21px;margin:0 0 10px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.count{font-size:12px;font-weight:500;color:#667085;background:#e9edf2;padding:3px 8px;border-radius:999px}
+.products{background:#fff;border:1px solid #e3e7ed;border-radius:12px;overflow:hidden}
+.product{padding:13px 15px;border-bottom:1px solid #edf0f3}
+.product:last-child{border-bottom:0}
+.product-main{display:flex;gap:8px;align-items:flex-start}
+.number{color:#98a2b3;flex:0 0 24px}
+.product-name{color:#182230;font-weight:650;text-decoration:underline;text-decoration-color:#c3cad4;text-underline-offset:3px;overflow-wrap:anywhere}
+.product-name:active{color:#b72f2b}
+.facts{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:7px 0 0 32px;font-size:14px}
+.discount{color:#c52e29;font-weight:800}
+.price{font-weight:750}
+.old{color:#7b8492;text-decoration:line-through}
+footer{max-width:1000px;margin:22px auto 38px;padding:0 16px;color:#667085;font-size:13px}
+footer a{color:inherit}
+@media(min-width:700px){.product{display:flex;align-items:center;justify-content:space-between;gap:18px}.facts{margin:0;flex:0 0 auto}}
+@media(max-width:480px){header{padding:26px 18px}main{padding:0 12px}.note{font-size:13px}nav a{font-size:13px;padding:7px 10px}h2{font-size:19px}.product{padding:12px}.facts{gap:10px;margin-left:32px}}
+
+.home-hero,.corso-hero{background:#121c27;color:#fff;padding:34px max(18px,calc((100vw - 1000px)/2))}
+.home-hero p,.corso-hero p{color:#cbd5e1;max-width:760px;margin:0}
+.home-main,.corso-main{max-width:1000px;margin:24px auto;padding:0 16px}
+.store-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.store-card{background:#fff;border:1px solid #e3e7ed;border-radius:16px;padding:22px;display:flex;flex-direction:column;min-height:245px;box-shadow:0 3px 14px #17202b0a}
+.store-mark{font-size:12px;letter-spacing:.16em;font-weight:850;color:#c52e29}
+.corso-mark{color:#285f9e}
+.store-card h2{margin:12px 0 5px}
+.store-card p{color:#667085;margin:0 0 18px}
+.store-button{display:block;text-align:center;background:#17202b;color:#fff;text-decoration:none;padding:12px 14px;border-radius:10px;font-weight:700;margin-top:auto}
+.plain-link{display:block;text-align:center;color:#475467;margin-top:12px;font-size:14px}
+.home-footnote{font-size:13px;color:#667085;margin-top:18px}
+.corso-page{background:#f4f6f8}
+.back-link{display:inline-block;margin:0 0 18px;color:#344054}
+.corso-warning{background:#fff7e6;border:1px solid #f1d8a7;color:#674d19;padding:14px 16px;border-radius:11px;font-size:14px;margin-bottom:18px}
+.corso-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.corso-links a{display:flex;flex-direction:column;gap:4px;padding:16px;background:#fff;border:1px solid #e3e7ed;border-radius:12px;text-decoration:none;color:#182230}
+.corso-links a b{text-decoration:underline;text-decoration-color:#c3cad4;text-underline-offset:3px}
+.corso-links a span{font-size:13px;color:#667085}
+.corso-source{font-size:14px;color:#667085;margin-top:18px}
+#sportspar{scroll-margin-top:12px}
+@media(max-width:480px){.home-hero,.corso-hero{padding:27px 18px}.home-main,.corso-main{padding:0 12px}.store-card{padding:18px}}
+
+
+.corso-discounts{margin:22px 0 26px}
+.corso-discounts h2{font-size:21px;margin:0 0 8px}
+.corso-discount-intro,.corso-discount-caveat{font-size:14px;color:#667085}
+.corso-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e3e7ed;border-radius:12px}
+.corso-table{width:100%;border-collapse:collapse;min-width:420px}
+.corso-table th,.corso-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #edf0f3}
+.corso-table th{background:#f8fafc;color:#475467;font-size:13px}
+.corso-table tr:last-child td{border-bottom:0}
+.corso-table td:nth-child(2){font-weight:750;color:#c52e29}
+.corso-table a{color:#182230}
+
+.corso-discounts{margin:22px 0 26px}
+.corso-discounts h2{font-size:21px;margin:0 0 8px}
+.corso-discount-intro,.corso-discount-caveat{font-size:14px;color:#667085}
+.corso-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e3e7ed;border-radius:12px}
+.corso-table{width:100%;border-collapse:collapse;min-width:420px}
+.corso-table th,.corso-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #edf0f3}
+.corso-table th{background:#f8fafc;color:#475467;font-size:13px}
+.corso-table tr:last-child td{border-bottom:0}
+.corso-table td:nth-child(2){font-weight:750;color:#c52e29}
+.corso-table a{color:#182230}
+.corso-discount-total{font-weight:700;color:#c52e29}
+.corso-action-button{display:block;text-align:center;background:#17202b;color:#fff!important;text-decoration:none;padding:12px 14px;border-radius:10px;font-weight:700}
+.adidas-product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;margin:15px 0}
+.adidas-product{display:flex;flex-direction:column;gap:8px;padding:12px;background:#fff;border:1px solid #e3e7ed;border-radius:12px;color:#182230;text-decoration:none}
+.adidas-product img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f8fafc;border-radius:8px}
+.adidas-product b{font-size:14px;line-height:1.35}
+.adidas-price{font-weight:800;color:#c52e29}
+.adidas-price del{font-size:13px;font-weight:500;color:#7b8492;margin-left:5px}
+.adidas-off{font-size:13px;font-weight:800;color:#c52e29}
+
+/* adidas discount table: match the H&M table layout */
+.adidas-table-wrap{
+  width:100%;
+  overflow-x:auto;
+  background:#fff;
+  border:1px solid #e3e7ed;
+  border-radius:12px;
+  margin:16px 0 18px;
+  -webkit-overflow-scrolling:touch;
+}
+.adidas-table{
+  width:100%;
+  min-width:720px;
+  border-collapse:collapse;
+  table-layout:fixed;
+  background:#fff;
+}
+.adidas-table th,.adidas-table td{
+  padding:12px 14px;
+  text-align:left;
+  vertical-align:middle;
+  border-bottom:1px solid #edf0f3;
+  overflow-wrap:break-word;
+}
+.adidas-table th{
+  background:#f8fafc;
+  color:#475467;
+  font-size:13px;
+  font-weight:700;
+}
+.adidas-table tr:last-child td{border-bottom:0}
+.adidas-table th:nth-child(1),.adidas-table td:nth-child(1){width:34%}
+.adidas-table th:nth-child(2),.adidas-table td:nth-child(2){width:15%;white-space:nowrap}
+.adidas-table th:nth-child(3),.adidas-table td:nth-child(3){width:15%;white-space:nowrap}
+.adidas-table th:nth-child(4),.adidas-table td:nth-child(4){width:11%;white-space:nowrap}
+.adidas-table th:nth-child(5),.adidas-table td:nth-child(5){width:25%}
+.adidas-table td:first-child{font-weight:750;color:#c52e29}
+.adidas-table td:nth-child(3){font-weight:750}
+.adidas-table a{color:#182230;text-underline-offset:3px}
+@media(max-width:720px){
+  .adidas-table{min-width:720px}
+  .adidas-table th,.adidas-table td{padding:10px 12px}
+}
+
+
+.outlet46-section{max-width:1000px;margin:26px auto 34px;padding:0 16px;scroll-margin-top:12px}
+.outlet-intro,.outlet-note{font-size:14px;color:#667085}
+.outlet-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e3e7ed;border-radius:12px;margin:16px 0}
+.outlet-table{width:100%;min-width:860px;border-collapse:collapse;table-layout:fixed}
+.outlet-table th,.outlet-table td{padding:12px 13px;text-align:left;vertical-align:middle;border-bottom:1px solid #edf0f3;overflow-wrap:break-word}
+.outlet-table th{background:#f8fafc;color:#475467;font-size:13px}
+.outlet-table tr:last-child td{border-bottom:0}
+.outlet-table th:nth-child(1),.outlet-table td:nth-child(1){width:15%}
+.outlet-table th:nth-child(2),.outlet-table td:nth-child(2){width:35%}
+.outlet-table th:nth-child(3),.outlet-table td:nth-child(3){width:12%;white-space:nowrap}
+.outlet-table th:nth-child(4),.outlet-table td:nth-child(4){width:10%;white-space:nowrap}
+.outlet-table th:nth-child(5),.outlet-table td:nth-child(5){width:9%;white-space:nowrap}
+.outlet-table th:nth-child(6),.outlet-table td:nth-child(6){width:19%}
+.outlet-table td:nth-child(2){font-weight:750;color:#c52e29}
+.outlet-table td:nth-child(3){font-weight:750}
+.outlet-table .outlet-discount{font-weight:750;color:#c52e29}
+.outlet-table a{color:#182230;text-underline-offset:3px}
+@media(max-width:720px){.outlet46-section{padding:0 12px}.outlet-table{min-width:860px}}
+\n
+.catalog-refresh-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 12px}
+.catalog-refresh{appearance:none;border:0;border-radius:10px;background:#c52e29;color:#fff;padding:11px 17px;font:700 15px/1.2 inherit;cursor:pointer;box-shadow:0 2px 6px #17202b18}
+.catalog-refresh:hover{background:#a9231f}
+.catalog-refresh:focus-visible{outline:3px solid #f3a6a2;outline-offset:3px}
+.catalog-refresh-note{font-size:13px;color:#cbd5e1;max-width:560px}
+
+
+.catalog-update-panel{background:#fff;border:1px solid #e3e7ed;border-radius:14px;padding:18px;margin:0 0 18px;box-shadow:0 3px 14px #17202b0a}
+.catalog-update-panel h2{margin:0 0 6px;font-size:19px}
+.catalog-update-panel p{margin:0 0 12px;color:#667085;font-size:14px}
+.catalog-update-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.catalog-run-button{display:inline-block;background:#c52e29;color:#fff;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:750}
+.catalog-run-button:hover{background:#a9231f}
+.catalog-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.catalog-status{padding:9px 11px;background:#f8fafc;border:1px solid #e8ecf1;border-radius:9px;font-size:13px}
+.catalog-status b{display:block;color:#182230;margin-bottom:2px}
+.catalog-status.ok{border-color:#b7dfc5;background:#f1faf4}
+.catalog-status.bad{border-color:#f0c3c0;background:#fff5f4}
+.catalog-update-note{display:block;color:#667085;font-size:12px;margin-top:8px}
+
+.site-page-nav{max-width:1000px;margin:18px auto 0;padding:0 16px}
+.site-page-nav a{display:inline-block;background:#fff;border:1px solid #e1e5eb;border-radius:999px;padding:8px 13px;text-decoration:none;color:#344054;font-size:14px;font-weight:650}
+.site-page-nav a:hover{background:#f8fafc}
+.page-foot{max-width:1000px;margin:24px auto 36px;padding:0 16px;color:#667085;font-size:13px}
+</style></head>
+<body>
+<nav class="site-page-nav"><a href="/sale_de/">← Все магазины</a></nav>
+<section class="corso-page" id="corso">
+  <header class="corso-hero">
+    <div class="kicker">ВТОРОЙ МАГАЗИН</div>
+    <h1>CORSO</h1>
+    <p>Выберите интересующий раздел и перейдите в официальный каталог.</p>
+  </header>
+  <main class="corso-main">
+    
+    <div class="corso-warning"><b>Важно:</b> CORSO работает как B2B-магазин для зарегистрированных предпринимателей. Для оформления заказа требуется подтверждение коммерческого статуса; цены в каталоге могут быть доступны после входа.</div>
+
+    
+
+
+    <section class="corso-discounts" aria-labelledby="corso-discounts-title">
+      <h2 id="corso-discounts-title">CORSO — акционные товары со скидкой от 70%</h2>
+      <p class="corso-discount-intro">На официальной странице акций CORSO сейчас доступны следующие диапазоны скидок:</p>
+      <div class="corso-table-wrap">
+        <table class="corso-table">
+          <thead><tr><th>Размер скидки</th><th>Количество товаров</th><th>Каталог</th></tr></thead>
+          <tbody>
+            <tr><td>70–80%</td><td>544</td><td><a href="https://corso.de/aktionen.html" target="_blank" rel="noopener">Открыть ↗</a></td></tr>
+            <tr><td>80–90%</td><td>1 064</td><td><a href="https://corso.de/aktionen.html" target="_blank" rel="noopener">Открыть ↗</a></td></tr>
+            <tr><td>90% и выше</td><td>199</td><td><a href="https://corso.de/aktionen.html" target="_blank" rel="noopener">Открыть ↗</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="corso-discount-total"><b>Всего: 1 807 товаров со скидкой от 70%.</b></p>
+      <p class="corso-discount-caveat"><b>Почему здесь пока нет списка отдельных артикулов и цен:</b> публичная версия CORSO показывает названия акционных товаров, но цены скрыты до входа в аккаунт, а фильтр скидки отображается только как диапазон с количеством. Поэтому нельзя достоверно определить, какие именно артикулы относятся к каждой группе, и подтвердить все товары со скидкой 50–69%. Я не стал выдавать непроверенные позиции за товары со скидкой выше 50%.</p>
+      <p><a class="store-button corso-action-button" href="https://corso.de/aktionen.html" target="_blank" rel="noopener">Открыть полный каталог акций CORSO ↗</a></p>
+    </section>
+
+    <div class="corso-links">
+      <a href="https://corso.de/neu.html" target="_blank" rel="noopener"><b>Новинки</b><span>Новые поступления и товары</span></a>
+      <a href="https://corso.de/damen.html" target="_blank" rel="noopener"><b>Женская одежда и обувь</b><span>Раздел для женщин</span></a>
+      <a href="https://corso.de/neu/neue-herrenmode.html" target="_blank" rel="noopener"><b>Мужская одежда и обувь</b><span>Раздел для мужчин</span></a>
+      <a href="https://corso.de/kinder/schuhe.html" target="_blank" rel="noopener"><b>Детская обувь</b><span>Обувь для детей</span></a>
+      <a href="https://corso.de/aktionen.html" target="_blank" rel="noopener"><b>Акции и специальные предложения</b><span>Текущие предложения CORSO</span></a>
+      <a href="https://corso.de/brands" target="_blank" rel="noopener"><b>Бренды</b><span>Каталог брендов</span></a>
+      <a href="https://corso.de/hilfe" target="_blank" rel="noopener"><b>Условия заказа и помощь</b><span>Регистрация и требования к покупателям</span></a>
+    </div>
+    <p class="corso-source">Официальный сайт: <a href="https://corso.de/" target="_blank" rel="noopener">corso.de ↗</a></p>
+  </main>
+</section>
+</body></html>

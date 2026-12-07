@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outlet46 Германия — каталог скидок</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f4f6f8;color:#182230;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:#121c27;color:#fff;padding:28px max(18px,calc((100vw - 1000px)/2))}
+.kicker{color:#ffb4ad;font-size:12px;font-weight:700;letter-spacing:.13em}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:9px 0}
+header p{color:#cbd5e1;margin:0;max-width:760px}
+main{max-width:1000px;margin:22px auto;padding:0 16px}
+.note{background:#fff7e6;border:1px solid #f1d8a7;color:#674d19;padding:13px 15px;border-radius:10px;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+nav a{display:inline-block;background:#fff;border:1px solid #e1e5eb;border-radius:999px;padding:8px 12px;text-decoration:none;color:#344054;font-size:14px}
+.category{margin:25px 0 30px;scroll-margin-top:12px}
+h2{font-size:21px;margin:0 0 10px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.count{font-size:12px;font-weight:500;color:#667085;background:#e9edf2;padding:3px 8px;border-radius:999px}
+.products{background:#fff;border:1px solid #e3e7ed;border-radius:12px;overflow:hidden}
+.product{padding:13px 15px;border-bottom:1px solid #edf0f3}
+.product:last-child{border-bottom:0}
+.product-main{display:flex;gap:8px;align-items:flex-start}
+.number{color:#98a2b3;flex:0 0 24px}
+.product-name{color:#182230;font-weight:650;text-decoration:underline;text-decoration-color:#c3cad4;text-underline-offset:3px;overflow-wrap:anywhere}
+.product-name:active{color:#b72f2b}
+.facts{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:7px 0 0 32px;font-size:14px}
+.discount{color:#c52e29;font-weight:800}
+.price{font-weight:750}
+.old{color:#7b8492;text-decoration:line-through}
+footer{max-width:1000px;margin:22px auto 38px;padding:0 16px;color:#667085;font-size:13px}
+footer a{color:inherit}
+@media(min-width:700px){.product{display:flex;align-items:center;justify-content:space-between;gap:18px}.facts{margin:0;flex:0 0 auto}}
+@media(max-width:480px){header{padding:26px 18px}main{padding:0 12px}.note{font-size:13px}nav a{font-size:13px;padding:7px 10px}h2{font-size:19px}.product{padding:12px}.facts{gap:10px;margin-left:32px}}
+
+.home-hero,.corso-hero{background:#121c27;color:#fff;padding:34px max(18px,calc((100vw - 1000px)/2))}
+.home-hero p,.corso-hero p{color:#cbd5e1;max-width:760px;margin:0}
+.home-main,.corso-main{max-width:1000px;margin:24px auto;padding:0 16px}
+.store-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.store-card{background:#fff;border:1px solid #e3e7ed;border-radius:16px;padding:22px;display:flex;flex-direction:column;min-height:245px;box-shadow:0 3px 14px #17202b0a}
+.store-mark{font-size:12px;letter-spacing:.16em;font-weight:850;color:#c52e29}
+.corso-mark{color:#285f9e}
+.store-card h2{margin:12px 0 5px}
+.store-card p{color:#667085;margin:0 0 18px}
+.store-button{display:block;text-align:center;background:#17202b;color:#fff;text-decoration:none;padding:12px 14px;border-radius:10px;font-weight:700;margin-top:auto}
+.plain-link{display:block;text-align:center;color:#475467;margin-top:12px;font-size:14px}
+.home-footnote{font-size:13px;color:#667085;margin-top:18px}
+.corso-page{background:#f4f6f8}
+.back-link{display:inline-block;margin:0 0 18px;color:#344054}
+.corso-warning{background:#fff7e6;border:1px solid #f1d8a7;color:#674d19;padding:14px 16px;border-radius:11px;font-size:14px;margin-bottom:18px}
+.corso-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.corso-links a{display:flex;flex-direction:column;gap:4px;padding:16px;background:#fff;border:1px solid #e3e7ed;border-radius:12px;text-decoration:none;color:#182230}
+.corso-links a b{text-decoration:underline;text-decoration-color:#c3cad4;text-underline-offset:3px}
+.corso-links a span{font-size:13px;color:#667085}
+.corso-source{font-size:14px;color:#667085;margin-top:18px}
+#sportspar{scroll-margin-top:12px}
+@media(max-width:480px){.home-hero,.corso-hero{padding:27px 18px}.home-main,.corso-main{padding:0 12px}.store-card{padding:18px}}
+
+
+.corso-discounts{margin:22px 0 26px}
+.corso-discounts h2{font-size:21px;margin:0 0 8px}
+.corso-discount-intro,.corso-discount-caveat{font-size:14px;color:#667085}
+.corso-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e3e7ed;border-radius:12px}
+.corso-table{width:100%;border-collapse:collapse;min-width:420px}
+.corso-table th,.corso-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #edf0f3}
+.corso-table th{background:#f8fafc;color:#475467;font-size:13px}
+.corso-table tr:last-child td{border-bottom:0}
+.corso-table td:nth-child(2){font-weight:750;color:#c52e29}
+.corso-table a{color:#182230}
+
+.corso-discounts{margin:22px 0 26px}
+.corso-discounts h2{font-size:21px;margin:0 0 8px}
+.corso-discount-intro,.corso-discount-caveat{font-size:14px;color:#667085}
+.corso-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e3e7ed;border-radius:12px}
+.corso-table{width:100%;border-collapse:collapse;min-width:420px}
+.corso-table th,.corso-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #edf0f3}
+.corso-table th{background:#f8fafc;color:#475467;font-size:13px}
+.corso-table tr:last-child td{border-bottom:0}
+.corso-table td:nth-child(2){font-weight:750;color:#c52e29}
+.corso-table a{color:#182230}
+.corso-discount-total{font-weight:700;color:#c52e29}
+.corso-action-button{display:block;text-align:center;background:#17202b;color:#fff!important;text-decoration:none;padding:12px 14px;border-radius:10px;font-weight:700}
+.adidas-product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;margin:15px 0}
+.adidas-product{display:flex;flex-direction:column;gap:8px;padding:12px;background:#fff;border:1px solid #e3e7ed;border-radius:12px;color:#182230;text-decoration:none}
+.adidas-product img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#f8fafc;border-radius:8px}
+.adidas-product b{font-size:14px;line-height:1.35}
+.adidas-price{font-weight:800;color:#c52e29}
+.adidas-price del{font-size:13px;font-weight:500;color:#7b8492;margin-left:5px}
+.adidas-off{font-size:13px;font-weight:800;color:#c52e29}
+
+/* adidas discount table: match the H&M table layout */
+.adidas-table-wrap{
+  width:100%;
+  overflow-x:auto;
+  background:#fff;
+  border:1px solid #e3e7ed;
+  border-radius:12px;
+  margin:16px 0 18px;
+  -webkit-overflow-scrolling:touch;
+}
+.adidas-table{
+  width:100%;
+  min-width:720px;
+  border-collapse:collapse;
+  table-layout:fixed;
+  background:#fff;
+}
+.adidas-table th,.adidas-table td{
+  padding:12px 14px;
+  text-align:left;
+  vertical-align:middle;
+  border-bottom:1px solid #edf0f3;
+  overflow-wrap:break-word;
+}
+.adidas-table th{
+  background:#f8fafc;
+  color:#475467;
+  font-size:13px;
+  font-weight:700;
+}
+.adidas-table tr:last-child td{border-bottom:0}
+.adidas-table th:nth-child(1),.adidas-table td:nth-child(1){width:34%}
+.adidas-table th:nth-child(2),.adidas-table td:nth-child(2){width:15%;white-space:nowrap}
+.adidas-table th:nth-child(3),.adidas-table td:nth-child(3){width:15%;white-space:nowrap}
+.adidas-table th:nth-child(4),.adidas-table td:nth-child(4){width:11%;white-space:nowrap}
+.adidas-table th:nth-child(5),.adidas-table td:nth-child(5){width:25%}
+.adidas-table td:first-child{font-weight:750;color:#c52e29}
+.adidas-table td:nth-child(3){font-weight:750}
+.adidas-table a{color:#182230;text-underline-offset:3px}
+@media(max-width:720px){
+  .adidas-table{min-width:720px}
+  .adidas-table th,.adidas-table td{padding:10px 12px}
+}
+
+
+.outlet46-section{max-width:1000px;margin:26px auto 34px;padding:0 16px;scroll-margin-top:12px}
+.outlet-intro,.outlet-note{font-size:14px;color:#667085}
+.outlet-table-wrap{overflow-x:auto;background:#fff;border:1px solid #e3e7ed;border-radius:12px;margin:16px 0}
+.outlet-table{width:100%;min-width:860px;border-collapse:collapse;table-layout:fixed}
+.outlet-table th,.outlet-table td{padding:12px 13px;text-align:left;vertical-align:middle;border-bottom:1px solid #edf0f3;overflow-wrap:break-word}
+.outlet-table th{background:#f8fafc;color:#475467;font-size:13px}
+.outlet-table tr:last-child td{border-bottom:0}
+.outlet-table th:nth-child(1),.outlet-table td:nth-child(1){width:15%}
+.outlet-table th:nth-child(2),.outlet-table td:nth-child(2){width:35%}
+.outlet-table th:nth-child(3),.outlet-table td:nth-child(3){width:12%;white-space:nowrap}
+.outlet-table th:nth-child(4),.outlet-table td:nth-child(4){width:10%;white-space:nowrap}
+.outlet-table th:nth-child(5),.outlet-table td:nth-child(5){width:9%;white-space:nowrap}
+.outlet-table th:nth-child(6),.outlet-table td:nth-child(6){width:19%}
+.outlet-table td:nth-child(2){font-weight:750;color:#c52e29}
+.outlet-table td:nth-child(3){font-weight:750}
+.outlet-table .outlet-discount{font-weight:750;color:#c52e29}
+.outlet-table a{color:#182230;text-underline-offset:3px}
+@media(max-width:720px){.outlet46-section{padding:0 12px}.outlet-table{min-width:860px}}
+\n
+.catalog-refresh-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 12px}
+.catalog-refresh{appearance:none;border:0;border-radius:10px;background:#c52e29;color:#fff;padding:11px 17px;font:700 15px/1.2 inherit;cursor:pointer;box-shadow:0 2px 6px #17202b18}
+.catalog-refresh:hover{background:#a9231f}
+.catalog-refresh:focus-visible{outline:3px solid #f3a6a2;outline-offset:3px}
+.catalog-refresh-note{font-size:13px;color:#cbd5e1;max-width:560px}
+
+
+.catalog-update-panel{background:#fff;border:1px solid #e3e7ed;border-radius:14px;padding:18px;margin:0 0 18px;box-shadow:0 3px 14px #17202b0a}
+.catalog-update-panel h2{margin:0 0 6px;font-size:19px}
+.catalog-update-panel p{margin:0 0 12px;color:#667085;font-size:14px}
+.catalog-update-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.catalog-run-button{display:inline-block;background:#c52e29;color:#fff;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:750}
+.catalog-run-button:hover{background:#a9231f}
+.catalog-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.catalog-status{padding:9px 11px;background:#f8fafc;border:1px solid #e8ecf1;border-radius:9px;font-size:13px}
+.catalog-status b{display:block;color:#182230;margin-bottom:2px}
+.catalog-status.ok{border-color:#b7dfc5;background:#f1faf4}
+.catalog-status.bad{border-color:#f0c3c0;background:#fff5f4}
+.catalog-update-note{display:block;color:#667085;font-size:12px;margin-top:8px}
+
+.site-page-nav{max-width:1000px;margin:18px auto 0;padding:0 16px}
+.site-page-nav a{display:inline-block;background:#fff;border:1px solid #e1e5eb;border-radius:999px;padding:8px 13px;text-decoration:none;color:#344054;font-size:14px;font-weight:650}
+.site-page-nav a:hover{background:#f8fafc}
+.page-foot{max-width:1000px;margin:24px auto 36px;padding:0 16px;color:#667085;font-size:13px}
+</style></head>
+<body>
+<nav class="site-page-nav"><a href="/sale_de/">← Все магазины</a></nav>
+<section id="outlet46" class="category outlet46-section">
+  
+  <h2>Outlet46 Germany — товары со скидками</h2>
+  <p class="outlet-intro">Подборка товаров с официальной главной страницы Outlet46, цены и размеры скидок указаны так, как показаны на сайте при проверке. Фото убраны; ссылки ведут на карточки товаров.</p>
+  <div class="outlet-table-wrap"><table class="outlet-table">
+    <thead><tr><th>Раздел</th><th>Товар</th><th>Цена сейчас</th><th>Было</th><th>Скидка</th><th>Ссылка</th></tr></thead>
+    <tbody><tr><td>Свет и декор</td><td>Wasserdichte LICHTMOMENTE LED-Draht Lichterkette, 2,2 м</td><td><strong>0,50 €</strong></td><td>5,98 €</td><td class="outlet-discount">−92%</td><td><a href="https://www.outlet46.de/wasserdichte-lichtmomente-led-draht-lichterkette-mit-timerfunktion-2-2-meter-20-leds-warmweisse-mikro-led-laempchen-9845248-silber/a-2348468/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>\n<tr><td>Женская одежда</td><td>Lakeville Mountain Serala 3.0 Damen Winterjacke</td><td><strong>29,99 €</strong></td><td>129,95 €</td><td class="outlet-discount">−77%</td><td><a href="https://www.outlet46.de/lakeville-mountain-serala-3-0-damen-winterjacke-mit-markenapplikation-am-oberarm-outdoor-jacke-in-schwarz-weinrot-mint-gruen-oder-dunkelblau/a-2351327/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>\n<tr><td>Дом и хранение</td><td>35L Rotho RIBO Treteimer, B-Ware geprüft</td><td><strong>9,99 €</strong></td><td>39,99 €</td><td class="outlet-discount">−75%</td><td><a href="https://www.outlet46.de/35l-rotho-ribo-treteimer-muell-eimer-fuer-25-40l-muellbeutel-mit-fusspedal-soft-close-verstellbarem-beutelhalter-b-ware-geprueft-in-hellgrau-oder-dunkelgrau/a-2351147/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>\n<tr><td>Женская одежда</td><td>KangaROOS Damen Fleecejacke Relaxwear</td><td><strong>12,99 €</strong></td><td>49,99 €</td><td class="outlet-discount">−74%</td><td><a href="https://www.outlet46.de/kangaroos-damen-fleecejacke-relaxwear-mit-stehkragen-kuschel-jacke-rosa/a-2352052/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>\n<tr><td>Игрушки</td><td>128 Teile BLOCKZ Klemmbausteine Supermarkt-Set</td><td><strong>5,99 €</strong></td><td>22,99 €</td><td class="outlet-discount">−74%</td><td><a href="https://www.outlet46.de/blockz-klemmbausteine-supermarkt-set-aus-128-bausteinen-inklusive-hund-spielfigur-mit-anderen-sets-kombinierbar-supermarkt-spiel-set-27640-in-bunt/a-2351697/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>\n<tr><td>Свет и декор</td><td>Windlichtleuchte aus Metall, 14 × 8 × 20 cm</td><td><strong>3,33 €</strong></td><td>15,99 €</td><td class="outlet-discount">−79%</td><td><a href="https://www.outlet46.de/14-x-8-x-20cm-windlichtleuchte-aus-metall-mit-kupferfarbenen-akzenten-in-schwarz/a-2350066/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>\n<tr><td>Электроника</td><td>BOSCH Serie 2 Readyy’y 2in1 Akku-Staubsauger, C-Ware / неполная комплектация</td><td><strong>23,40 €</strong></td><td>199,99 €</td><td class="outlet-discount">−88%</td><td><a href="https://www.outlet46.de/bosch-serie-2-readyy-y-2in1-akku-staubsauger-mit-handstaubsauger-c-ware/maengelware-unvollstaendig-teile-fehlen-bchf216b-in-schwarz/a-2352087/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>\n<tr><td>Кухня</td><td>7-teiliges Tefal Kochtopf-Set, B-Ware geprüft</td><td><strong>59,99 €</strong></td><td>149,99 €</td><td class="outlet-discount">−60%</td><td><a href="https://www.outlet46.de/7-teiliges-tefal-kochtopf-set-aus-rostfreiem-edelstahl-mit-3-kochtoepfen-3-glasdeckeln-und-stielkasserolle-koch-zubehoer-b-ware-geprueft-silber/a-2352072/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>\n<tr><td>Электроника</td><td>coocaa 50R5GN 50 Zoll 4K UHD Smart-TV, B-Ware geprüft</td><td><strong>229,99 €</strong></td><td>499,00 €</td><td class="outlet-discount">−54%</td><td><a href="https://www.outlet46.de/50-zoll-coocaa-50r5gn-127-cm-4k-uhd-smart-tv-fernseher-mit-roku-tv-hdr10-und-dolby-audio-3-840-x-2-160-pixel-b-ware-geprueft-grau/schwarz/a-2352058/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>\n<tr><td>Дом и хранение</td><td>HEDURA Waschmaschinen-Überbauregal, B-Ware geprüft</td><td><strong>14,99 €</strong></td><td>29,99 €</td><td class="outlet-discount">−50%</td><td><a href="https://www.outlet46.de/hedura-waschmaschinen-ueberbauregal-mit-3-ablageflaechen-metallregal-fuer-waschmaschine-und-trockner-66-x-162-x-30-cm-b-ware-geprueft-silber/a-2352056/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>
+<tr><td>Дом и сад</td><td>CULEX Fliegengitter-Tür-Moskitonetz 100 × 220 cm, B-Ware</td><td><strong>5,55 €</strong></td><td>9,99 €</td><td class="outlet-discount">−44%</td><td><a href="https://www.outlet46.de/culex-insektenschutz-fliegengitter-tuer-moskitonetz-mit-magnetverschluss-100-220-cm-b-ware-geprueft-schwarz/a-2351593/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>
+<tr><td>Туризм и отдых</td><td>TREKSTONE складной кемпинговый стул с держателем для напитков, B-Ware</td><td><strong>7,77 €</strong></td><td>24,99 €</td><td class="outlet-discount">−69%</td><td><a href="https://www.outlet46.de/faltbarer-trekstone-campingstuhl-klappstuhl-mit-getraenkehalter-tragetasche-bis-100-kg-belastbar-b-ware-geprueft-grau/a-2351592/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>
+<tr><td>Свет и декор</td><td>10 LED-колибри — солнечная гирлянда, 180 см, B-Ware</td><td><strong>4,99 €</strong></td><td>15,99 €</td><td class="outlet-discount">−69%</td><td><a href="https://www.outlet46.de/10-teilige-led-kolibris-solar-lichterkette-fuer-draussen-180-cm-mit-sonnenpanel-und-verbindungsstange-b-ware-geprueft-bunt/a-2351589/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>
+<tr><td>Игрушки</td><td>5 Stück Play-Doh Back to School 5er Pack, B-Ware</td><td><strong>3,33 €</strong></td><td>9,99 €</td><td class="outlet-discount">−67%</td><td><a href="https://www.outlet46.de/5-stueck-play-doh-back-to-school-5er-pack-5-dosen-in-5-farben-425-g-knete-b-ware-geprueft-mehrfarbig/a-2351301/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>
+<tr><td>Мужская одежда</td><td>3 Stück Penn Herren T-Shirts, Schwarz</td><td><strong>9,99 €</strong></td><td>29,99 €</td><td class="outlet-discount">−67%</td><td><a href="https://www.outlet46.de/3-stueck-penn-herren-t-shirts-klassische-baumwoll-shirts-mit-logo-print-kurzarm-shirt-9983357-schwarz/a-2351292/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>
+<tr><td>Мужская одежда</td><td>3 Stück Penn Herren T-Shirts, Weiß</td><td><strong>9,99 €</strong></td><td>29,99 €</td><td class="outlet-discount">−67%</td><td><a href="https://www.outlet46.de/3-stueck-penn-herren-t-shirts-klassische-baumwoll-shirts-mit-logo-print-kurzarm-shirt-9983357-weiss/a-2351289/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>
+<tr><td>Канцелярия</td><td>4-teiliges STAEDTLER NORIX Set, B-Ware</td><td><strong>3,99 €</strong></td><td>8,99 €</td><td class="outlet-discount">−56%</td><td><a href="https://www.outlet46.de/4-teiliges-staedtler-norix-set-2x-hb-bleistifte-mit-spitzdose-radiergummi-b-ware-geprueft-in-mehrfarbig/a-2351299/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>
+<tr><td>Спорт / одежда</td><td>adidas Herren T-Shirt AEROREADY, Schwarz</td><td><strong>11,11 €</strong></td><td>29,99 €</td><td class="outlet-discount">−63%</td><td><a href="https://www.outlet46.de/adidas-herren-t-shirt-sport-shirt-mit-aeroready-technologie-kurzarm-shirt-sport-bekleidung-9885396-schwarz/a-2351298/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>
+<tr><td>Спорт / одежда</td><td>adidas Herren T-Shirt AEROREADY, Dunkelblau</td><td><strong>11,11 €</strong></td><td>29,99 €</td><td class="outlet-discount">−63%</td><td><a href="https://www.outlet46.de/adidas-herren-t-shirt-sport-shirt-mit-aeroready-technologie-kurzarm-shirt-sport-bekleidung-9885396-dunkelblau/a-2351296/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>
+<tr><td>Мужская одежда</td><td>Lakeville Mountain Devil's Peak Herren Boardshorts</td><td><strong>8,99 €</strong></td><td>29,95 €</td><td class="outlet-discount">−70%</td><td><a href="https://www.outlet46.de/lakeville-mountain-devil-s-peak-herren-boardshorts-aus-100-polyester-mit-schnuerverschluss-sportliche-badeshorts-fuer-strand-schwimmen-freizeit-in-schwarz/a-2350864/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr>
+<tr><td>Мужская одежда</td><td>Lakeville Mountain Herren T-Shirt Medusa, Grau/Anthrazit</td><td><strong>5,99 €</strong></td><td>17,95 €</td><td class="outlet-discount">−67%</td><td><a href="https://www.outlet46.de/lakeville-mountain-herren-t-shirt-medusa-aus-100-baumwolle-bequemes-kurzarmshirt-fuer-freizeit-alltag-in-grau/anthrazit-melange/a-2350626/" target="_blank" rel="noopener">Открыть товар ↗</a></td></tr></tbody>
+  </table></div>
+  <p class="outlet-note">В таблице собраны проверенные позиции с первых доступных страниц каталога; добавляются партиями. Это ещё не полный ассортимент: сайт показывает тысячи товаров и подгружает их страницами; карточки и цены добавляются только после проверки. У товаров B-Ware возможны следы возврата или повреждение упаковки — детали указаны в карточке.</p>
+  <p><a href="https://www.outlet46.de/" target="_blank" rel="noopener">Открыть весь каталог Outlet46 ↗</a></p>
+</section>
+</body></html>
