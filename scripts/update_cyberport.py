@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build a Cyberport catalogue containing only verified discounts of 50% or more.
+"""Collect Cyberport products with a verified discount of 50% or more.
 
-Cyberport progressively loads outlet products behind a "Mehr Produkte anzeigen"
-button. Playwright expands those lists before product URLs are checked. Prices
-are then read from each Cyberport product detail page; no prices are guessed.
+Sources are Cyberport's current deals, campaign pages and outlet listings.
+The collector expands progressive product lists, checks every discovered product
+page, and requires Cyberport's own discount badge plus matching UVP/current prices.
 """
 from __future__ import annotations
 
@@ -21,20 +21,20 @@ from urllib.request import Request, urlopen
 
 ROOT = "https://www.cyberport.de"
 MIN_DISCOUNT = 50.0
-MAX_PRODUCTS_TO_CHECK = 7500
-MAX_LOAD_MORE_CLICKS = 360
+MAX_PRODUCTS_TO_CHECK = 5000
+MAX_LOAD_MORE_CLICKS = 120
+MAX_PROMOTION_PAGES = 100
 OUTPUT = Path("cyberport/cyberport-products.json")
 SOURCES = [
+    f"{ROOT}/angebote.html",
     f"{ROOT}/angebote/cyberdeals.html",
+    f"{ROOT}/angebote/aktionen.html",
     f"{ROOT}/angebote/aktionen/notebook-aktion.html",
     f"{ROOT}/angebote/aktionen/pc-aktion.html",
     f"{ROOT}/angebote/aktionen/smartphone-sale.html",
-    f"{ROOT}/angebote/aktionen.html",
     f"{ROOT}/markenshops/outlet/restposten-a-ware-.html",
-    f"{ROOT}/markenshops/outlet/gebrauchtware-b-ware-.html",
     f"{ROOT}/markenshops/outlet/warehouse-deals.html",
-    f"{ROOT}/angebote.html",
-    # Keep the known CyberDeal in the scan even if its campaign page changes.
+    # Known CyberDeal, checked live like every other product.
     f"{ROOT}/haushalt/kaffee-espresso/kaffeevollautomaten/krups/pdp/k007-10j/krups-ea-8161-espresso-kaffee-vollautomat-weiss.html",
 ]
 HEADERS = {
@@ -156,14 +156,17 @@ def read_product(url: str) -> dict | None:
     heading_pos = text.find(heading) if heading else -1
     main_text = text[max(heading_pos, 0):] if heading_pos >= 0 else text
 
-    # Cyberport displays e.g. "-51% 509,99 € UVP 249,99 €".
-    # Both prices are mandatory; current price must be below the UVP.
+    # Cyberport product pages show the official badge followed by UVP and deal price:
+    # "-51% 509,99 € UVP 249,99 €". A generic "Sale" label is not sufficient.
     discount_match = re.search(r"[−–-]\s*(\d{1,3}(?:[.,]\d)?)\s*%", main_text)
-    search_text = (
-        main_text[discount_match.end():discount_match.end() + 500]
-        if discount_match else main_text[:850]
-    )
-    prices = parse_money_values(search_text)
+    if not discount_match:
+        return None
+
+    displayed_discount = float(discount_match.group(1).replace(",", "."))
+    if displayed_discount + 0.001 < MIN_DISCOUNT:
+        return None
+
+    prices = parse_money_values(main_text[discount_match.end():discount_match.end() + 500])
     if len(prices) < 2:
         return None
 
@@ -172,15 +175,12 @@ def read_product(url: str) -> dict | None:
         return None
 
     calculated_discount = (old_price - current_price) / old_price * 100
-    if calculated_discount + 0.01 < MIN_DISCOUNT:
+    # The shop rounds the displayed percentage to whole points; allow normal rounding,
+    # but reject unrelated prices accidentally picked up from the page.
+    if calculated_discount < MIN_DISCOUNT - 1.0:
         return None
-
-    # If Cyberport prints a percentage badge, reject any conflict with the price
-    # calculation. Rounding differences of up to one percentage point are fine.
-    if discount_match:
-        displayed_discount = float(discount_match.group(1).replace(",", "."))
-        if displayed_discount + 1.0 < MIN_DISCOUNT:
-            return None
+    if abs(calculated_discount - displayed_discount) > 2.0:
+        return None
 
     image_url = parser.meta.get("og:image") or parser.meta.get("first_image")
     if image_url:
@@ -193,6 +193,8 @@ def read_product(url: str) -> dict | None:
         availability = "Распродан"
     elif "nicht verfügbar" in lower_text:
         availability = "Нет в наличии"
+    elif "verfügbar ab" in lower_text:
+        availability = "Скоро в наличии"
     else:
         availability = "Наличие уточняйте на сайте"
 
@@ -202,57 +204,51 @@ def read_product(url: str) -> dict | None:
         "image": image_url,
         "old_price": round(old_price, 2),
         "current_price": round(current_price, 2),
-        "discount": round(calculated_discount, 1),
+        "discount": round(displayed_discount, 1),
+        "calculated_discount": round(calculated_discount, 2),
         "availability": availability,
     }
 
 
-def collect_source_links(source: str, browser=None) -> list[str]:
-    """Collect all product detail links from a source page, loading more as needed."""
-    if browser is not None:
-        page = browser.new_page()
-        page.set_default_timeout(12000)
+def expand_and_collect(page, source: str) -> tuple[list[str], list[str]]:
+    """Load every progressive batch exposed by a Cyberport page."""
+    page.set_default_timeout(12000)
+    page.goto(source, wait_until="domcontentloaded", timeout=60000)
+    page.wait_for_timeout(800)
+    unchanged_rounds = 0
+
+    for _ in range(MAX_LOAD_MORE_CLICKS):
+        before = page.locator('a[href*="/pdp/"]').count()
+        load_more = page.get_by_text(
+            re.compile(r"Mehr Produkte anzeigen|Mehr laden|Weitere Produkte laden", re.I)
+        ).last
+
         try:
-            page.goto(source, wait_until="domcontentloaded", timeout=60000)
+            if load_more.count() and load_more.is_visible():
+                load_more.click(timeout=10000)
+                page.wait_for_timeout(700)
+            else:
+                page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                page.wait_for_timeout(900)
+        except Exception:
+            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
             page.wait_for_timeout(900)
+
+        after = page.locator('a[href*="/pdp/"]').count()
+        if after <= before:
+            unchanged_rounds += 1
+            if unchanged_rounds >= 3:
+                break
+        else:
             unchanged_rounds = 0
 
-            for _ in range(MAX_LOAD_MORE_CLICKS):
-                before = page.locator('a[href*="/pdp/"]').count()
-                buttons = page.locator("button").filter(
-                    has_text=re.compile(r"Mehr Produkte anzeigen|Mehr laden", re.I)
-                )
-                if buttons.count() == 0:
-                    break
-
-                button = buttons.last
-                if not button.is_visible() or button.is_disabled():
-                    break
-
-                try:
-                    button.click(timeout=10000)
-                    page.wait_for_function(
-                        "(oldCount) => document.querySelectorAll('a[href*=\"/pdp/\"]').length > oldCount",
-                        arg=before,
-                        timeout=12000,
-                    )
-                    unchanged_rounds = 0
-                except Exception:
-                    page.wait_for_timeout(1200)
-                    after = page.locator('a[href*="/pdp/"]').count()
-                    if after <= before:
-                        unchanged_rounds += 1
-                        if unchanged_rounds >= 2:
-                            break
-
-            return page.locator('a[href*="/pdp/"]').evaluate_all(
-                "elements => elements.map(element => element.href)"
-            )
-        finally:
-            page.close()
-
-    html = fetch(source)
-    return [urljoin(source, href) for href in parse_page(html).links]
+    product_links = page.locator('a[href*="/pdp/"]').evaluate_all(
+        "elements => elements.map(element => element.href)"
+    )
+    promo_links = page.locator('a[href*="/angebote/"]').evaluate_all(
+        "elements => elements.map(element => element.href)"
+    )
+    return product_links, promo_links
 
 
 def main() -> int:
@@ -261,44 +257,65 @@ def main() -> int:
     product_urls: list[str] = []
     seen_urls: set[str] = set()
     successful_sources = 0
+    promotion_pages: list[str] = []
 
     try:
         from playwright.sync_api import sync_playwright
-        playwright_context = sync_playwright()
     except Exception as exc:
-        playwright_context = None
-        source_errors.append(f"Playwright недоступен, использую только статический HTML: {exc}")
+        raise RuntimeError(
+            "Playwright не установлен. Проверьте шаг установки браузера в GitHub Actions."
+        ) from exc
 
-    if playwright_context is not None:
-        with playwright_context as playwright:
-            browser = playwright.chromium.launch(headless=True)
-            try:
-                for source in SOURCES:
-                    try:
-                        links = collect_source_links(source, browser)
-                        successful_sources += 1
-                        for link in links:
-                            product_url = clean_url(link, source)
-                            if product_url and product_url not in seen_urls:
-                                seen_urls.add(product_url)
-                                product_urls.append(product_url)
-                        print(f"Страница {source}: карточек {len(links)}")
-                    except Exception as exc:
-                        source_errors.append(f"{source}: {exc}")
-            finally:
-                browser.close()
-    else:
-        for source in SOURCES:
-            try:
-                links = collect_source_links(source)
-                successful_sources += 1
-                for link in links:
-                    product_url = clean_url(link, source)
-                    if product_url and product_url not in seen_urls:
-                        seen_urls.add(product_url)
-                        product_urls.append(product_url)
-            except Exception as exc:
-                source_errors.append(f"{source}: {exc}")
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            for source in SOURCES:
+                try:
+                    product_links, promo_links = expand_and_collect(page, source)
+                    successful_sources += 1
+                    for link in product_links:
+                        product_url = clean_url(link, source)
+                        if product_url and product_url not in seen_urls:
+                            seen_urls.add(product_url)
+                            product_urls.append(product_url)
+
+                    if source.rstrip("/") in (
+                        f"{ROOT}/angebote.html",
+                        f"{ROOT}/angebote/aktionen.html",
+                    ):
+                        for link in promo_links:
+                            absolute = urljoin(source, link)
+                            parts = urlsplit(absolute)
+                            if (
+                                parts.hostname in ("www.cyberport.de", "cyberport.de")
+                                and parts.path.startswith("/angebote/")
+                                and parts.path != "/angebote.html"
+                            ):
+                                promotion_pages.append(urlunsplit(("https", "www.cyberport.de", parts.path, "", "")))
+
+                    print(f"Cyberport-Seite {source}: {len(product_links)} Produktlinks")
+                except Exception as exc:
+                    source_errors.append(f"{source}: {exc}")
+                time.sleep(0.4)
+
+            # Follow promotion/campaign links found on Cyberport's own offers pages.
+            for promo_url in list(dict.fromkeys(promotion_pages))[:MAX_PROMOTION_PAGES]:
+                if promo_url in SOURCES:
+                    continue
+                try:
+                    product_links, _ = expand_and_collect(page, promo_url)
+                    successful_sources += 1
+                    for link in product_links:
+                        product_url = clean_url(link, promo_url)
+                        if product_url and product_url not in seen_urls:
+                            seen_urls.add(product_url)
+                            product_urls.append(product_url)
+                except Exception as exc:
+                    source_errors.append(f"{promo_url}: {exc}")
+                time.sleep(0.25)
+        finally:
+            browser.close()
 
     if successful_sources == 0:
         raise RuntimeError("Все страницы Cyberport недоступны; прежний каталог сохранён.")
@@ -309,9 +326,11 @@ def main() -> int:
     products: list[dict] = []
     product_errors: list[str] = []
     checked = 0
-    print(f"Всего ссылок на товары: {len(product_urls)}. Проверяю {len(candidates)} карточек.")
+    print(
+        f"Найдено ссылок: {len(product_urls)}. "
+        f"Проверяю {len(candidates)} карточек товаров."
+    )
 
-    # Keep the request rate moderate while scanning thousands of Outlet listings.
     with ThreadPoolExecutor(max_workers=8) as executor:
         futures = {executor.submit(read_product, url): url for url in candidates}
         for index, future in enumerate(as_completed(futures), start=1):
@@ -323,7 +342,10 @@ def main() -> int:
             except Exception as exc:
                 product_errors.append(f"{futures[future]}: {exc}")
             if index % 100 == 0:
-                print(f"Проверено {index}/{len(candidates)} карточек; найдено скидок 50%+: {len(products)}")
+                print(
+                    f"Проверено {index}/{len(candidates)}; "
+                    f"найдено скидок 50%+: {len(products)}"
+                )
 
     if checked == 0:
         raise RuntimeError("Не удалось проверить ни одной карточки товара; прежний каталог сохранён.")
@@ -333,12 +355,19 @@ def main() -> int:
             "Вероятна блокировка/ошибка источника; прежний каталог сохранён."
         )
 
-    products.sort(key=lambda product: (-product["discount"], product["current_price"], product["title"]))
+    products.sort(
+        key=lambda product: (
+            -product["discount"],
+            product["current_price"],
+            product["title"],
+        )
+    )
     result = {
         "store": "CYBERPORT",
         "minimum_discount": MIN_DISCOUNT,
         "collected_at": collected_at,
         "source_pages": SOURCES,
+        "promotion_pages_discovered": len(set(promotion_pages)),
         "products_discovered": len(product_urls),
         "products_checked": checked,
         "products_found": len(products),
@@ -346,21 +375,28 @@ def main() -> int:
         "products": products,
         "warnings": source_errors + product_errors[:30],
         "note": (
-            "Показаны только товары, у которых на странице Cyberport подтверждены "
-            "старая цена, текущая цена и скидка не менее 50%. "
-            "Полнота зависит от доступности публичных страниц и ограничений магазина."
+            "Показаны товары из публичных разделов Cyberport с актуальными акциями, "
+            "у которых на товарной странице есть официальный значок скидки не менее "
+            "50%, старая цена UVP и текущая цена. Каталог обновляется автоматически. "
+            "Cyberport может ограничивать автоматические запросы или менять структуру страниц."
         ),
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUTPUT.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     print(
-        f"CYBERPORT: найдено ссылок {len(product_urls)}, проверено {checked}, "
+        f"CYBERPORT: обнаружено ссылок {len(product_urls)}, проверено {checked}, "
         f"скидок от 50%: {len(products)}."
     )
     if result["warnings"]:
         print(f"Предупреждений: {len(result['warnings'])}")
     if result["truncated"]:
-        print(f"Внимание: достигнут лимит {MAX_PRODUCTS_TO_CHECK}; часть карточек не проверена.")
+        print(
+            f"Внимание: достигнут лимит {MAX_PRODUCTS_TO_CHECK}; "
+            "часть карточек не проверена."
+        )
     return 0
 
 
