@@ -277,7 +277,7 @@ def preserve_previous_catalogue(message: str, warnings: list[str]) -> int:
     result["warnings"] = (warnings or [])[:40]
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print("Сбор Cyberport заблокирован; сохранён предыдущий список товаров.")
