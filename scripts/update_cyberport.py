@@ -213,8 +213,17 @@ def read_product(url: str) -> dict | None:
 def expand_and_collect(page, source: str) -> tuple[list[str], list[str]]:
     """Load every progressive batch exposed by a Cyberport page."""
     page.set_default_timeout(12000)
-    page.goto(source, wait_until="domcontentloaded", timeout=60000)
+    response = page.goto(source, wait_until="domcontentloaded", timeout=60000)
     page.wait_for_timeout(800)
+    if response is not None and response.status >= 400:
+        try:
+            page_title = page.title()
+            body_preview = page.locator("body").inner_text(timeout=2500)[:240]
+        except Exception:
+            page_title, body_preview = "", ""
+        raise RuntimeError(
+            f"HTTP {response.status}; title={page_title!r}; body={body_preview!r}"
+        )
     unchanged_rounds = 0
 
     for _ in range(MAX_LOAD_MORE_CLICKS):
@@ -249,6 +258,33 @@ def expand_and_collect(page, source: str) -> tuple[list[str], list[str]]:
         "elements => elements.map(element => element.href)"
     )
     return product_links, promo_links
+
+
+def preserve_previous_catalogue(message: str, warnings: list[str]) -> int:
+    """Keep the last usable products when Cyberport blocks automated collection."""
+    if OUTPUT.exists():
+        try:
+            result = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            result = {"store": "CYBERPORT", "minimum_discount": MIN_DISCOUNT, "products": []}
+    else:
+        result = {"store": "CYBERPORT", "minimum_discount": MIN_DISCOUNT, "products": []}
+
+    result["last_scan_at"] = datetime.now(timezone.utc).isoformat()
+    result["collection_status"] = "blocked"
+    result["collection_message"] = message
+    result["products_checked"] = 0
+    result["warnings"] = (warnings or [])[:40]
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    print("Сбор Cyberport заблокирован; сохранён предыдущий список товаров.")
+    print(message)
+    for warning in result["warnings"][:10]:
+        print(f"Предупреждение: {warning}")
+    return 0
 
 
 def main() -> int:
@@ -317,10 +353,11 @@ def main() -> int:
         finally:
             browser.close()
 
-    if successful_sources == 0:
-        raise RuntimeError("Все страницы Cyberport недоступны; прежний каталог сохранён.")
-    if not product_urls:
-        raise RuntimeError("На страницах Cyberport не найдено ни одной карточки товара; прежний каталог сохранён.")
+    if successful_sources == 0 or not product_urls:
+        return preserve_previous_catalogue(
+            "Cyberport не отдал карточки товаров. Возможна блокировка автоматических запросов (HTTP 403) или изменение структуры страниц.",
+            source_errors,
+        )
 
     candidates = product_urls[:MAX_PRODUCTS_TO_CHECK]
     products: list[dict] = []
@@ -347,12 +384,11 @@ def main() -> int:
                     f"найдено скидок 50%+: {len(products)}"
                 )
 
-    if checked == 0:
-        raise RuntimeError("Не удалось проверить ни одной карточки товара; прежний каталог сохранён.")
-    if checked < len(candidates) * 0.5:
-        raise RuntimeError(
+    if checked == 0 or checked < len(candidates) * 0.5:
+        return preserve_previous_catalogue(
             f"Проверено только {checked} из {len(candidates)} карточек. "
-            "Вероятна блокировка/ошибка источника; прежний каталог сохранён."
+            "Вероятна блокировка/ошибка источника; предыдущий список сохранён.",
+            source_errors + product_errors[:30],
         )
 
     products.sort(
@@ -366,6 +402,10 @@ def main() -> int:
         "store": "CYBERPORT",
         "minimum_discount": MIN_DISCOUNT,
         "collected_at": collected_at,
+        "dataset_updated_at": collected_at,
+        "last_scan_at": collected_at,
+        "collection_status": "ok",
+        "collection_message": "Каталог успешно обновлён по карточкам CYBERPORT.",
         "source_pages": SOURCES,
         "promotion_pages_discovered": len(set(promotion_pages)),
         "products_discovered": len(product_urls),
