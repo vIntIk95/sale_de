@@ -1,5 +1,44 @@
 {
-  "checked_at": null,
+  "checked_at": "2026-12-07T16:44:27.715481+00:00",
   "note": "Проверка доступности страниц, не проверка цен и не обновление товарных таблиц.",
-  "stores": []
+  "stores": [
+    {
+      "store": "SportSpar",
+      "url": "https://www.sportspar.de/aktionen",
+      "ok": true,
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "checked_at": "2026-12-07T16:44:25.630023+00:00"
+    },
+    {
+      "store": "CORSO",
+      "url": "https://corso.de/aktionen.html",
+      "ok": true,
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "checked_at": "2026-12-07T16:44:26.327824+00:00"
+    },
+    {
+      "store": "H&M Germany",
+      "url": "https://www2.hm.com/de_de/sale.html",
+      "ok": false,
+      "error": "HTTP Error 403: Forbidden",
+      "checked_at": "2026-12-07T16:44:26.493998+00:00"
+    },
+    {
+      "store": "adidas Germany",
+      "url": "https://www.adidas.de/letzte_groessen-outlet",
+      "ok": false,
+      "error": "HTTP Error 403: Forbidden",
+      "checked_at": "2026-12-07T16:44:26.773937+00:00"
+    },
+    {
+      "store": "Outlet46",
+      "url": "https://www.outlet46.de/",
+      "ok": true,
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "checked_at": "2026-12-07T16:44:27.715273+00:00"
+    }
+  ]
 }
