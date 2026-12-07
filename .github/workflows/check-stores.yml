@@ -33,6 +33,7 @@ jobs:
               "H&M Germany": "https://www2.hm.com/de_de/sale.html",
               "adidas Germany": "https://www.adidas.de/letzte_groessen-outlet",
               "Outlet46": "https://www.outlet46.de/",
+              "Zara Germany": "https://www.zara.com/de/",
           }
 
           results = []

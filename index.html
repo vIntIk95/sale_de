@@ -185,7 +185,7 @@ footer a{color:inherit}
       <button type="button" class="catalog-refresh" onclick="window.location.reload()">↻ Обновить страницу</button>
       <span class="catalog-refresh-note">Перезагружает каталог. Цены и ассортимент в таблицах обновляются только после проверки и внесения новых данных.</span>
     </div>
-    <p>Пять отдельных страниц магазинов: SportSpar, CORSO, H&amp;M Germany, adidas Germany и Outlet46.</p>
+    <p>Шесть магазинов в каталоге: SportSpar, CORSO, H&amp;M Germany, adidas Germany, Outlet46 и Zara.</p>
   </header>
   <main class="home-main">
     <section class="catalog-update-panel" aria-labelledby="catalog-update-title">
@@ -235,6 +235,13 @@ footer a{color:inherit}
         <a class="store-button" href="/sale_de/adidas/">Выбрать разделы adidas</a>
         <a class="plain-link" href="https://www.adidas.de/" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
       </article>
+      <article class="store-card">
+        <div class="store-mark" style="color:#111">ZARA</div>
+        <h2>Zara Германия</h2>
+        <p>Одежда, обувь и аксессуары Zara для женщин, мужчин и детей.</p>
+        <a class="store-button" href="/sale_de/zara/">Открыть страницу Zara</a>
+        <a class="plain-link" href="https://www.zara.com/de/" target="_blank" rel="noopener">Перейти на официальный сайт ↗</a>
+      </article>
     </div>
     <p class="home-footnote">Сайты принадлежат разным магазинам. Цены, ассортимент, условия заказа и доставки определяются каждым магазином отдельно.</p>
   </main>
@@ -244,7 +251,7 @@ footer a{color:inherit}
 (async function loadStoreCheckStatus(){
   const target = document.getElementById('catalog-store-status');
   if (!target) return;
-  const labels = {'SportSpar':'SportSpar','CORSO':'CORSO','H&M Germany':'H&M Германия','adidas Germany':'adidas Германия','Outlet46':'Outlet46'};
+  const labels = {'SportSpar':'SportSpar','CORSO':'CORSO','H&M Germany':'H&M Германия','adidas Germany':'adidas Германия','Outlet46':'Outlet46','Zara Germany':'Zara Германия'};
   try {
     const response = await fetch('./store-status.json?ts=' + Date.now(), {cache:'no-store'});
     if (!response.ok) throw new Error('HTTP ' + response.status);
