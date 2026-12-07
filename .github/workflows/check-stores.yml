@@ -35,6 +35,7 @@ jobs:
               "Outlet46": "https://www.outlet46.de/",
               "Zara Germany": "https://www.zara.com/de/",
               "Lidl Germany": "https://www.lidl.de/",
+              "Zalando Lounge Germany": "https://www.zalando-lounge.de/",
           }
 
           results = []
