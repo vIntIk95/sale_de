@@ -3,41 +3,92 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zara Германия — каталог скидок</title>
+<title>Zara Германия — товары со скидкой выше 50%</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f6f8;color:#182230;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-header{background:#121c27;color:#fff;padding:34px max(18px,calc((100vw - 760px)/2))}
+header{background:#121c27;color:#fff;padding:34px max(18px,calc((100vw - 900px)/2))}
 .kicker{font-size:12px;letter-spacing:.14em;font-weight:800;color:#ffb4ad}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.12;margin:9px 0}
-header p{max-width:680px;color:#cbd5e1;margin:0}
-main{max-width:760px;margin:26px auto;padding:0 16px}
+header p{max-width:760px;color:#cbd5e1;margin:0}
+main{max-width:900px;margin:26px auto;padding:0 16px}
 .back{color:#344054;display:inline-block;margin:0 0 17px}
-.panel{background:#fff;border:1px solid #e3e7ed;border-radius:16px;padding:22px;margin-bottom:15px;box-shadow:0 3px 14px #17202b0a}
-h2{font-size:19px;margin:0 0 7px}
-p{margin:7px 0 13px;color:#667085}
-.btn{display:inline-block;text-decoration:none;border-radius:10px;padding:12px 16px;font-weight:750;background:#17202b;color:#fff}
-.notice{padding:14px 15px;border-radius:11px;background:#fff7e6;border:1px solid #f1d8a7;color:#674d19;font-size:14px}
-footer{max-width:760px;margin:20px auto 36px;padding:0 16px;color:#667085;font-size:13px}
-@media(max-width:480px){header{padding:27px 18px}main{padding:0 12px}.panel{padding:18px}.btn{display:block;text-align:center}}
+.intro{background:#fff;border:1px solid #e3e7ed;border-radius:14px;padding:17px 19px;margin-bottom:16px}
+.intro p{margin:5px 0;color:#667085}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.product{background:#fff;border:1px solid #e3e7ed;border-radius:15px;padding:18px;display:flex;flex-direction:column;min-height:225px;box-shadow:0 3px 14px #17202b0a}
+.tag{display:inline-block;align-self:flex-start;border-radius:999px;background:#fff0ee;color:#b72f2b;padding:4px 9px;font-size:12px;font-weight:800}
+h2{font-size:18px;line-height:1.35;margin:12px 0 7px}
+.type{font-size:13px;color:#667085;margin:0 0 12px}
+.price-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:auto}
+.old{color:#7b8492;text-decoration:line-through}
+.now{font-size:23px;font-weight:850;color:#c52e29}
+.details{font-size:13px;color:#667085;margin:5px 0 14px}
+.link{display:block;text-align:center;padding:11px 13px;border-radius:10px;background:#17202b;color:#fff;text-decoration:none;font-weight:700}
+.link:hover{background:#303e4d}
+.disclaimer{background:#fff7e6;border:1px solid #f1d8a7;color:#674d19;border-radius:12px;padding:14px 16px;margin-top:18px;font-size:14px}
+.source{font-size:13px;color:#667085;margin-top:18px}
+.source a,footer a{color:inherit}
+footer{max-width:900px;margin:22px auto 36px;padding:0 16px;color:#667085;font-size:13px}
+@media(max-width:480px){header{padding:27px 18px}main{padding:0 12px}.product{padding:16px}.link{width:100%}}
 </style>
 </head>
 <body>
 <header>
-  <div class="kicker">ZARA GERMANY</div>
-  <h1>Zara Германия</h1>
-  <p>Официальный немецкий сайт Zara добавлен в список источников каталога.</p>
+  <div class="kicker">ZARA GERMANY · SALE</div>
+  <h1>Товары со скидкой выше 50%</h1>
+  <p>Подборка товаров с немецкого сайта Zara, у которых в каталоге показано снижение цены более чем на 50%.</p>
 </header>
 <main>
   <a class="back" href="/sale_de/">← На главную</a>
-  <section class="panel">
-    <h2>Официальный сайт</h2>
-    <p>Откройте Zara Germany, чтобы посмотреть актуальный ассортимент, размеры и цены непосредственно у магазина.</p>
-    <a class="btn" href="https://www.zara.com/de/" target="_blank" rel="noopener">Перейти на Zara Германия ↗</a>
+
+  <section class="intro">
+    <strong>Найдено 4 предложения</strong>
+    <p>Цены собраны 7 декабря 2026 года по опубликованным карточкам и разделам Zara Germany. Скидка должна быть строго больше 50%.</p>
   </section>
-  <section class="panel">
-    <div class="notice"><b>Статус интеграции:</b> Zara включена в автоматическую проверку доступности сайта. Товарные позиции и цены на этой странице пока не выгружаются автоматически.</div>
+
+  <section class="products" aria-label="Товары Zara со скидкой выше 50%">
+    <article class="product">
+      <span class="tag">−53%</span>
+      <h2>TAILLIERTER STREIFENBLAZER</h2>
+      <p class="type">Женский приталенный полосатый блейзер</p>
+      <div class="price-line"><span class="old">55,95 €</span><span class="now">25,99 €</span></div>
+      <p class="details">Цена в официальном каталоге Zara: скидка 53%</p>
+      <a class="link" href="https://www.zara.com/de/de/s-damen-blazer-l8790.html?v1=2420949" target="_blank" rel="noopener">Найти в разделе блейзеров ↗</a>
+    </article>
+
+    <article class="product">
+      <span class="tag">−53%</span>
+      <h2>KARO-ANZUG REGULAR FIT — Blazer</h2>
+      <p class="type">Мужской пиджак в составе костюма в клетку</p>
+      <div class="price-line"><span class="old">99,95 €</span><span class="now">45,99 €</span></div>
+      <p class="details">Цена в официальном каталоге Zara: скидка 53%</p>
+      <a class="link" href="https://www.zara.com/de/de/herren-anzuege-l808.html?v1=2432192" target="_blank" rel="noopener">Найти в разделе костюмов ↗</a>
+    </article>
+
+    <article class="product">
+      <span class="tag">−53%</span>
+      <h2>KARO-ANZUG REGULAR FIT — Hose</h2>
+      <p class="type">Брюки в составе мужского костюма в клетку</p>
+      <div class="price-line"><span class="old">49,95 €</span><span class="now">22,99 €</span></div>
+      <p class="details">Цена в официальном каталоге Zara: скидка 53%</p>
+      <a class="link" href="https://www.zara.com/de/de/herren-anzuege-l808.html?v1=2432192" target="_blank" rel="noopener">Найти в разделе костюмов ↗</a>
+    </article>
+
+    <article class="product">
+      <span class="tag">−53%</span>
+      <h2>KARIERTES REGULAR-FIT-SAKKO</h2>
+      <p class="type">Мужской пиджак regular fit в клетку</p>
+      <div class="price-line"><span class="old">99,95 €</span><span class="now">45,99 €</span></div>
+      <p class="details">Цена в официальном каталоге Zara: скидка 53%</p>
+      <a class="link" href="https://www.zara.com/de/de/herren-blazer-karo-l1604.html" target="_blank" rel="noopener">Найти в разделе пиджаков ↗</a>
+    </article>
   </section>
+
+  <section class="disclaimer">
+    <strong>Важно:</strong> это подборка по ценам, опубликованным Zara на момент проверки. Состав размеров и наличие товара могут измениться; перед покупкой проверьте цену в карточке и корзине магазина. Кнопки ведут в официальный раздел Zara, где находится соответствующий товар.
+  </section>
+  <p class="source">Источники: <a href="https://www.zara.com/de/de/s-damen-blazer-l8790.html?v1=2420949" target="_blank" rel="noopener">женские блейзеры</a>, <a href="https://www.zara.com/de/de/herren-anzuege-l808.html?v1=2432192" target="_blank" rel="noopener">мужские костюмы</a>, <a href="https://www.zara.com/de/de/herren-blazer-karo-l1604.html" target="_blank" rel="noopener">мужские пиджаки в клетку</a>.</p>
 </main>
 <footer>Каталог скидок · <a href="/sale_de/">Вернуться на главную</a></footer>
 </body>
