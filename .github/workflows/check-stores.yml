@@ -13,6 +13,8 @@ permissions:
 
 jobs:
   check:
+    # Ручной запуск разрешён только владельцу каталога. Расписание и push-проверки продолжают работать.
+    if: github.event_name != 'workflow_dispatch' || github.actor == 'vIntIk95'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
