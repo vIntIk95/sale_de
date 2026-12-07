@@ -6,9 +6,12 @@ on:
     paths:
       - ".github/workflows/check-stores.yml"
       - "scripts/update_cyberport.py"
-      - "cyberport/index.html"
   schedule:
     - cron: "17 5 * * *"
+
+concurrency:
+  group: cyberport-deals
+  cancel-in-progress: true
 
 permissions:
   contents: write
