@@ -1,0 +1,25 @@
+{
+  "store": "CYBERPORT",
+  "minimum_discount": 50,
+  "collected_at": "2026-12-07T18:22:00Z",
+  "products_discovered": 1,
+  "products_checked": 1,
+  "products_found": 1,
+  "truncated": false,
+  "products": [
+    {
+      "title": "Krups EA 8161 — автоматическая кофемашина, белая",
+      "url": "https://www.cyberport.de/marken/krups/pdp/K007-10J/Krups-EA-8161-Kaffeevollautomat-Wei-.html",
+      "image": null,
+      "old_price": 509.99,
+      "current_price": 222,
+      "discount": 56,
+      "calculated_discount": 56.46,
+      "availability": "Проверить наличие на сайте CYBERPORT"
+    }
+  ],
+  "warnings": [
+    "Начальный снимок из прежней страницы каталога. Автоматический сборщик проверит актуальные цены и заменит список при первом успешном запуске."
+  ],
+  "note": "Начальный снимок из каталога, будет заменён результатом автоматической проверки."
+}
