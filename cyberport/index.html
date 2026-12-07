@@ -43,6 +43,8 @@ p{margin:7px 0 13px;color:#667085}
 .buy:hover{background:#2b4154}
 .notice{background:#fff7e6;border:1px solid #f1d8a7;color:#674d19;border-radius:11px;padding:14px 15px;font-size:14px}
 .state{padding:22px;border:1px dashed #cbd5e1;border-radius:12px;text-align:center;color:#667085;margin-top:15px}
+.collector-warning{margin-top:14px;padding:13px 15px;border:1px solid #f1d8a7;border-radius:10px;background:#fff7e6;color:#674d19;font-size:13px}
+.freshness-note{font-size:11px;line-height:1.4;color:#8a5a16;margin-top:8px}
 footer{max-width:1120px;margin:22px auto 36px;padding:0 16px;color:#667085;font-size:13px}
 footer a{color:inherit}
 @media(max-width:480px){header{padding:27px 18px}main{padding:0 12px}.panel{padding:17px}.product-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:9px}.product-image{height:145px}.product-body{padding:11px}.current{font-size:18px}}
@@ -76,6 +78,7 @@ footer a{color:inherit}
       </div>
       <div class="count" id="count">Проверяю каталог…</div>
     </div>
+    <div id="collector-warning" class="collector-warning" hidden></div>
     <div id="state" class="state">Загружаю проверенные товары CYBERPORT…</div>
     <div id="products" class="product-grid" aria-live="polite"></div>
   </section>
@@ -89,6 +92,7 @@ footer a{color:inherit}
   const count = document.getElementById("count");
   const updated = document.getElementById("updated");
   const state = document.getElementById("state");
+  const warning = document.getElementById("collector-warning");
   const productsRoot = document.getElementById("products");
 
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -115,6 +119,7 @@ footer a{color:inherit}
       '<span class="old">' + euro(product.old_price) + '</span></div>' +
       '<div class="saving">Экономия ' + euro(saving) + '</div>' +
       '<div class="availability">' + escapeHtml(product.availability || "Наличие уточняйте на сайте") + '</div>' +
+      '<div class="freshness-note">Последняя найденная цена: ' + escapeHtml(product.observed_ago || "дата не указана") + '. Проверьте цену и наличие на сайте магазина.</div>' +
       '<a class="buy" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Открыть товар в CYBERPORT ↗</a>' +
       '</div></article>';
   };
@@ -126,13 +131,21 @@ footer a{color:inherit}
     })
     .then((data) => {
       const products = Array.isArray(data.products) ? data.products : [];
-      const stamp = data.collected_at ? new Date(data.collected_at) : null;
+      const stampValue = data.dataset_updated_at || data.collected_at;
+      const stamp = stampValue ? new Date(stampValue) : null;
       updated.textContent = stamp && !Number.isNaN(stamp.valueOf())
-        ? "Последняя проверка: " + stamp.toLocaleString("ru-RU")
-        : "Автоматическая проверка ещё не завершена";
+        ? "Список сформирован: " + stamp.toLocaleString("ru-RU")
+        : "Дата обновления списка не указана";
+      if (data.collection_status === "blocked") {
+        warning.textContent = (data.collection_message || "Не удалось автоматически обновить цены CYBERPORT.") +
+          " Показаны последние найденные карточки; это не полный актуальный каталог.";
+        warning.hidden = false;
+      } else {
+        warning.hidden = true;
+      }
       count.textContent = products.length + (products.length === 1 ? " товар" : products.length >= 2 && products.length <= 4 ? " товара" : " товаров");
       if (data.products_checked) count.textContent += " · проверено " + data.products_checked;
-      if (data.truncated) {
+      if (data.truncated && data.collection_status !== "blocked") {
         updated.textContent += " · достигнут лимит сканирования, часть товаров могла не попасть в список";
       }
       productsRoot.innerHTML = products.map(renderProduct).join("");
