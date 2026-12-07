@@ -14,66 +14,72 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.12;margin:9px 0}
 header p{max-width:760px;color:#cbd5e1;margin:0}
 main{max-width:900px;margin:26px auto;padding:0 16px}
 .back{color:#344054;display:inline-block;margin:0 0 17px}
-.panel{background:#fff;border:1px solid #e3e7ed;border-radius:15px;padding:20px;margin-bottom:15px;box-shadow:0 3px 14px #17202b0a}
-.state{display:flex;align-items:center;gap:12px}
-.state-mark{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;background:#f1faf4;color:#205b35;font-size:23px;font-weight:800}
-h2{font-size:19px;margin:0 0 7px}
-p{margin:7px 0 13px;color:#667085}
-.muted{font-size:14px;color:#667085}
-.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:13px}
-.link{display:flex;flex-direction:column;gap:4px;padding:15px;border:1px solid #e3e7ed;border-radius:11px;text-decoration:none;color:#182230;background:#fff}
-.link b{text-decoration:underline;text-decoration-color:#c3cad4;text-underline-offset:3px}
-.link span{font-size:13px;color:#667085}
-.notice{padding:14px 15px;border-radius:11px;background:#fff7e6;border:1px solid #f1d8a7;color:#674d19;font-size:14px}
+.summary{background:#fff;border:1px solid #e3e7ed;border-radius:14px;padding:17px 19px;margin-bottom:16px}
+.summary strong{font-size:17px}
+.summary p{margin:5px 0 0;color:#667085;font-size:14px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.product{background:#fff;border:1px solid #e3e7ed;border-radius:15px;padding:19px;display:flex;flex-direction:column;min-height:250px;box-shadow:0 3px 14px #17202b0a}
+.tag{display:inline-block;align-self:flex-start;border-radius:999px;background:#fff0ee;color:#b72f2b;padding:4px 10px;font-size:13px;font-weight:850}
+h2{font-size:19px;line-height:1.35;margin:13px 0 6px}
+.type{font-size:14px;color:#667085;margin:0 0 16px}
+.price-line{display:flex;align-items:baseline;gap:11px;flex-wrap:wrap;margin-top:auto}
+.old{color:#7b8492;text-decoration:line-through}
+.now{font-size:25px;font-weight:850;color:#c52e29}
+.details{font-size:13px;color:#667085;margin:5px 0 14px}
+.link{display:block;text-align:center;padding:11px 13px;border-radius:10px;background:#17202b;color:#fff;text-decoration:none;font-weight:700}
+.link:hover{background:#303e4d}
+.panel{background:#fff;border:1px solid #e3e7ed;border-radius:14px;padding:18px;margin-top:16px}
+.panel h2{margin:0 0 7px;font-size:18px}
+.panel p{margin:6px 0 11px;color:#667085;font-size:14px}
+.source{font-size:13px;color:#667085;margin-top:18px}
+.source a,footer a{color:inherit}
+.notice{background:#fff7e6;border:1px solid #f1d8a7;color:#674d19;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:14px}
 footer{max-width:900px;margin:22px auto 36px;padding:0 16px;color:#667085;font-size:13px}
-footer a{color:inherit}
-@media(max-width:480px){header{padding:27px 18px}main{padding:0 12px}.panel{padding:17px}}
+@media(max-width:480px){header{padding:27px 18px}main{padding:0 12px}.product{padding:16px}.link{width:100%}}
 </style>
 </head>
 <body>
 <header>
   <div class="kicker">ZARA GERMANY · SALE</div>
   <h1>Товары со скидкой выше 50%</h1>
-  <p>Отбираем только те товары Zara Germany, у которых подтверждённая скидка строго больше 50%.</p>
+  <p>Подборка подтверждённых товаров с немецкого сайта Zara. В список включены предложения, где опубликованная скидка строго больше 50%.</p>
 </header>
 <main>
   <a class="back" href="/sale_de/">← На главную</a>
 
-  <section class="panel">
-    <div class="state">
-      <div class="state-mark">✓</div>
-      <div>
-        <h2>Подходящих предложений сейчас не найдено</h2>
-        <div class="muted">Последняя проверка: 7 декабря 2026 года</div>
-      </div>
-    </div>
-    <p>В доступных официальных разделах распродажи Zara Germany, которые удалось проверить, отображаются скидки преимущественно 40%; встречаются предложения 43%, 46% и 49%. Подтверждённых товаров со скидкой больше 50% в просмотренных списках сейчас нет.</p>
+  <section class="summary">
+    <strong>Найдено 2 позиции со скидкой 53%</strong>
+    <p>Проверено 7 декабря 2026 года по карточке товара и официальному разделу мужских костюмов Zara Germany.</p>
+  </section>
+
+  <section class="products" aria-label="Товары Zara со скидкой выше 50%">
+    <article class="product">
+      <span class="tag">−53%</span>
+      <h2>KARIERTES REGULAR-FIT-SAKKO</h2>
+      <p class="type">Мужской клетчатый пиджак Regular Fit, цвет тёмно-синий</p>
+      <div class="price-line"><span class="old">99,95 €</span><span class="now">45,99 €</span></div>
+      <p class="details">Официальная цена Zara Germany · экономия 53,96 €</p>
+      <a class="link" href="https://www.zara.com/de/de/kariertes-anzugjackett-in-regular-fit-p00706408.html?v1=545475041&amp;v2=2432288" target="_blank" rel="noopener">Открыть товар в Zara ↗</a>
+    </article>
+
+    <article class="product">
+      <span class="tag">−53%</span>
+      <h2>KARO-ANZUG REGULAR FIT — Hose</h2>
+      <p class="type">Брюки из мужского костюма Regular Fit в клетку</p>
+      <div class="price-line"><span class="old">49,95 €</span><span class="now">22,99 €</span></div>
+      <p class="details">Официальная цена Zara Germany · экономия 26,96 €</p>
+      <a class="link" href="https://www.zara.com/de/de/herren-anzuege-l808.html?v1=2432192" target="_blank" rel="noopener">Открыть раздел костюмов ↗</a>
+    </article>
   </section>
 
   <section class="panel">
-    <h2>Проверенные разделы Zara</h2>
-    <p class="muted">Откройте разделы магазина, чтобы увидеть актуальные цены и наличие непосредственно на сайте Zara. Как только в доступных предложениях появится скидка больше 50%, товар можно добавить сюда после проверки исходной и новой цены.</p>
-    <div class="links">
-      <a class="link" href="https://www.zara.com/de/de/woman-special-l2397.html" target="_blank" rel="noopener">
-        <b>Женская распродажа</b><span>Официальная подборка Zara Germany — сейчас до 49% в просмотренном списке</span>
-      </a>
-      <a class="link" href="https://www.zara.com/de/de/damen-oberteile-special-prices-l1245.html" target="_blank" rel="noopener">
-        <b>Женские топы и блузки</b><span>В просмотренной выдаче скидки до 49%</span>
-      </a>
-      <a class="link" href="https://www.zara.com/de/de/damen-hosen-roecke-special-prices-l1059.html" target="_blank" rel="noopener">
-        <b>Женские брюки и юбки</b><span>Официальный раздел Special Prices</span>
-      </a>
-      <a class="link" href="https://www.zara.com/de/de/man-special-jackets-l2456.html" target="_blank" rel="noopener">
-        <b>Мужские куртки и жилеты</b><span>Официальный раздел избранных предложений</span>
-      </a>
-      <a class="link" href="https://www.zara.com/de/" target="_blank" rel="noopener">
-        <b>Весь сайт Zara Germany</b><span>Женская, мужская, детская одежда и Zara Home</span>
-      </a>
-    </div>
+    <h2>Источник проверки</h2>
+    <p>Пиджак найден по прямой ссылке, присланной пользователем. Обе позиции также отображаются в официальном немецком разделе костюмов Zara. Перед покупкой проверь актуальную цену, размер и наличие на сайте магазина.</p>
+    <p class="source"><a href="https://www.zara.com/de/de/herren-blazer-karo-l1604.html" target="_blank" rel="noopener">Мужские клетчатые пиджаки ↗</a> · <a href="https://www.zara.com/de/de/herren-anzuege-l808.html?v1=2432192" target="_blank" rel="noopener">Мужские костюмы ↗</a></p>
   </section>
 
   <section class="notice">
-    <b>Важно о полноте списка.</b> Zara использует динамический ассортимент, а доступные поисковые карточки не дают гарантированно выгрузить весь каталог со всеми вариантами размеров и товаров. Поэтому эта страница не выдаёт непроверенные позиции за полный список. На момент проверки не найдено подтверждённых позиций выше 50% в просмотренных официальных sale-разделах.
+    <b>О полноте списка.</b> Zara показывает динамический ассортимент. Это все найденные и подтверждённые в этой проверке позиции выше 50%, а не гарантия, что других распродажных товаров на сайте нет. Прямые карточки и категории необходимо перепроверять при следующем обновлении.
   </section>
 </main>
 <footer>Каталог скидок · <a href="/sale_de/">Вернуться на главную</a></footer>
