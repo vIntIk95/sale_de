@@ -1,0 +1,80 @@
+name: Проверка магазинов
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check official store pages
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.request
+          from datetime import datetime, timezone
+
+          stores = {
+              "SportSpar": "https://www.sportspar.de/aktionen",
+              "CORSO": "https://corso.de/aktionen.html",
+              "H&M Germany": "https://www2.hm.com/de_de/sale.html",
+              "adidas Germany": "https://www.adidas.de/letzte_groessen-outlet",
+              "Outlet46": "https://www.outlet46.de/",
+          }
+
+          results = []
+          for name, url in stores.items():
+              req = urllib.request.Request(
+                  url,
+                  headers={"User-Agent": "Mozilla/5.0 (compatible; SaleCatalogMonitor/1.0)"}
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      status = response.status
+                      content_type = response.headers.get("Content-Type", "")
+                      results.append({
+                          "store": name,
+                          "url": url,
+                          "ok": 200 <= status < 400,
+                          "http_status": status,
+                          "content_type": content_type,
+                          "checked_at": datetime.now(timezone.utc).isoformat()
+                      })
+              except Exception as exc:
+                  results.append({
+                      "store": name,
+                      "url": url,
+                      "ok": False,
+                      "error": str(exc),
+                      "checked_at": datetime.now(timezone.utc).isoformat()
+                  })
+
+          report = {
+              "checked_at": datetime.now(timezone.utc).isoformat(),
+              "note": "Проверка доступности страниц, не проверка цен и не обновление товарных таблиц.",
+              "stores": results
+          }
+          with open("store-status.json", "w", encoding="utf-8") as f:
+              json.dump(report, f, ensure_ascii=False, indent=2)
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Commit status report
+        run: |
+          if git diff --quiet -- store-status.json; then
+            echo "No status changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store-status.json
+          git commit -m "Update store source check status"
+          git push
