@@ -1,0 +1,43 @@
+name: Publish latest catalog page
+
+on:
+  push:
+    paths:
+      - ".github/payload/shop_choice_adidas_50plus_table.html.gz.b64"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore latest HTML page
+        run: |
+          base64 --decode .github/payload/shop_choice_adidas_50plus_table.html.gz.b64 | gzip -dc > index.html
+          cp index.html shop_choice_adidas_50plus_table.html
+          python - <<'PY'
+          from pathlib import Path
+          page = Path("index.html").read_text(encoding="utf-8")
+          required = ['id="home"', 'id="outlet46"', 'id="adidas"', 'id="sportspar"', 'catalog-update-title']
+          missing = [item for item in required if item not in page]
+          if missing:
+              raise SystemExit("Latest page is missing required sections: " + ", ".join(missing))
+          print("Validated the restored catalog page.")
+          PY
+
+      - name: Commit published page
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html shop_choice_adidas_50plus_table.html
+          if git diff --cached --quiet; then
+            echo "The published page is already current."
+            exit 0
+          fi
+          git commit -m "Publish latest full catalog page"
+          git push
