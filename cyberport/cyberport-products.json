@@ -1,25 +1,119 @@
 {
   "store": "CYBERPORT",
   "minimum_discount": 50,
-  "collected_at": "2026-12-07T18:22:00Z",
-  "products_discovered": 1,
-  "products_checked": 1,
-  "products_found": 1,
-  "truncated": false,
+  "dataset_updated_at": "2026-12-07T18:48:00Z",
+  "last_scan_at": "2026-12-07T18:46:52Z",
+  "collection_status": "blocked",
+  "collection_message": "Cyberport вернул пустые страницы в среде GitHub Actions (HTTP 403/anti-bot). Список ниже собран из публично индексированных карточек товара, а не из полностью актуального live-сканирования.",
+  "products_discovered": null,
+  "products_checked": 0,
+  "products_found": 9,
+  "truncated": true,
   "products": [
     {
-      "title": "Krups EA 8161 — автоматическая кофемашина, белая",
-      "url": "https://www.cyberport.de/marken/krups/pdp/K007-10J/Krups-EA-8161-Kaffeevollautomat-Wei-.html",
+      "title": "Logitech MK295 Silent — клавиатура и мышь",
+      "url": "https://www.cyberport.de/pc-und-zubehoer/eingabegeraete/ergonomie/pdp/4P01-00Z/Logitech-MK295-Silent-Tastatur-mit-Maus-kabellos--Funk--Schwarz.html",
       "image": null,
-      "old_price": 509.99,
-      "current_price": 222,
-      "discount": 56,
-      "calculated_discount": 56.46,
-      "availability": "Проверить наличие на сайте CYBERPORT"
+      "old_price": 49.99,
+      "current_price": 23.99,
+      "discount": 52,
+      "availability": "На момент последней индексации — сразу доступен",
+      "observed_ago": "Примерно неделю назад",
+      "verification_note": "Цена из публичной индексированной карточки Cyberport; повторная проверка блокируется сайтом"
+    },
+    {
+      "title": "Xerox VersaLink B415 — монохромный лазерный МФУ",
+      "url": "https://www.cyberport.de/pc-und-zubehoer/drucker-scanner/multifunktionsdrucker/xerox/pdp/6e13-043/xerox-versalink-b415-s-w-laserdrucker-scanner-kopierer-fax-usb-lan.html",
+      "image": null,
+      "old_price": 1445,
+      "current_price": 728.84,
+      "discount": 50,
+      "availability": "Наличие уточняйте в магазине",
+      "observed_ago": "Примерно месяц назад",
+      "verification_note": "Цена из публичной индексированной карточки Cyberport; повторная проверка блокируется сайтом"
+    },
+    {
+      "title": "Xerox VersaLink C415 — цветной лазерный МФУ",
+      "url": "https://www.cyberport.de/pc-und-zubehoer/drucker-scanner/multifunktionsdrucker/xerox/pdp/6e13-042/xerox-versalink-c415-farblaserdrucker-scanner-kopierer-fax-usb-lan-inklusive-150-cashback.html",
+      "image": null,
+      "old_price": 1803,
+      "current_price": 899,
+      "discount": 50,
+      "availability": "На момент последней индексации — доступен",
+      "observed_ago": "Примерно месяц назад",
+      "verification_note": "Цена из публичной индексированной карточки Cyberport; повторная проверка блокируется сайтом"
+    },
+    {
+      "title": "Xerox B410DN — монохромный лазерный принтер",
+      "url": "https://www.cyberport.de/pc-und-zubehoer/drucker-scanner/laserdrucker/xerox/pdp/6505-1dn/xerox-b410dn-laserdrucker-s-w-din-a4-lan.html",
+      "image": null,
+      "old_price": 922,
+      "current_price": 430.84,
+      "discount": 53,
+      "availability": "На момент последней индексации — сразу доступен",
+      "observed_ago": "Примерно месяц назад",
+      "verification_note": "Цена из публичной индексированной карточки Cyberport; повторная проверка блокируется сайтом"
+    },
+    {
+      "title": "Xerox C410DN — цветной лазерный принтер",
+      "url": "https://www.cyberport.de/de/pc-und-zubehoer/drucker-scanner/laserdrucker/xerox/pdp/6505-1dm/xerox-c410dn-laserdrucker-farbe-din-a4-lan.html",
+      "image": null,
+      "old_price": 994,
+      "current_price": 499,
+      "discount": 50,
+      "availability": "На момент последней индексации — сразу доступен",
+      "observed_ago": "Примерно месяц назад",
+      "verification_note": "Цена из публичной индексированной карточки Cyberport; повторная проверка блокируется сайтом"
+    },
+    {
+      "title": "Brother HL-L9310CDWT — цветной лазерный принтер",
+      "url": "https://www.cyberport.de/pc-und-zubehoer/drucker-scanner/laserdrucker/laserdrucker-wlan.html/pdp/6510-18X/Brother-HL-L9310CDWT-Farblaserdrucker-LAN-WLAN-NFC.html",
+      "image": null,
+      "old_price": 1564.85,
+      "current_price": 759.01,
+      "discount": 51,
+      "availability": "Наличие уточняйте в магазине",
+      "observed_ago": "Примерно месяц назад",
+      "verification_note": "Цена из публичной индексированной карточки Cyberport; повторная проверка блокируется сайтом"
+    },
+    {
+      "title": "Acer Predator XB273KV5bmiiprx — игровой монитор 4K",
+      "url": "https://www.cyberport.de/gaming/gaming-monitore/acer.html/pdp/6121-4TR/Acer-Predator-XB273KV5bmiiprx-27-Zoll-4K--UHD--IPS-Panel-16-9-160-Hz-Gaming-Monitor.html",
+      "image": null,
+      "old_price": 549,
+      "current_price": 265.8,
+      "discount": 52,
+      "availability": "На момент последней индексации — сразу доступен",
+      "observed_ago": "Примерно месяц назад",
+      "verification_note": "Цена из публичной индексированной карточки Cyberport; повторная проверка блокируется сайтом"
+    },
+    {
+      "title": "Club 3D DisplayPort 2.1 — кабель 1,2 м",
+      "url": "https://www.cyberport.de/pc-und-zubehoer/kabel-zubehoer/club3d/pdp/4b08-1fg/club-3d-displayport-2-1-kabel-1-2m-dp-zu-dp-bi-direktionales-vesa-dp80-schwarz.html",
+      "image": null,
+      "old_price": 49.9,
+      "current_price": 24.4,
+      "discount": 51,
+      "availability": "На момент последней индексации — доступен через 2–4 дня",
+      "observed_ago": "Примерно месяц назад",
+      "verification_note": "Цена из публичной индексированной карточки Cyberport; повторная проверка блокируется сайтом"
+    },
+    {
+      "title": "Canon PIXMA G3570 — струйное МФУ",
+      "url": "https://www.cyberport.de/pc-und-zubehoer/drucker-scanner/multifunktionsdrucker/canon.html/pdp/6I06-176/Canon-PIXMA-G3570-Multifunktionsdrucker-Scanner-Kopierer-USB-WLAN-schwarz.html",
+      "image": null,
+      "old_price": 399,
+      "current_price": 191.78,
+      "discount": 52,
+      "availability": "Наличие уточняйте в магазине",
+      "observed_ago": "Примерно два месяца назад",
+      "verification_note": "Устаревшая индексированная карточка Cyberport; обязательно проверьте цену и наличие"
     }
   ],
   "warnings": [
-    "Начальный снимок из прежней страницы каталога. Автоматический сборщик проверит актуальные цены и заменит список при первом успешном запуске."
+    "Автоматическое получение полного ассортимента пока блокируется Cyberport для запросов из GitHub Actions.",
+    "Показанные цены — последние найденные публичные снимки карточек; они могут уже измениться.",
+    "Это не гарантированно полный перечень всех товаров магазина со скидкой от 50%."
   ],
-  "note": "Начальный снимок из каталога, будет заменён результатом автоматической проверки."
+  "note": "В каталог включены только публичные карточки Cyberport с явным значком скидки от 50%, ценой UVP и текущей ценой на момент индексации."
 }
