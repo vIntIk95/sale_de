@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-07T17:51:24.754341+00:00",
+  "checked_at": "2026-12-07T18:54:10.319616+00:00",
   "note": "Проверка доступности страниц, не проверка цен и не обновление товарных таблиц.",
   "stores": [
     {
@@ -8,7 +8,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
-      "checked_at": "2026-12-07T17:50:48.503608+00:00"
+      "checked_at": "2026-12-07T18:53:34.450785+00:00"
     },
     {
       "store": "CORSO",
@@ -16,21 +16,21 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
-      "checked_at": "2026-12-07T17:50:49.233960+00:00"
+      "checked_at": "2026-12-07T18:53:35.136876+00:00"
     },
     {
       "store": "H&M Germany",
       "url": "https://www2.hm.com/de_de/sale.html",
       "ok": false,
       "error": "HTTP Error 403: Forbidden",
-      "checked_at": "2026-12-07T17:50:49.454449+00:00"
+      "checked_at": "2026-12-07T18:53:35.254885+00:00"
     },
     {
       "store": "adidas Germany",
       "url": "https://www.adidas.de/letzte_groessen-outlet",
       "ok": false,
       "error": "The read operation timed out",
-      "checked_at": "2026-12-07T17:51:19.740329+00:00"
+      "checked_at": "2026-12-07T18:54:05.432688+00:00"
     },
     {
       "store": "Outlet46",
@@ -38,7 +38,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
-      "checked_at": "2026-12-07T17:51:20.613610+00:00"
+      "checked_at": "2026-12-07T18:54:06.078440+00:00"
     },
     {
       "store": "Zara Germany",
@@ -46,7 +46,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html",
-      "checked_at": "2026-12-07T17:51:21.166377+00:00"
+      "checked_at": "2026-12-07T18:54:06.724931+00:00"
     },
     {
       "store": "Lidl Germany",
@@ -54,7 +54,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html;charset=utf-8",
-      "checked_at": "2026-12-07T17:51:21.624520+00:00"
+      "checked_at": "2026-12-07T18:54:07.198254+00:00"
     },
     {
       "store": "Zalando Lounge Germany",
@@ -62,35 +62,35 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=utf-8",
-      "checked_at": "2026-12-07T17:51:22.377415+00:00"
+      "checked_at": "2026-12-07T18:54:07.990457+00:00"
     },
     {
       "store": "MediaMarkt Germany",
       "url": "https://www.mediamarkt.de/",
       "ok": false,
       "error": "HTTP Error 403: Forbidden",
-      "checked_at": "2026-12-07T17:51:22.870245+00:00"
+      "checked_at": "2026-12-07T18:54:08.453140+00:00"
     },
     {
       "store": "Saturn Germany",
       "url": "https://www.saturn.de/",
       "ok": false,
       "error": "HTTP Error 403: Forbidden",
-      "checked_at": "2026-12-07T17:51:23.337259+00:00"
+      "checked_at": "2026-12-07T18:54:08.876315+00:00"
     },
     {
       "store": "notebooksbilliger.de",
       "url": "https://www.notebooksbilliger.de/",
       "ok": false,
       "error": "HTTP Error 404: Not Found",
-      "checked_at": "2026-12-07T17:51:23.857934+00:00"
+      "checked_at": "2026-12-07T18:54:09.496306+00:00"
     },
     {
       "store": "Cyberport Germany",
       "url": "https://www.cyberport.de/",
       "ok": false,
       "error": "HTTP Error 403: Forbidden",
-      "checked_at": "2026-12-07T17:51:23.989856+00:00"
+      "checked_at": "2026-12-07T18:54:09.655372+00:00"
     },
     {
       "store": "ALTERNATE Germany",
@@ -98,7 +98,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html;charset=UTF-8",
-      "checked_at": "2026-12-07T17:51:24.754210+00:00"
+      "checked_at": "2026-12-07T18:54:10.318818+00:00"
     }
   ]
 }

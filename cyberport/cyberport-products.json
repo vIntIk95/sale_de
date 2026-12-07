@@ -2,9 +2,9 @@
   "store": "CYBERPORT",
   "minimum_discount": 50,
   "dataset_updated_at": "2026-12-07T18:50:01.096Z",
-  "last_scan_at": "2026-12-07T18:46:52Z",
+  "last_scan_at": "2026-12-07T18:54:22.469900+00:00",
   "collection_status": "blocked",
-  "collection_message": "Cyberport вернул пустые страницы в среде GitHub Actions (HTTP 403/anti-bot). Список ниже собран из публично индексированных карточек товара, а не из полностью актуального live-сканирования.",
+  "collection_message": "Cyberport не отдал карточки товаров. Возможна блокировка автоматических запросов (HTTP 403) или изменение структуры страниц.",
   "products_discovered": null,
   "products_checked": 0,
   "products_found": 10,
@@ -122,10 +122,15 @@
     }
   ],
   "warnings": [
-    "Автоматическое получение полного ассортимента пока блокируется Cyberport для запросов из GitHub Actions.",
-    "Показанные цены — последние найденные публичные снимки карточек; они могут уже измениться.",
-    "Это не гарантированно полный перечень всех товаров магазина со скидкой от 50%.",
-    "Добавлены дополнительно найденные публичные карточки с подтверждённой скидкой 50%+; даты индексации указаны на карточках."
+    "https://www.cyberport.de/angebote.html: HTTP 403; title='Attention Required! | Cloudflare'; body='Sorry, you have been blocked\\nYou are unable to access cyberport.de\\nWhy have I been blocked?\\n\\nThis website is using a security service to protect itself from online attacks. The action you just performed triggered the security solution. Ther'",
+    "https://www.cyberport.de/angebote/cyberdeals.html: HTTP 403; title='Attention Required! | Cloudflare'; body='Sorry, you have been blocked\\nYou are unable to access cyberport.de\\nWhy have I been blocked?\\n\\nThis website is using a security service to protect itself from online attacks. The action you just performed triggered the security solution. Ther'",
+    "https://www.cyberport.de/angebote/aktionen.html: HTTP 403; title='Attention Required! | Cloudflare'; body='Sorry, you have been blocked\\nYou are unable to access cyberport.de\\nWhy have I been blocked?\\n\\nThis website is using a security service to protect itself from online attacks. The action you just performed triggered the security solution. Ther'",
+    "https://www.cyberport.de/angebote/aktionen/notebook-aktion.html: HTTP 403; title='Attention Required! | Cloudflare'; body='Sorry, you have been blocked\\nYou are unable to access cyberport.de\\nWhy have I been blocked?\\n\\nThis website is using a security service to protect itself from online attacks. The action you just performed triggered the security solution. Ther'",
+    "https://www.cyberport.de/angebote/aktionen/pc-aktion.html: HTTP 403; title='Attention Required! | Cloudflare'; body='Sorry, you have been blocked\\nYou are unable to access cyberport.de\\nWhy have I been blocked?\\n\\nThis website is using a security service to protect itself from online attacks. The action you just performed triggered the security solution. Ther'",
+    "https://www.cyberport.de/angebote/aktionen/smartphone-sale.html: HTTP 403; title='Attention Required! | Cloudflare'; body='Sorry, you have been blocked\\nYou are unable to access cyberport.de\\nWhy have I been blocked?\\n\\nThis website is using a security service to protect itself from online attacks. The action you just performed triggered the security solution. Ther'",
+    "https://www.cyberport.de/markenshops/outlet/restposten-a-ware-.html: HTTP 403; title='Attention Required! | Cloudflare'; body='Sorry, you have been blocked\\nYou are unable to access cyberport.de\\nWhy have I been blocked?\\n\\nThis website is using a security service to protect itself from online attacks. The action you just performed triggered the security solution. Ther'",
+    "https://www.cyberport.de/markenshops/outlet/warehouse-deals.html: HTTP 403; title='Attention Required! | Cloudflare'; body='Sorry, you have been blocked\\nYou are unable to access cyberport.de\\nWhy have I been blocked?\\n\\nThis website is using a security service to protect itself from online attacks. The action you just performed triggered the security solution. Ther'",
+    "https://www.cyberport.de/haushalt/kaffee-espresso/kaffeevollautomaten/krups/pdp/k007-10j/krups-ea-8161-espresso-kaffee-vollautomat-weiss.html: HTTP 403; title='Attention Required! | Cloudflare'; body='Sorry, you have been blocked\\nYou are unable to access cyberport.de\\nWhy have I been blocked?\\n\\nThis website is using a security service to protect itself from online attacks. The action you just performed triggered the security solution. Ther'"
   ],
   "note": "В каталог включены только публичные карточки Cyberport с явным значком скидки от 50%, ценой UVP и текущей ценой на момент индексации."
 }
