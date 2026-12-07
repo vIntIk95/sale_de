@@ -448,7 +448,7 @@
   function applyLanguage(lang, remember) {
     const selected = lang === "ru" ? "ru" : "de";
     document.documentElement.lang = selected;
-    document.querySelectorAll(".i18n-text, [data-i18n-de][data-i18n-ru]").forEach((el) => {
+    document.querySelectorAll(".i18n-text, [data-i18n-de][data-i18n-ru], [data-de][data-ru]").forEach((el) => {
       const de = el.getAttribute("data-de") || el.getAttribute("data-i18n-de");
       const ru = el.getAttribute("data-ru") || el.getAttribute("data-i18n-ru");
       if (de !== null && ru !== null) el.textContent = selected === "ru" ? ru : de;
@@ -489,7 +489,7 @@
             const walker = document.createTreeWalker(added, NodeFilter.SHOW_TEXT);
             let node;
             while ((node = walker.nextNode())) translateDynamicText(node, lang);
-            added.querySelectorAll(".i18n-text, [data-i18n-de][data-i18n-ru]").forEach((el) => {
+            added.querySelectorAll(".i18n-text, [data-i18n-de][data-i18n-ru], [data-de][data-ru]").forEach((el) => {
               const de = el.getAttribute("data-de") || el.getAttribute("data-i18n-de");
               const ru = el.getAttribute("data-ru") || el.getAttribute("data-i18n-ru");
               if (de !== null && ru !== null) el.textContent = lang === "ru" ? ru : de;

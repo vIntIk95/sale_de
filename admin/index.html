@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="ru">
+<html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Администрирование каталога</title>
+<title data-de-title="Katalogverwaltung | sale_de" data-ru-title="Администрирование каталога">Katalogverwaltung | sale_de</title>
+<meta name="description" content="Geschützter Administrationsbereich für die technische Prüfung von sale_de.">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f6f8;color:#182230;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -31,37 +32,38 @@ footer{max-width:760px;margin:20px auto 36px;padding:0 16px;color:#667085;font-s
 footer a{color:inherit}
 @media(max-width:480px){header{padding:27px 18px}main{padding:0 12px}.panel{padding:18px}.btn{width:100%;text-align:center}}
 </style>
-<link rel="stylesheet" href="/sale_de/assets/site-modern.css?v=1">
+<link rel="stylesheet" href="/sale_de/assets/site-modern.css?v=2">
+<script src="/sale_de/assets/i18n.js?v=1" defer></script>
 </head>
 <body>
 <header>
-  <div class="kicker">ЗАКРЫТЫЙ РУЧНОЙ ДОСТУП</div>
-  <h1>Администрирование каталога</h1>
-  <p>Управление ручной проверкой источников вынесено в GitHub. Вход и разрешение на запуск проверяются самим GitHub, а не кодом публичной страницы.</p>
+  <div class="kicker"><span class="i18n-text" data-de="GESCHÜTZTER ADMIN-ZUGANG" data-ru="ЗАКРЫТЫЙ РУЧНОЙ ДОСТУП">GESCHÜTZTER ADMIN-ZUGANG</span></div>
+  <h1><span class="i18n-text" data-de="Katalogverwaltung" data-ru="Администрирование каталога">Katalogverwaltung</span></h1>
+  <p><span class="i18n-text" data-de="Die manuelle Quellenprüfung wird über GitHub verwaltet. Anmeldung und Startberechtigung werden von GitHub geprüft, nicht durch den Code dieser öffentlichen Seite." data-ru="Управление ручной проверкой источников вынесено в GitHub. Вход и разрешение на запуск проверяются самим GitHub, а не кодом публичной страницы.">Die manuelle Quellenprüfung wird über GitHub verwaltet. Anmeldung und Startberechtigung werden von GitHub geprüft, nicht durch den Code dieser öffentlichen Seite.</span></p>
 </header>
 <main>
-  <a class="back" href="/sale_de/">← На главную</a>
+  <a class="back" href="/sale_de/"><span class="i18n-text" data-de="← Zur Startseite" data-ru="← На главную">← Zur Startseite</span></a>
   <section class="panel">
-    <h2>Вход администратора</h2>
-    <p>Используйте GitHub-аккаунт владельца репозитория <b>@vIntIk95</b>. На этой странице пароль вводить не нужно.</p>
-    <div class="step"><div class="num">1</div><div><b>Войти через GitHub</b><span>GitHub проверит ваш аккаунт и вернёт к панели запуска.</span></div></div>
-    <div class="step"><div class="num">2</div><div><b>Запустить проверку</b><span>На странице GitHub Actions нажмите <b>Run workflow</b> и подтвердите запуск.</span></div></div>
+    <h2><span class="i18n-text" data-de="Administrator-Anmeldung" data-ru="Вход администратора">Administrator-Anmeldung</span></h2>
+    <p><span class="i18n-text" data-de="Verwenden Sie das GitHub-Konto des Repository-Inhabers" data-ru="Используйте GitHub-аккаунт владельца репозитория">Verwenden Sie das GitHub-Konto des Repository-Inhabers</span> <b>@vIntIk95</b>. На этой странице пароль вводить не нужно.</p>
+    <div class="step"><div class="num">1</div><div><b><span class="i18n-text" data-de="Mit GitHub anmelden" data-ru="Войти через GitHub">Mit GitHub anmelden</span></b><span><span class="i18n-text" data-de="GitHub überprüft Ihr Konto und leitet Sie zurück zur Startansicht." data-ru="GitHub проверит ваш аккаунт и вернёт к панели запуска.">GitHub überprüft Ihr Konto und leitet Sie zurück zur Startansicht.</span></span></div></div>
+    <div class="step"><div class="num">2</div><div><b><span class="i18n-text" data-de="Prüfung starten" data-ru="Запустить проверку">Prüfung starten</span></b><span><span class="i18n-text" data-de="Klicken Sie auf der GitHub-Actions-Seite auf" data-ru="На странице GitHub Actions нажмите">Klicken Sie auf der GitHub-Actions-Seite auf</span> <b>Run workflow</b> <span class="i18n-text" data-de="und bestätigen Sie den Start." data-ru="и подтвердите запуск.">und bestätigen Sie den Start.</span></span></div></div>
     <div class="actions">
       <a class="btn primary" href="https://github.com/login?return_to=%2FvIntIk95%2Fsale_de%2Factions%2Fworkflows%2Fcheck-stores.yml">Войти через GitHub ↗</a>
-      <a class="btn secondary" href="https://github.com/vIntIk95/sale_de/actions/workflows/check-stores.yml" target="_blank" rel="noopener">Открыть запуск проверки ↗</a>
+      <a class="btn secondary" href="https://github.com/vIntIk95/sale_de/actions/workflows/check-stores.yml" target="_blank" rel="noopener"><span class="i18n-text" data-de="Prüflauf öffnen ↗" data-ru="Открыть запуск проверки ↗">Prüflauf öffnen ↗</span></a>
     </div>
   </section>
   <section class="panel">
-    <h2>Что делает текущая проверка</h2>
-    <p>Проверяет доступность официальных страниц тринадцати магазинов, включая пять магазинов техники: MediaMarkt, Saturn, notebooksbilliger.de, Cyberport и ALTERNATE, и обновляет отчёт <code>store-status.json</code>. Проверка запускается вручную из GitHub Actions или автоматически по расписанию.</p>
-    <div class="alert"><b>Важно:</b> сейчас это не обновление товарных таблиц, цен и ассортимента на страницах магазинов. Для полноценного обновления цен и товарных карточек нужно отдельно настроить получение данных по каждому магазину; H&amp;M и adidas в текущем окружении отвечают отказом 403.</div>
+    <h2><span class="i18n-text" data-de="Was die aktuelle Prüfung macht" data-ru="Что делает текущая проверка">Was die aktuelle Prüfung macht</span></h2>
+    <p><span class="i18n-text" data-de="Sie prüft die technische Erreichbarkeit der offiziellen Seiten von 13 Shops, darunter fünf Technik-Händler: MediaMarkt, Saturn, notebooksbilliger.de, Cyberport und ALTERNATE, und aktualisiert den Bericht" data-ru="Проверяет доступность официальных страниц тринадцати магазинов, включая пять магазинов техники: MediaMarkt, Saturn, notebooksbilliger.de, Cyberport и ALTERNATE, и обновляет отчёт">Sie prüft die technische Erreichbarkeit der offiziellen Seiten von 13 Shops, darunter fünf Technik-Händler: MediaMarkt, Saturn, notebooksbilliger.de, Cyberport und ALTERNATE, und aktualisiert den Bericht</span> <code>store-status.json</code>. Проверка запускается вручную из GitHub Actions или автоматически по расписанию.</p>
+    <div class="alert"><b><span class="i18n-text" data-de="Hinweis:" data-ru="Важно:">Hinweis:</span></b> <span class="i18n-text" data-de="Derzeit werden dadurch keine Produkttabellen, Preise oder Sortimente auf den Shop-Seiten aktualisiert. Für eine vollständige Aktualisierung müssen die Datenquellen für jeden Shop separat eingerichtet werden. H&amp;M und adidas antworten in der aktuellen Umgebung mit HTTP 403." data-ru="сейчас это не обновление товарных таблиц, цен и ассортимента на страницах магазинов. Для полноценного обновления цен и товарных карточек нужно отдельно настроить получение данных по каждому магазину; H&amp;M и adidas в текущем окружении отвечают отказом 403.">Derzeit werden dadurch keine Produkttabellen, Preise oder Sortimente auf den Shop-Seiten aktualisiert. Für eine vollständige Aktualisierung müssen die Datenquellen für jeden Shop separat eingerichtet werden. H&amp;M und adidas antworten in der aktuellen Umgebung mit HTTP 403.</span></div>
   </section>
   <section class="panel">
-    <h2>Защита запуска</h2>
-    <div class="security">Ручной запуск workflow разрешён только аккаунту <b>@vIntIk95</b>. Если другой пользователь каким-либо образом откроет страницу запуска или получит права на просмотр workflow, задание проверки всё равно не выполнится под его аккаунтом.</div>
-    <p style="font-size:13px;margin-top:12px">Автоматические проверки по расписанию и служебные запуски после изменения workflow сохраняются.</p>
+    <h2><span class="i18n-text" data-de="Schutz des Starts" data-ru="Защита запуска">Schutz des Starts</span></h2>
+    <div class="security"><span class="i18n-text" data-de="Der manuelle Start des Workflows ist nur für das Konto" data-ru="Ручной запуск workflow разрешён только аккаунту">Der manuelle Start des Workflows ist nur für das Konto</span> <b>@vIntIk95</b>. Если другой пользователь каким-либо образом откроет страницу запуска или получит права на просмотр workflow, задание проверки всё равно не выполнится под его аккаунтом.</div>
+    <p style="font-size:13px;margin-top:12px"><span class="i18n-text" data-de="Geplante automatische Prüfungen und technische Läufe nach Workflow-Änderungen bleiben aktiviert." data-ru="Автоматические проверки по расписанию и служебные запуски после изменения workflow сохраняются.">Geplante automatische Prüfungen und technische Läufe nach Workflow-Änderungen bleiben aktiviert.</span></p>
   </section>
 </main>
-<footer>Каталог скидок · <a href="/sale_de/">Вернуться на сайт</a></footer>
+<footer><span class="i18n-text" data-de="Angebotsverzeichnis ·" data-ru="Каталог скидок ·">Angebotsverzeichnis ·</span> <a href="/sale_de/"><span class="i18n-text" data-de="Zurück zur Website" data-ru="Вернуться на сайт">Zurück zur Website</span></a></footer>
 </body>
 </html>
