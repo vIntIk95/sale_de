@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/check-stores.yml"
       - "scripts/update_cyberport.py"
+      - "scripts/check_stores.py"
   schedule:
     - cron: "17 5 * * *"
 
@@ -37,64 +38,7 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Check official store pages
-        run: |
-          python - <<'PY'
-          import json
-          import urllib.request
-          from datetime import datetime, timezone
-
-          stores = {
-              "SportSpar": "https://www.sportspar.de/aktionen",
-              "CORSO": "https://corso.de/aktionen.html",
-              "H&M Germany": "https://www2.hm.com/de_de/sale.html",
-              "adidas Germany": "https://www.adidas.de/letzte_groessen-outlet",
-              "Outlet46": "https://www.outlet46.de/",
-              "Zara Germany": "https://www.zara.com/de/",
-              "Lidl Germany": "https://www.lidl.de/",
-              "Zalando Lounge Germany": "https://www.zalando-lounge.de/",
-              "MediaMarkt Germany": "https://www.mediamarkt.de/",
-              "Saturn Germany": "https://www.saturn.de/",
-              "notebooksbilliger.de": "https://www.notebooksbilliger.de/",
-              "Cyberport Germany": "https://www.cyberport.de/",
-              "ALTERNATE Germany": "https://www.alternate.de/",
-          }
-
-          results = []
-          for name, url in stores.items():
-              req = urllib.request.Request(
-                  url,
-                  headers={"User-Agent": "Mozilla/5.0 (compatible; SaleCatalogMonitor/1.0)"}
-              )
-              try:
-                  with urllib.request.urlopen(req, timeout=30) as response:
-                      status = response.status
-                      content_type = response.headers.get("Content-Type", "")
-                      results.append({
-                          "store": name,
-                          "url": url,
-                          "ok": 200 <= status < 400,
-                          "http_status": status,
-                          "content_type": content_type,
-                          "checked_at": datetime.now(timezone.utc).isoformat()
-                      })
-              except Exception as exc:
-                  results.append({
-                      "store": name,
-                      "url": url,
-                      "ok": False,
-                      "error": str(exc),
-                      "checked_at": datetime.now(timezone.utc).isoformat()
-                  })
-
-          report = {
-              "checked_at": datetime.now(timezone.utc).isoformat(),
-              "note": "Проверка доступности страниц, не проверка цен и не обновление товарных таблиц.",
-              "stores": results
-          }
-          with open("store-status.json", "w", encoding="utf-8") as f:
-              json.dump(report, f, ensure_ascii=False, indent=2)
-          print(json.dumps(report, ensure_ascii=False, indent=2))
-          PY
+        run: python scripts/check_stores.py
 
       - name: Collect Cyberport products with discount 50%+
         run: python scripts/update_cyberport.py

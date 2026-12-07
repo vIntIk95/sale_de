@@ -244,7 +244,7 @@ footer a{color:inherit}
     </section>
     <section class="catalog-update-panel" aria-labelledby="catalog-update-title">
       <h2 id="catalog-update-title">Проверка магазинов</h2>
-      <p>Показываем, когда GitHub Actions в последний раз проверил доступность официальных страниц магазинов.</p>
+      <p>Проверяем сайты из GitHub Actions. Некоторые магазины блокируют автоматические запросы — это не значит, что сайт недоступен покупателям.</p>
       <div id="catalog-store-status" class="catalog-status-grid" aria-live="polite">
         <div class="catalog-status">Загружаем последний отчёт…</div>
       </div>
@@ -258,29 +258,96 @@ footer a{color:inherit}
 </section>
 
 <script>
-(async function loadStoreCheckStatus(){
-  const target = document.getElementById('catalog-store-status');
+(async function loadStoreCheckStatus() {
+  const target = document.getElementById("catalog-store-status");
   if (!target) return;
-  const labels = {'SportSpar':'SportSpar','CORSO':'CORSO','H&M Germany':'H&M Германия','adidas Germany':'adidas Германия','Outlet46':'Outlet46','Zara Germany':'Zara Германия','Lidl Germany':'Lidl Германия','Zalando Lounge Germany':'Zalando Lounge Германия','MediaMarkt Germany':'MediaMarkt','Saturn Germany':'Saturn','notebooksbilliger.de':'notebooksbilliger.de','Cyberport Germany':'Cyberport','ALTERNATE Germany':'ALTERNATE'};
+
+  const labels = {
+    "SportSpar": "SportSpar",
+    "CORSO": "CORSO",
+    "H&M Germany": "H&M Германия",
+    "adidas Germany": "adidas Германия",
+    "Outlet46": "Outlet46",
+    "Zara Germany": "Zara Германия",
+    "Lidl Germany": "Lidl Германия",
+    "Zalando Lounge Germany": "Zalando Lounge Германия",
+    "MediaMarkt Germany": "MediaMarkt",
+    "Saturn Germany": "Saturn",
+    "notebooksbilliger.de": "notebooksbilliger.de",
+    "Cyberport Germany": "Cyberport",
+    "ALTERNATE Germany": "ALTERNATE"
+  };
+
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+
+  const classify = (item) => {
+    if (item.status) return item.status;
+    if (item.ok) return "online";
+    const raw = String(item.error || "");
+    const code = Number(item.http_status || (raw.match(/HTTP(?: Error)?\s+(\d{3})/i) || [])[1]);
+    if (code === 403 || code === 401 || code === 429) return "blocked";
+    if (code === 404 || code === 410) return "manual_check";
+    if (code >= 500) return "server_error";
+    if (/timed out|timeout/i.test(raw)) return "timeout";
+    return "network_error";
+  };
+
+  const descriptions = {
+    online: ["ok", "Страница отвечает"],
+    blocked: ["blocked", "Автопроверка ограничена"],
+    manual_check: ["manual-check", "Нужна ручная проверка"],
+    server_error: ["temporary", "Временная ошибка сервера"],
+    timeout: ["temporary", "Истекло время ожидания"],
+    network_error: ["temporary", "Сетевая ошибка проверки"],
+    http_error: ["temporary", "Не удалось подтвердить доступность"]
+  };
+
   try {
-    const response = await fetch('./store-status.json?ts=' + Date.now(), {cache:'no-store'});
-    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const response = await fetch("./store-status.json?ts=" + Date.now(), { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
     const report = await response.json();
-    if (!report.stores || !report.stores.length) {
-      target.innerHTML = '<div class="catalog-status">Проверка ещё не запускалась. Нажмите «Запустить проверку».</div>';
+
+    if (!Array.isArray(report.stores) || !report.stores.length) {
+      target.innerHTML = '<div class="catalog-status">Проверка ещё не запускалась.</div>';
       return;
     }
-    target.innerHTML = report.stores.map(item => {
-      const cls = item.ok ? 'ok' : 'bad';
-      const state = item.ok ? 'Страница отвечает' : 'Ошибка доступа';
-      return '<div class="catalog-status ' + cls + '"><b>' + (labels[item.store] || item.store) + '</b>' + state + '</div>';
-    }).join('');
-    const note = document.querySelector('.catalog-update-note');
+
+    target.innerHTML = report.stores.map((item) => {
+      const status = classify(item);
+      const [className, state] = descriptions[status] || descriptions.network_error;
+      const name = labels[item.store] || item.store || "Магазин";
+      const message = item.message || ({
+        online: "Сервер ответил на запрос.",
+        blocked: "Магазин ограничил запросы с GitHub Actions. Откройте сайт вручную.",
+        manual_check: "GitHub Actions получил 404. Проверьте ссылку в браузере.",
+        server_error: "Сервер магазина вернул ошибку. Попробуем снова при следующей проверке.",
+        timeout: "Сайт не ответил вовремя. Попробуем снова при следующей проверке.",
+        network_error: "GitHub Actions не смог проверить страницу. Это не подтверждает сбой сайта."
+      }[status] || "Результат автоматической проверки не подтверждён.");
+      const code = item.http_status ? " · HTTP " + item.http_status : "";
+      const url = /^https:\/\//i.test(item.url || "") ? item.url : "";
+      const link = url
+        ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">Открыть сайт ↗</a>'
+        : "";
+      return '<div class="catalog-status ' + className + '">' +
+        '<b>' + escapeHtml(name) + '</b>' +
+        '<span class="status-state">' + escapeHtml(state + code) + '</span>' +
+        '<span class="status-detail">' + escapeHtml(message) + '</span>' +
+        link +
+        '</div>';
+    }).join("");
+
+    const note = document.querySelector(".catalog-update-note");
     if (note && report.checked_at) {
-      note.textContent = 'Последняя проверка: ' + new Date(report.checked_at).toLocaleString('ru-RU') + '. ' + (report.note || '');
+      const stamp = new Date(report.checked_at);
+      const dateText = Number.isNaN(stamp.valueOf()) ? report.checked_at : stamp.toLocaleString("ru-RU");
+      note.textContent = "Последняя проверка: " + dateText + ". " +
+        (report.note || "Проверка выполняется из GitHub Actions; ограничение автоматических запросов не равно недоступности магазина.");
     }
   } catch (error) {
-    target.innerHTML = '<div class="catalog-status bad">Не удалось загрузить отчёт. Возможно, проверка ещё не запускалась.</div>';
+    target.innerHTML = '<div class="catalog-status temporary"><b>Отчёт не загружен</b><span class="status-detail">Не удалось прочитать store-status.json. Проверьте публикацию GitHub Pages.</span></div>';
   }
 })();
 </script>

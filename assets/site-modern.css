@@ -303,3 +303,33 @@ footer a, .page-foot a { color: #69778c !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Store availability monitor: distinguish origin blocks from store outages. */
+.catalog-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 13px !important;
+  border-radius: 13px !important;
+  line-height: 1.45;
+}
+.catalog-status b { font-size: 13px; }
+.catalog-status .status-state { font-size: 12px; font-weight: 750; }
+.catalog-status .status-detail { color: #64748b; font-size: 11px; line-height: 1.45; }
+.catalog-status a { margin-top: 3px; color: #385e8a; font-size: 11px; font-weight: 750; text-decoration: none; }
+.catalog-status a:hover { text-decoration: underline; }
+.catalog-status.ok { border-color: #b7dfc5 !important; background: #effaf3 !important; }
+.catalog-status.ok .status-state { color: #247248; }
+.catalog-status.blocked, .catalog-status.temporary {
+  border-color: #ead7ac !important;
+  background: #fff9ec !important;
+}
+.catalog-status.blocked .status-state, .catalog-status.temporary .status-state { color: #8a641c; }
+.catalog-status.manual-check {
+  border-color: #e8c8a9 !important;
+  background: #fff7ef !important;
+}
+.catalog-status.manual-check .status-state { color: #9a5727; }
