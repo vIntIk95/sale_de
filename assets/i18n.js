@@ -398,7 +398,8 @@
   ". Если другой пользователь каким-либо образом откроет страницу запуска или получит права на просмотр workflow, задание проверки всё равно не выполнится под его аккаунтом.": ". Selbst wenn ein anderer Nutzer die Workflow-Seite öffnet oder Einsicht erhält, wird die Prüfung nicht unter dessen Konto ausgeführt.",
   "Каталог магазинов": "Shop-Katalog",
   "Каталог переехал на": "Der Katalog wurde verschoben auf",
-  "главную страницу": "die Startseite"
+  "главную страницу": "die Startseite",
+  ". На этой странице пароль вводить не нужно.": ". Auf dieser Seite muss kein Passwort eingegeben werden."
 };
   const originalNodes = new WeakMap();
   const normalize = (value) => String(value || "").replace(/\s+/g, " ").trim();
