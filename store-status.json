@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-07T17:11:07.268238+00:00",
+  "checked_at": "2026-12-07T17:31:32.639758+00:00",
   "note": "Проверка доступности страниц, не проверка цен и не обновление товарных таблиц.",
   "stores": [
     {
@@ -8,7 +8,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
-      "checked_at": "2026-12-07T17:10:35.420617+00:00"
+      "checked_at": "2026-12-07T17:31:30.241833+00:00"
     },
     {
       "store": "CORSO",
@@ -16,21 +16,21 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
-      "checked_at": "2026-12-07T17:10:35.992087+00:00"
+      "checked_at": "2026-12-07T17:31:30.828521+00:00"
     },
     {
       "store": "H&M Germany",
       "url": "https://www2.hm.com/de_de/sale.html",
       "ok": false,
       "error": "HTTP Error 403: Forbidden",
-      "checked_at": "2026-12-07T17:10:36.034175+00:00"
+      "checked_at": "2026-12-07T17:31:30.980507+00:00"
     },
     {
       "store": "adidas Germany",
       "url": "https://www.adidas.de/letzte_groessen-outlet",
       "ok": false,
-      "error": "The read operation timed out",
-      "checked_at": "2026-12-07T17:11:06.173108+00:00"
+      "error": "HTTP Error 403: Forbidden",
+      "checked_at": "2026-12-07T17:31:31.245262+00:00"
     },
     {
       "store": "Outlet46",
@@ -38,7 +38,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
-      "checked_at": "2026-12-07T17:11:06.687314+00:00"
+      "checked_at": "2026-12-07T17:31:32.023108+00:00"
     },
     {
       "store": "Zara Germany",
@@ -46,7 +46,15 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html",
-      "checked_at": "2026-12-07T17:11:07.268107+00:00"
+      "checked_at": "2026-12-07T17:31:32.309710+00:00"
+    },
+    {
+      "store": "Lidl Germany",
+      "url": "https://www.lidl.de/",
+      "ok": true,
+      "http_status": 200,
+      "content_type": "text/html;charset=utf-8",
+      "checked_at": "2026-12-07T17:31:32.639620+00:00"
     }
   ]
 }
