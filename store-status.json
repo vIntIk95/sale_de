@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-07T16:55:17.691281+00:00",
+  "checked_at": "2026-12-07T17:07:53.288932+00:00",
   "note": "Проверка доступности страниц, не проверка цен и не обновление товарных таблиц.",
   "stores": [
     {
@@ -8,7 +8,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
-      "checked_at": "2026-12-07T16:55:15.646221+00:00"
+      "checked_at": "2026-12-07T17:07:50.860849+00:00"
     },
     {
       "store": "CORSO",
@@ -16,21 +16,21 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
-      "checked_at": "2026-12-07T16:55:16.454415+00:00"
+      "checked_at": "2026-12-07T17:07:51.829796+00:00"
     },
     {
       "store": "H&M Germany",
       "url": "https://www2.hm.com/de_de/sale.html",
       "ok": false,
       "error": "HTTP Error 403: Forbidden",
-      "checked_at": "2026-12-07T16:55:16.728759+00:00"
+      "checked_at": "2026-12-07T17:07:51.912419+00:00"
     },
     {
       "store": "adidas Germany",
       "url": "https://www.adidas.de/letzte_groessen-outlet",
       "ok": false,
       "error": "HTTP Error 403: Forbidden",
-      "checked_at": "2026-12-07T16:55:17.075287+00:00"
+      "checked_at": "2026-12-07T17:07:52.168225+00:00"
     },
     {
       "store": "Outlet46",
@@ -38,7 +38,7 @@
       "ok": true,
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
-      "checked_at": "2026-12-07T16:55:17.691109+00:00"
+      "checked_at": "2026-12-07T17:07:53.288732+00:00"
     }
   ]
 }
