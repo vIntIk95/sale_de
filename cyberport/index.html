@@ -3,71 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cyberport Германия — акции и скидки</title>
+<title>CYBERPORT Германия — скидки от 50%</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f6f8;color:#182230;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-header{background:#121c27;color:#fff;padding:34px max(18px,calc((100vw - 900px)/2))}
+header{background:#121c27;color:#fff;padding:34px max(18px,calc((100vw - 1120px)/2))}
 .kicker{font-size:12px;letter-spacing:.14em;font-weight:800;color:#ffb4ad}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.12;margin:9px 0}
 header p{max-width:760px;color:#cbd5e1;margin:0}
-main{max-width:900px;margin:26px auto;padding:0 16px}
+main{max-width:1120px;margin:26px auto;padding:0 16px}
 .back{color:#344054;display:inline-block;margin:0 0 17px}
 .panel{background:#fff;border:1px solid #e3e7ed;border-radius:15px;padding:20px;margin-bottom:15px;box-shadow:0 3px 14px #17202b0a}
 h2{font-size:19px;margin:0 0 7px}
 p{margin:7px 0 13px;color:#667085}
-.deals{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:11px;margin-top:14px}
-.deal{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid #e3e7ed;border-radius:12px;background:#fff;color:#182230;text-decoration:none}
+.deals{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px;margin-top:14px}
+.deal{display:flex;flex-direction:column;gap:4px;padding:15px;border:1px solid #e3e7ed;border-radius:12px;background:#fff;color:#182230;text-decoration:none}
 .deal b{text-decoration:underline;text-decoration-color:#c3cad4;text-underline-offset:3px}
 .deal span{font-size:13px;color:#667085}
 .deal.featured{background:#f8fafc;border-color:#cbd5e1}
+.catalog-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.catalog-meta{font-size:13px;color:#667085}
+.count{font-size:14px;font-weight:800;color:#182230}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px;margin-top:17px}
+.product{display:flex;flex-direction:column;min-width:0;border:1px solid #e3e7ed;border-radius:13px;overflow:hidden;background:#fff}
+.product-image{height:190px;background:#f8fafc;display:flex;align-items:center;justify-content:center;padding:12px}
+.product-image img{max-width:100%;max-height:100%;object-fit:contain}
+.product-image .no-image{font-size:13px;color:#98a2b3}
+.product-body{display:flex;flex-direction:column;flex:1;padding:14px}
+.discount{align-self:flex-start;border-radius:7px;background:#fff0ef;color:#b42318;font-weight:850;font-size:13px;padding:4px 8px;margin-bottom:9px}
+.product h3{font-size:15px;line-height:1.35;margin:0 0 12px}
+.product h3 a{color:#182230;text-decoration:none}
+.product h3 a:hover{text-decoration:underline}
+.prices{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-top:auto}
+.current{font-size:21px;font-weight:900;color:#b42318}
+.old{font-size:13px;color:#7b8492;text-decoration:line-through}
+.saving{font-size:12px;color:#667085;margin-top:3px}
+.availability{font-size:12px;color:#667085;margin-top:10px}
+.buy{display:block;text-align:center;margin-top:12px;padding:9px 12px;border-radius:9px;background:#172b3b;color:white;text-decoration:none;font-size:13px;font-weight:750}
+.buy:hover{background:#2b4154}
 .notice{background:#fff7e6;border:1px solid #f1d8a7;color:#674d19;border-radius:11px;padding:14px 15px;font-size:14px}
-footer{max-width:900px;margin:22px auto 36px;padding:0 16px;color:#667085;font-size:13px}
+.state{padding:22px;border:1px dashed #cbd5e1;border-radius:12px;text-align:center;color:#667085;margin-top:15px}
+footer{max-width:1120px;margin:22px auto 36px;padding:0 16px;color:#667085;font-size:13px}
 footer a{color:inherit}
-@media(max-width:480px){header{padding:27px 18px}main{padding:0 12px}.panel{padding:17px}}
-
-.product-table-wrap{width:100%;overflow-x:auto;border:1px solid #e3e7ed;border-radius:11px;margin:12px 0;-webkit-overflow-scrolling:touch}
-.product-table{width:100%;min-width:760px;border-collapse:collapse;background:#fff;font-size:14px}
-.product-table th,.product-table td{padding:12px 13px;text-align:left;vertical-align:middle;border-bottom:1px solid #edf0f3}
-.product-table th{background:#f8fafc;color:#475467;font-size:12px;font-weight:750}
-.product-table tr:last-child td{border-bottom:0}
-.product-table a{color:#182230;font-weight:700;text-decoration:underline;text-decoration-color:#c3cad4;text-underline-offset:3px}
-.product-table .old-price{text-decoration:line-through;color:#7b8492;white-space:nowrap}
-.product-table .current-price{font-weight:850;white-space:nowrap}
-.product-table .discount-price{font-weight:850;color:#c52e29;white-space:nowrap}
-.product-note{font-size:13px;color:#475467;margin-top:12px}
-.product-date{font-size:12px;color:#667085;margin-top:4px}
+@media(max-width:480px){header{padding:27px 18px}main{padding:0 12px}.panel{padding:17px}.product-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:9px}.product-image{height:145px}.product-body{padding:11px}.current{font-size:18px}}
 </style>
 </head>
 <body>
 <header>
   <div class="kicker">CYBERPORT · DEUTSCHLAND</div>
-  <h1>Cyberport Германия</h1>
-  <p>Apple, ноутбуки, ПК, смартфоны, телевизоры, аудио и техника для дома.</p>
+  <h1>CYBERPORT — скидки от 50%</h1>
+  <p>Только товары, у которых Cyberport подтверждает скидку не менее 50% от UVP. Цены и наличие проверяются по карточке каждого товара.</p>
 </header>
 <main>
   <a class="back" href="/sale_de/">← Все магазины</a>
   <section class="panel">
-    <h2>Где смотреть скидки</h2>
-    <p>Ссылки ведут непосредственно на официальные страницы предложений и акций магазина. Товары, цены, размеры и сроки действия скидок меняются на стороне продавца.</p>
-    <div class="deals"><a class="deal featured" href="https://www.cyberport.de/angebote.html" target="_blank" rel="noopener"><b>Текущие предложения и акции</b><span>Официальная страница скидок CYBERPORT ↗</span></a>
-<a class="deal" href="https://www.cyberport.de/angebote/aktionen.html" target="_blank" rel="noopener"><b>Aktuelle Aktionen</b><span>Открыть раздел на сайте магазина ↗</span></a>
-<a class="deal" href="https://www.cyberport.de/angebote.html" target="_blank" rel="noopener"><b>Notebook Sale и PC Sale</b><span>Открыть раздел на сайте магазина ↗</span></a>
-<a class="deal" href="https://www.cyberport.de/angebote.html" target="_blank" rel="noopener"><b>Outlet A- und B-Ware</b><span>Открыть раздел на сайте магазина ↗</span></a></div>
-  </section>
-<section class="panel product-panel">
-    <h2>Подтверждённый товар Cyberport со скидкой больше 50%</h2><p>В публичной выдаче Cyberport подтверждена одна карточка с обычной ценой, акционной ценой и скидкой выше 50%.</p>
-    <div class="product-table-wrap"><table class="product-table">
-      <thead><tr><th>Товар — прямая ссылка</th><th>Обычная цена</th><th>Цена сейчас</th><th>Скидка</th><th>Наличие / условия</th></tr></thead>
-      <tbody><tr><td><a href="https://www.cyberport.de/marken/krups/pdp/K007-10J/Krups-EA-8161-Kaffeevollautomat-Wei-.html" target="_blank" rel="noopener">Krups EA 8161 — автоматическая кофемашина, белая</a></td><td class="old-price">509,99 €</td><td class="current-price">222,00 €</td><td class="discount-price">−56%</td><td>В карточке Cyberport указано «Sofort verfügbar»</td></tr></tbody>
-    </table></div>
-    <p class="product-note">Cyberport показывает 222 € вместо UVP 509,99 € и −56%. Еженедельный раздел CyberDeals на момент проверки рекламирует скидки до 50%, поэтому он не добавлен как источник дополнительных предложений выше заданного порога. Это не гарантирует, что других товаров со скидкой больше 50% в динамическом каталоге нет.</p>
-    <p class="product-date">Проверено: 7 декабря 2026 года. Включены только предложения со скидкой строго выше 50%.</p>
+    <h2>Источники скидок</h2>
+    <p>Сборщик проверяет публичные разделы акций и распродаж CYBERPORT, затем сверяет процент и обе цены в карточке товара.</p>
+    <div class="deals">
+      <a class="deal featured" href="https://www.cyberport.de/angebote/cyberdeals.html" target="_blank" rel="noopener"><b>CyberDeals</b><span>Еженедельные предложения ↗</span></a>
+      <a class="deal" href="https://www.cyberport.de/angebote/aktionen.html" target="_blank" rel="noopener"><b>Aktionen</b><span>Все текущие акции ↗</span></a>
+      <a class="deal" href="https://www.cyberport.de/angebote/aktionen/notebook-aktion.html" target="_blank" rel="noopener"><b>Notebook Sale</b><span>Ноутбуки ↗</span></a>
+      <a class="deal" href="https://www.cyberport.de/angebote/aktionen/pc-aktion.html" target="_blank" rel="noopener"><b>PC Sale</b><span>Компьютеры ↗</span></a>
+      <a class="deal" href="https://www.cyberport.de/angebote/aktionen/smartphone-sale.html" target="_blank" rel="noopener"><b>Smartphone & Tablet Sale</b><span>Смартфоны и планшеты ↗</span></a>
+      <a class="deal" href="https://www.cyberport.de/markenshops/outlet/restposten-a-ware-.html" target="_blank" rel="noopener"><b>Restposten A-Ware</b><span>Уценённые товары ↗</span></a>
+    </div>
   </section>
   <section class="panel">
-    <div class="notice"><b>Важно:</b> цены и наличие на технику меняются часто. Таблица содержит найденные и проверенные товарные карточки с прямыми ссылками; это не автоматическая выгрузка полного ассортимента магазина. Проверь окончательную цену, доставку и наличие перед заказом.</div>
+    <div class="catalog-head">
+      <div>
+        <h2>Все найденные товары со скидкой 50% и выше</h2>
+        <div class="catalog-meta" id="updated">Загружаю дату последней проверки…</div>
+      </div>
+      <div class="count" id="count">Проверяю каталог…</div>
+    </div>
+    <div id="state" class="state">Загружаю проверенные товары CYBERPORT…</div>
+    <div id="products" class="product-grid" aria-live="polite"></div>
+  </section>
+  <section class="panel">
+    <div class="notice"><b>Как считаем скидку:</b> товар попадает в каталог, только если на его официальной карточке CYBERPORT есть значок скидки −50% или больше, старая цена UVP и текущая цена. Одна лишь надпись «Sale» не считается подтверждением скидки. Ассортимент и цены магазина меняются; перед заказом проверь наличие и итоговую стоимость.</div>
   </section>
 </main>
 <footer>Каталог скидок · <a href="/sale_de/">Вернуться на главную</a></footer>
+<script>
+(() => {
+  const count = document.getElementById("count");
+  const updated = document.getElementById("updated");
+  const state = document.getElementById("state");
+  const productsRoot = document.getElementById("products");
+
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+
+  const euro = (value) => new Intl.NumberFormat("de-DE", {
+    style: "currency", currency: "EUR", maximumFractionDigits: 2
+  }).format(Number(value));
+
+  const renderProduct = (product) => {
+    const title = escapeHtml(product.title);
+    const url = /^https:\/\/www\.cyberport\.de\//.test(product.url) ? product.url : "#";
+    const image = /^https?:\/\//.test(product.image || "")
+      ? '<img loading="lazy" src="' + escapeHtml(product.image) + '" alt="' + title + '">'
+      : '<span class="no-image">Фото недоступно</span>';
+    const saving = Number(product.old_price) - Number(product.current_price);
+    return '<article class="product">' +
+      '<div class="product-image">' + image + '</div>' +
+      '<div class="product-body">' +
+      '<div class="discount">−' + escapeHtml(product.discount) + '%</div>' +
+      '<h3><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + title + '</a></h3>' +
+      '<div class="prices"><span class="current">' + euro(product.current_price) + '</span>' +
+      '<span class="old">' + euro(product.old_price) + '</span></div>' +
+      '<div class="saving">Экономия ' + euro(saving) + '</div>' +
+      '<div class="availability">' + escapeHtml(product.availability || "Наличие уточняйте на сайте") + '</div>' +
+      '<a class="buy" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Открыть товар в CYBERPORT ↗</a>' +
+      '</div></article>';
+  };
+
+  fetch("cyberport-products.json?cache=" + Date.now(), { cache: "no-store" })
+    .then((response) => {
+      if (!response.ok) throw new Error("Не удалось загрузить каталог (" + response.status + ")");
+      return response.json();
+    })
+    .then((data) => {
+      const products = Array.isArray(data.products) ? data.products : [];
+      const stamp = data.collected_at ? new Date(data.collected_at) : null;
+      updated.textContent = stamp && !Number.isNaN(stamp.valueOf())
+        ? "Последняя проверка: " + stamp.toLocaleString("ru-RU")
+        : "Автоматическая проверка ещё не завершена";
+      count.textContent = products.length + (products.length === 1 ? " товар" : products.length >= 2 && products.length <= 4 ? " товара" : " товаров");
+      if (data.products_checked) count.textContent += " · проверено " + data.products_checked;
+      if (data.truncated) {
+        updated.textContent += " · достигнут лимит сканирования, часть товаров могла не попасть в список";
+      }
+      productsRoot.innerHTML = products.map(renderProduct).join("");
+      if (!products.length) {
+        state.textContent = data.products_checked
+          ? "В последней проверке не найдено товаров с подтверждённой скидкой от 50%. Следующая проверка пройдёт автоматически."
+          : "Каталог пока не обновлён. Ожидается первый успешный запуск автоматической проверки.";
+        state.hidden = false;
+      } else {
+        state.hidden = true;
+      }
+    })
+    .catch((error) => {
+      count.textContent = "Каталог временно недоступен";
+      state.textContent = error.message + ". Попробуйте обновить страницу позже.";
+    });
+})();
+</script>
 </body>
 </html>
