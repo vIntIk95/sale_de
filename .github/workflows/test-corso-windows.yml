@@ -30,6 +30,12 @@ jobs:
           "C:\\Users\\vIn_tIk\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); print('CHROMIUM OK'); b.close(); p.stop()"
           if errorlevel 1 exit /b 1
 
+      - name: Validate CORSO collector syntax
+        shell: cmd
+        run: |
+          "C:\\Users\\vIn_tIk\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" -m py_compile scripts\\update_corso.py
+          if errorlevel 1 exit /b 1
+
       - name: Run CORSO collector
         shell: cmd
         run: |
