@@ -100,7 +100,7 @@ CARD_EXTRACT_JS = r"""
     let cardText = '';
     let node = anchor;
     for (let depth = 0; node && depth < 12; depth++, node = node.parentElement) {
-      const text = (node.innerText || node.textContent || '').replace(/\s+/g,' ').trim();
+      const text = (node.innerText || node.textContent || '').replace(/\\s+/g,' ').trim();
       if (text.length > 1500) continue;
       if (!discountRe.test(text) || !priceRe.test(text)) continue;
 
@@ -146,7 +146,7 @@ CARD_EXTRACT_JS = r"""
   }
 
   const bodyText = document.body?.innerText || '';
-  const hasItemsPerPage = /Artikel\s+pro\s+Seite/i.test(bodyText);
+  const hasItemsPerPage = /Artikel\\s+pro\\s+Seite/i.test(bodyText);
   const paginationSelectors = [
     '.pagination-nav', '.pagination', '.pagination--list', '.listing--paging',
     '.page-nav', '[class*="pagination"]', '[aria-label*="pagination" i]'
@@ -227,7 +227,7 @@ def discover_page_info(page) -> tuple[int | None, int | None, dict]:
             .join(' ');
           const textCandidates = Array.from(document.querySelectorAll('body *'))
             .map(el => (el.textContent || '').replace(/\s+/g, ' ').trim())
-            .filter(text => text.length > 0 && text.length < 100 && /\bvon\b/i.test(text));
+            .filter(text => text.length > 0 && text.length < 100 && /\\bvon\\b/i.test(text));
           const selectors = [
             '.pagination-nav','.pagination','.pagination--list','.listing--paging',
             '.page-nav','[class*="pagination"]','[aria-label*="pagination" i]',
