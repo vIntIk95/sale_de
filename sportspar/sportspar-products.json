@@ -1,16 +1,28 @@
 {
   "store": "SportSpar",
-  "source": "https://www.sportspar.de/",
-  "minimum_discount": 50,
-  "collection_status": "not_run",
-  "collection_message": "Der automatische SportSpar-Katalog wurde noch nicht vollständig erstellt.",
-  "checked_at": null,
-  "categories_discovered": 0,
-  "categories_scanned": 0,
-  "listing_pages_scanned": 0,
+  "source": "https://www.sportspar.de",
+  "minimum_discount": 50.0,
+  "collection_status": "blocked",
+  "collection_message": "Сбор SportSpar не завершён полностью. Новых товаров 50%+: 0. Предыдущий каталог сохранён; полнота не подтверждена.",
+  "checked_at": "2026-12-08T05:07:54.910046+00:00",
+  "scan_started_at": "2026-12-08T05:03:41.129500+00:00",
+  "categories_discovered": 164,
+  "categories_scanned": 1,
+  "listing_pages_scanned": 1,
+  "recognized_listings": 1,
   "products_found_this_scan": 0,
   "products_count": 0,
-  "warnings": [],
-  "categories": [],
+  "warnings": [
+    "Expected page 1 but page shows 9: https://www.sportspar.de/sparclub",
+    "https://www.sportspar.de/sparclub?p=2: Pagination mismatch: requested 2, site shows 9"
+  ],
+  "categories": [
+    {
+      "url": "https://www.sportspar.de/sparclub",
+      "title": "SportSpar.de Sparclub - Der geilste Club aller Zeiten!",
+      "pages": 10,
+      "deals50_page1": 0
+    }
+  ],
   "products": []
 }
