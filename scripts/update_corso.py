@@ -400,6 +400,7 @@ def main():
     warnings = []
     categories = []
     checked_this_run = 0
+    price_diagnostics = 0
     product_urls = set()
     queue = list(state.get("queue", []))
     cursor = int(state.get("cursor", 0))
@@ -520,6 +521,13 @@ def main():
                     current, old = detail.get("current_price"), detail.get("old_price")
                     title, image = (detail.get("title") or "").strip(), detail.get("image")
                     discount = round((1 - current / old) * 100, 1) if current and old and old > current else None
+                    if price_diagnostics < 5:
+                        log("CORSO PRICE SAMPLE: " + json.dumps({
+                            "title_found": bool(title), "current_price": current,
+                            "old_price": old, "discount_percent": discount,
+                            "image_found": bool(image)
+                        }, ensure_ascii=False))
+                        price_diagnostics += 1
                     if current and old and discount is not None and discount >= MIN_DISCOUNT and len(title) >= 4 and image and image.startswith(("https://", "http://")):
                         results[url] = {"title": title, "url": url, "image": image,
                                         "current_price": round(current, 2), "old_price": round(old, 2),
