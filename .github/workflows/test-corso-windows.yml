@@ -36,6 +36,12 @@ jobs:
           "C:\\Users\\vIn_tIk\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" -m py_compile scripts\\update_corso.py
           if errorlevel 1 exit /b 1
 
+      - name: Test CORSO product URL filter
+        shell: cmd
+        run: |
+          "C:\\Users\\vIn_tIk\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" -c "from scripts.update_corso import is_product_url; assert is_product_url('https://corso.de/aktionen/c10143403-4301-jacke.html'); assert is_product_url('https://corso.de/damen/schuhe/c12345678-4301-sneaker.html'); assert not is_product_url('https://corso.de/aktionen.html'); assert not is_product_url('https://corso.de/damen/schuhe.html'); print('CORSO URL FILTER OK')"
+          if errorlevel 1 exit /b 1
+
       - name: Run CORSO collector
         shell: cmd
         run: |
