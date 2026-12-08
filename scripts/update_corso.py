@@ -129,6 +129,12 @@ EXTRACT_JS = r"""
     products, product_links: Array.from(new Set(productLinks)),
     nav_links: Array.from(new Set(navLinks)), category_links: Array.from(new Set(categoryLinks)),
     pagination_links: Array.from(new Set(paginationLinks)), json_ld: ld,
+    diagnostics: {
+      anchor_count: document.querySelectorAll('a[href]').length,
+      productish_element_count: document.querySelectorAll('[class*="product"], [data-product-id], [itemtype*="Product"]').length,
+      card_selector_counts: Object.fromEntries(cardSelectors.map(sel => [sel, document.querySelectorAll(sel).length])),
+      html_anchor_samples: Array.from(document.querySelectorAll('a[href]')).map(a => ({href: a.href, text: clean(a.innerText || a.title)})).filter(x => /\.html(?:[?#]|$)/i.test(x.href)).slice(0, 20)
+    },
     body_text: clean(document.body?.innerText).slice(0, 10000)
   };
 }
@@ -413,7 +419,11 @@ def main():
                 try:
                     data = collect_page(page, category_url)
                     categories.append({"url": category_url, "title": data.get("title"), "product_links": len(data.get("product_links", []))})
-                    log(f"CORSO: category OK; product links={len(data.get('product_links', []))}")
+                    log(f"CORSO: category OK; product links={len(data.get('product_links', []))}; productish elements={data.get('diagnostics', {}).get('productish_element_count', 0)}; anchors={data.get('diagnostics', {}).get('anchor_count', 0)}")
+                    if not data.get("product_links") and category_index <= 3:
+                        diag = data.get("diagnostics", {})
+                        log("CORSO DIAGNOSTICS: card selector counts=" + json.dumps(diag.get("card_selector_counts", {}), ensure_ascii=False))
+                        log("CORSO DIAGNOSTICS: sample .html links=" + json.dumps(diag.get("html_anchor_samples", []), ensure_ascii=False)[:3500])
                     for item in data.get("products", []):
                         url = normalize_url(item.get("url", ""))
                         if url and PRODUCT_PATH_RE.match(urlsplit(url).path):
