@@ -10,7 +10,7 @@ on:
       - "scripts/update_sportspar.py"
       - "scripts/update_corso.py"
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 */6 * * *"
 
 concurrency:
   group: store-catalogue-refresh
