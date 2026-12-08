@@ -226,8 +226,12 @@ def discover_page_info(page) -> tuple[int | None, int | None, dict]:
             .filter(Boolean)
             .join(' ');
           const textCandidates = Array.from(document.querySelectorAll('body *'))
-            .map(el => (el.textContent || '').replace(/\s+/g, ' ').trim())
+            .map(el => (el.textContent || '').replace(/\\s+/g, ' ').trim())
             .filter(text => text.length > 0 && text.length < 100 && /\\bvon\\b/i.test(text));
+          const pageCounterCandidates = Array.from(document.querySelectorAll('body *'))
+            .map(el => (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim())
+            .filter(text => /^\\d{1,4}\\s+von\\s+\\d{1,4}$/i.test(text))
+            .slice(0, 30);
           const selectors = [
             '.pagination-nav','.pagination','.pagination--list','.listing--paging',
             '.page-nav','[class*="pagination"]','[aria-label*="pagination" i]',
@@ -243,6 +247,7 @@ def discover_page_info(page) -> tuple[int | None, int | None, dict]:
             body,
             leafText,
             counterText,
+            pageCounterText: pageCounterCandidates.join(' | '),
             paginationText,
             hasItemsPerPage: /Artikel\s+pro\s+Seite/i.test(counterText),
             pageLinks,
@@ -252,24 +257,22 @@ def discover_page_info(page) -> tuple[int | None, int | None, dict]:
     )
 
     marker_text = data.get("paginationText") or ""
-    counter_text = data.get("counterText") or ""
-    body_text = data.get("body") or ""
+    page_counter_text = data.get("pageCounterText") or ""
 
-    def parse_counter(text: str):
-        normalized = re.sub(r"\s+", " ", text.replace("\xa0", " "))
-        matches = [
-            (int(match.group(1)), int(match.group(2)))
-            for match in PAGE_RE.finditer(normalized)
-            if int(match.group(1)) > 0
-            and int(match.group(2)) >= int(match.group(1))
-        ]
+    def parse_exact_counter(text: str):
+        matches = []
+        for candidate in text.split("|"):
+            normalized = re.sub(r"\s+", " ", candidate.replace("\xa0", " ")).strip()
+            match = re.fullmatch(r"(\d{1,4})\s*von\s*(\d{1,4})", normalized, re.IGNORECASE)
+            if match:
+                current, total = int(match.group(1)), int(match.group(2))
+                if current > 0 and total >= current:
+                    matches.append((current, total))
         return matches[-1] if matches else None
 
-    counter = parse_counter(marker_text)
+    counter = parse_exact_counter(page_counter_text)
     if counter is None:
-        counter = parse_counter(counter_text)
-    if counter is None:
-        counter = parse_counter(body_text)
+        counter = parse_exact_counter(marker_text)
 
     if counter is not None:
         current, total = counter
