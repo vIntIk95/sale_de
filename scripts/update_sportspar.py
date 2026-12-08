@@ -228,7 +228,7 @@ def discover_page_info(page) -> tuple[int | None, int | None, dict]:
           return {
             body,
             paginationText,
-            hasItemsPerPage: /Artikel\\\\s+pro\\\\s+Seite/i.test(body),
+            hasItemsPerPage: /Artikel\\s+pro\\s+Seite/i.test(body),
             pageLinks
           };
         }"""
@@ -239,7 +239,7 @@ def discover_page_info(page) -> tuple[int | None, int | None, dict]:
     has_items_per_page = bool(data.get("hasItemsPerPage"))
 
     def parse_counter(text: str):
-        normalized = re.sub(r"\\s+", " ", text.replace("\\xa0", " "))
+        normalized = re.sub(r"\s+", " ", text.replace("\xa0", " "))
         matches = list(PAGE_RE.finditer(normalized))
         if not matches:
             return None
@@ -256,7 +256,7 @@ def discover_page_info(page) -> tuple[int | None, int | None, dict]:
     # For single-page category listings there may be no pager. Only assume
     # one page when the actual per-page control exists and no page links exist.
     has_next_page_link = any(
-        re.search(r"(?:[?&])p=\\d+", link) for link in data.get("pageLinks", [])
+        re.search(r"(?:[?&])p=\d+", link) for link in data.get("pageLinks", [])
     )
     if has_items_per_page and not has_next_page_link:
         return 1, 1, data
