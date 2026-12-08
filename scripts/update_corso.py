@@ -140,10 +140,11 @@ DETAIL_JS = r"""
     const n = Number(String(s).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.'));
     return Number.isFinite(n) && n > 0 ? n : null;
   };
-  let title = clean(document.querySelector('h1')?.innerText || document.title);
+  let title = clean(document.querySelector('h1')?.innerText || '');
   let image = document.querySelector('meta[property="og:image"]')?.content ||
               document.querySelector('img[itemprop="image"]')?.src ||
               document.querySelector('main img, .product-detail img')?.src || null;
+  try { image = image ? new URL(image, location.href).href : null; } catch (_) { image = null; }
   let current = null, old = null, discount = null;
   const jsonNodes = Array.from(document.querySelectorAll('script[type="application/ld+json"]'));
   const visit = obj => {
