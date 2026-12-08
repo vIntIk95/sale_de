@@ -417,18 +417,27 @@ def main():
             except Exception as exc:
                 warnings.append(f"account page: {str(exc)[:180]}")
 
-            category_candidates = sorted(
+            category_queue = sorted(
                 u for u in category_urls if u and
                 not urlsplit(u).path.lower().startswith(("/brands", "/catalog", "/customer")) and
                 not is_product_url(u)
-            )[:MAX_INITIAL_CATEGORIES]
-            log(f"CORSO: scanning {len(category_candidates)} category pages")
-            for idx, category_url in enumerate(category_candidates, 1):
+            )
+            category_candidates = []
+            seen_categories = set()
+            idx = 0
+            log(f"CORSO: starting category discovery from {len(category_queue)} URLs")
+            while idx < len(category_queue) and len(category_candidates) < MAX_CATEGORIES:
                 if time.monotonic() >= deadline:
                     warnings.append("Time limit reached during category discovery")
                     break
+                category_url = category_queue[idx]
+                idx += 1
+                if category_url in seen_categories:
+                    continue
+                seen_categories.add(category_url)
                 try:
                     data = collect_page(page, category_url)
+                    category_candidates.append(category_url)
                     categories.append({"url": category_url, "title": data.get("title"),
                                        "product_links": len(data.get("product_links", []))})
                     for item in data.get("products", []):
@@ -441,13 +450,14 @@ def main():
                             product_urls.add(u)
                     for u in data.get("pagination_links", []):
                         u = normalize_url(u)
-                        if u and not is_product_url(u):
-                            category_urls.add(u)
+                        if u and not is_product_url(u) and u not in seen_categories and u not in category_queue:
+                            category_queue.append(u)
                 except Exception as exc:
                     warnings.append(f"{category_url}: {str(exc)[:180]}")
                     if "HTTP 403" in str(exc):
                         log("CORSO category scan received HTTP 403; retaining progress.")
                         break
+            log(f"CORSO: scanned {len(category_candidates)} category pages; discovered {len(product_urls)} product URLs")
 
             old_queue = [u for u in queue if is_product_url(u)]
             old_set = set(old_queue)
