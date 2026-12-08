@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-08T05:28:03.722688+00:00",
+  "checked_at": "2026-12-08T05:36:17.095279+00:00",
   "probe_source": "GitHub Actions runner",
   "note": "Это проверка HTTP-ответов из GitHub Actions, а не проверка наличия товаров. 403/429, 404 и тайм-аут могут быть следствием защиты или сетевых ограничений и сами по себе не доказывают, что магазин недоступен покупателям.",
   "stores": [
@@ -13,8 +13,8 @@
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
       "attempts": 1,
-      "duration_ms": 1362,
-      "checked_at": "2026-12-08T05:27:47.297723+00:00"
+      "duration_ms": 549,
+      "checked_at": "2026-12-08T05:36:00.370328+00:00"
     },
     {
       "store": "CORSO",
@@ -26,8 +26,8 @@
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
       "attempts": 1,
-      "duration_ms": 1084,
-      "checked_at": "2026-12-08T05:27:48.381577+00:00"
+      "duration_ms": 861,
+      "checked_at": "2026-12-08T05:36:01.230907+00:00"
     },
     {
       "store": "H&M Germany",
@@ -39,8 +39,8 @@
       "http_status": 403,
       "content_type": null,
       "attempts": 1,
-      "duration_ms": 153,
-      "checked_at": "2026-12-08T05:27:48.534846+00:00",
+      "duration_ms": 145,
+      "checked_at": "2026-12-08T05:36:01.376097+00:00",
       "error": "HTTP Error 403: Forbidden"
     },
     {
@@ -53,8 +53,8 @@
       "http_status": 403,
       "content_type": null,
       "attempts": 1,
-      "duration_ms": 243,
-      "checked_at": "2026-12-08T05:27:48.778201+00:00",
+      "duration_ms": 685,
+      "checked_at": "2026-12-08T05:36:02.061412+00:00",
       "error": "HTTP Error 403: Forbidden"
     },
     {
@@ -67,8 +67,8 @@
       "http_status": 200,
       "content_type": "text/html; charset=UTF-8",
       "attempts": 1,
-      "duration_ms": 1121,
-      "checked_at": "2026-12-08T05:27:49.899362+00:00"
+      "duration_ms": 869,
+      "checked_at": "2026-12-08T05:36:02.930895+00:00"
     },
     {
       "store": "Zara Germany",
@@ -80,8 +80,8 @@
       "http_status": 403,
       "content_type": null,
       "attempts": 1,
-      "duration_ms": 121,
-      "checked_at": "2026-12-08T05:27:50.020347+00:00",
+      "duration_ms": 254,
+      "checked_at": "2026-12-08T05:36:03.184678+00:00",
       "error": "HTTP Error 403: Forbidden"
     },
     {
@@ -94,8 +94,8 @@
       "http_status": 200,
       "content_type": "text/html;charset=utf-8",
       "attempts": 1,
-      "duration_ms": 854,
-      "checked_at": "2026-12-08T05:27:50.873924+00:00"
+      "duration_ms": 646,
+      "checked_at": "2026-12-08T05:36:03.830881+00:00"
     },
     {
       "store": "Zalando Lounge Germany",
@@ -107,8 +107,8 @@
       "http_status": 200,
       "content_type": "text/html; charset=utf-8",
       "attempts": 1,
-      "duration_ms": 789,
-      "checked_at": "2026-12-08T05:27:51.662872+00:00"
+      "duration_ms": 765,
+      "checked_at": "2026-12-08T05:36:04.595558+00:00"
     },
     {
       "store": "MediaMarkt Germany",
@@ -120,8 +120,8 @@
       "http_status": 403,
       "content_type": null,
       "attempts": 1,
-      "duration_ms": 560,
-      "checked_at": "2026-12-08T05:27:52.222515+00:00",
+      "duration_ms": 533,
+      "checked_at": "2026-12-08T05:36:05.128946+00:00",
       "error": "HTTP Error 403: Forbidden"
     },
     {
@@ -134,8 +134,8 @@
       "http_status": 403,
       "content_type": null,
       "attempts": 1,
-      "duration_ms": 668,
-      "checked_at": "2026-12-08T05:27:52.890919+00:00",
+      "duration_ms": 505,
+      "checked_at": "2026-12-08T05:36:05.633524+00:00",
       "error": "HTTP Error 403: Forbidden"
     },
     {
@@ -148,8 +148,8 @@
       "http_status": 404,
       "content_type": null,
       "attempts": 1,
-      "duration_ms": 9631,
-      "checked_at": "2026-12-08T05:28:02.521808+00:00",
+      "duration_ms": 10575,
+      "checked_at": "2026-12-08T05:36:16.208529+00:00",
       "error": "HTTP Error 404: Not Found"
     },
     {
@@ -162,8 +162,8 @@
       "http_status": 403,
       "content_type": null,
       "attempts": 1,
-      "duration_ms": 198,
-      "checked_at": "2026-12-08T05:28:02.719846+00:00",
+      "duration_ms": 167,
+      "checked_at": "2026-12-08T05:36:16.375812+00:00",
       "error": "HTTP Error 403: Forbidden"
     },
     {
@@ -176,8 +176,8 @@
       "http_status": 200,
       "content_type": "text/html;charset=UTF-8",
       "attempts": 1,
-      "duration_ms": 1003,
-      "checked_at": "2026-12-08T05:28:03.722663+00:00"
+      "duration_ms": 719,
+      "checked_at": "2026-12-08T05:36:17.095256+00:00"
     }
   ]
 }
