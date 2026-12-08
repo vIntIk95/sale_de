@@ -212,7 +212,7 @@ def make_page_url(base_url: str, page_number: int) -> str:
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query, doseq=True), ""))
 
 
-def discover_page_info(page) -> tuple[int | None, int | None, dict]:
+def discover_page_info(page, has_listing_cards: bool = False) -> tuple[int | None, int | None, dict]:
     """Read page count from the visible listing pager, not unrelated page text."""
     data = page.evaluate(
         """() => {
@@ -246,7 +246,9 @@ def discover_page_info(page) -> tuple[int | None, int | None, dict]:
         return int(matches[-1].group(1)), int(matches[-1].group(2))
 
     counter = parse_counter(marker_text)
-    if counter is None and has_items_per_page:
+    if counter is None:
+        # SportSpar renders the actual "1 von N" counter in the page body.
+        # Parse it after the caller has identified a real product listing.
         counter = parse_counter(body_text)
 
     if counter is not None:
@@ -258,7 +260,7 @@ def discover_page_info(page) -> tuple[int | None, int | None, dict]:
     has_next_page_link = any(
         re.search(r"(?:[?&])p=\d+", link) for link in data.get("pageLinks", [])
     )
-    if has_items_per_page and not has_next_page_link:
+    if (has_items_per_page or has_listing_cards) and not has_next_page_link:
         return 1, 1, data
     return None, None, data
 
@@ -424,11 +426,13 @@ def main() -> int:
                 try:
                     navigate(page, category_url)
                     first_items, product_card_count, category_title, has_items_per_page, card_data = extract_products(page)
-                    current_page, total_pages, page_data = discover_page_info(page)
+                    is_catalogue = has_items_per_page or product_card_count > 0
+                    current_page, total_pages, page_data = discover_page_info(page, product_card_count > 0)
 
-                    # Ignore normal content pages, recommendations and product details:
-                    # only a real catalogue page with an "Artikel pro Seite" control is scanned.
-                    if not has_items_per_page:
+                    # SportSpar's visible category pages sometimes omit the per-page
+                    # label in browser text. A parsed discounted product card is also
+                    # reliable evidence that this URL is a catalogue listing.
+                    if not is_catalogue:
                         if debug_count < 18:
                             print(
                                 f"SKIP non-listing: {category_url} | title={page.title()[:80]!r} "
