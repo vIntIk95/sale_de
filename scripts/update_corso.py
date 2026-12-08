@@ -145,9 +145,21 @@ EXTRACT_JS = r"""
 DETAIL_JS = r"""
 () => {
   const clean = s => (s || '').replace(/\s+/g, ' ').trim();
-  const parsePrice = s => {
-    if (s == null) return null;
-    const n = Number(String(s).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.'));
+  // Schema.org prices commonly use a dot decimal (129.99), while visible
+  // German prices use comma decimals and optional dot thousands (1.299,99 €).
+  const parsePrice = value => {
+    if (value == null || value === '') return null;
+    if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? value : null;
+    let raw = String(value).replace(/[^\\d,.-]/g, '');
+    if (!raw) return null;
+    if (raw.includes(',')) {
+      raw = raw.replace(/\\./g, '').replace(',', '.');
+    } else if ((raw.match(/\\./g) || []).length > 1) {
+      raw = raw.replace(/\\./g, '');
+    } else if (/\\.\\d{3}$/.test(raw)) {
+      raw = raw.replace(/\\./g, '');
+    }
+    const n = Number(raw);
     return Number.isFinite(n) && n > 0 ? n : null;
   };
   let title = clean(document.querySelector('h1')?.innerText || '');
@@ -400,7 +412,22 @@ def main():
         context = browser.new_context(locale="de-DE", timezone_id="Europe/Berlin",
                                       viewport={"width": 1440, "height": 1000})
         page = context.new_page()
-        page.set_default_timeout(8000)
+        # Product detail pages only need HTML/JS for price extraction. Blocking
+        # heavy visual resources reduces navigation time on the home Windows runner.
+        def skip_heavy_resources(route):
+            request = route.request
+            if request.resource_type in ("image", "font", "media"):
+                route.abort()
+                return
+            if any(host in request.url.lower() for host in (
+                "google-analytics", "googletagmanager", "facebook.net",
+                "hotjar", "clarity.ms", "doubleclick"
+            )):
+                route.abort()
+                return
+            route.continue_()
+        page.route("**/*", skip_heavy_resources)
+        page.set_default_timeout(5000)
         page.set_default_navigation_timeout(TIMEOUT)
         deadline = time.monotonic() + MAX_RUNTIME_SECONDS
         log(f"CORSO: incremental collector; limit {MAX_RUNTIME_SECONDS // 60} min / {MAX_PRODUCTS_PER_RUN} products per run")
@@ -471,7 +498,9 @@ def main():
                     cursor += 1
                     continue
                 try:
-                    response = page.goto(url, wait_until="domcontentloaded", timeout=TIMEOUT)
+                    # Heavy visual resources are blocked above; keep the DOM-ready
+                    # navigation event but cap slow individual product loads.
+                    response = page.goto(url, wait_until="domcontentloaded", timeout=10000)
                     if response and response.status == 404:
                         warnings.append(f"{url}: HTTP 404; skipped")
                         checked_urls.add(url)
@@ -484,7 +513,7 @@ def main():
                         warnings.append(f"{url}: HTTP {response.status}; retry next run")
                         break
                     try:
-                        page.wait_for_function("() => !!document.querySelector('h1') || (document.body?.innerText || '').length > 100", timeout=WAIT)
+                        page.wait_for_selector("h1", state="attached", timeout=2000)
                     except Exception:
                         pass
                     detail = page.evaluate(DETAIL_JS)
