@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import html
 import re
 import time
 from datetime import datetime, timezone
@@ -323,6 +324,44 @@ def collect_page(page, url):
         pass
     return page.evaluate(EXTRACT_JS)
 
+
+def discover_sitemap_urls(page):
+    """Read publicly exposed CORSO sitemaps; do not bypass access controls."""
+    candidates = []
+    try:
+        response = page.request.get(ROOT + "/robots.txt", timeout=10000)
+        if response.ok:
+            candidates.extend(re.findall(r"(?im)^\s*Sitemap:\s*(https?://\S+)", response.text()))
+    except Exception as exc:
+        print(f"CORSO sitemap: robots.txt unavailable ({type(exc).__name__})")
+    candidates.extend([ROOT + "/sitemap.xml", ROOT + "/sitemap_index.xml", ROOT + "/sitemap-index.xml"])
+    queue = list(dict.fromkeys(candidates))
+    visited, discovered = set(), set()
+    while queue and len(visited) < 12:
+        sitemap_url = queue.pop(0)
+        if sitemap_url in visited:
+            continue
+        visited.add(sitemap_url)
+        try:
+            response = page.request.get(sitemap_url, timeout=15000)
+            if not response.ok:
+                continue
+            locs = re.findall(r"<loc>\s*(.*?)\s*</loc>", response.text(), flags=re.I | re.S)
+            for raw in locs:
+                url = html.unescape(raw.strip())
+                if not url.startswith(("https://corso.de/", "https://www.corso.de/")):
+                    continue
+                if re.search(r"\.xml(?:\.gz)?(?:$|\?)", url, flags=re.I):
+                    queue.append(url)
+                else:
+                    normalized = normalize_url(url)
+                    if normalized:
+                        discovered.add(normalized)
+        except Exception as exc:
+            print(f"CORSO sitemap unavailable: {sitemap_url} ({type(exc).__name__})")
+    print(f"CORSO sitemap: {len(discovered)} public page URLs discovered")
+    return discovered
+
 def main():
     email = os.environ.get("CORSO_EMAIL", "").strip()
     password = os.environ.get("CORSO_PASSWORD", "")
@@ -350,6 +389,7 @@ def main():
         try:
             login(page, email, password)
             print("CORSO login: successful (credentials hidden)")
+            sitemap_urls = discover_sitemap_urls(page)
             # Do not make the public homepage a single point of failure:
             # CORSO may return HTTP 403 for "/" even after a valid customer login.
             # Start from the authenticated account page and continue with known
@@ -369,7 +409,8 @@ def main():
                 warnings.append(f"account page: {str(exc)[:220]}")
                 print(f"CORSO account page unavailable; continuing with seed categories: {str(exc)[:160]}")
             category_urls = sorted(x for x in category_urls if x)[:MAX_CATEGORIES]
-            product_urls = set()
+            # Sitemap URLs are public URL discovery only; inaccessible pages are skipped.
+            product_urls = set(sitemap_urls)
             for category_url in category_urls:
                 try:
                     data = collect_page(page, category_url)
@@ -395,6 +436,7 @@ def main():
                 try:
                     response = page.goto(url, wait_until="domcontentloaded", timeout=TIMEOUT)
                     if response and response.status >= 400:
+                        warnings.append(f"{url}: HTTP {response.status}; page not accessible to this run")
                         continue
                     try:
                         page.wait_for_function("() => !!document.querySelector('h1') || (document.body?.innerText || '').length > 100", timeout=WAIT)
@@ -428,18 +470,42 @@ def main():
     products = sorted(found.values(), key=lambda x: (-x["discount"], x["title"].casefold()))
     # Do not replace a previously useful catalogue with an empty or failed login result.
     if not products:
-        print("CORSO DIAGNOSTICS — category scan failures:")
+        print("CORSO DIAGNOSTICS — no new verified 50%+ products were collected:")
         for warning in warnings[:30]:
             print(f"  - {warning}")
         if not warnings:
             print("  - No page errors were recorded; check product-card selectors and account price visibility.")
-        print(f"CORSO DIAGNOSTICS — categories discovered: {len(category_urls)}; category pages scanned: {len(categories)}; product URLs: {len(product_urls)}; product details checked: {checked}")
-        raise RuntimeError("CORSO login worked, but no verified products with 50%+ discount and readable prices were found; existing catalogue was not overwritten. See CORSO DIAGNOSTICS above.")
+        print(f"CORSO DIAGNOSTICS — sitemap URLs: {len(sitemap_urls)}; categories discovered: {len(category_urls)}; category pages scanned: {len(categories)}; product URLs: {len(product_urls)}; product details checked: {checked}")
+
+        previous_products = previous.get("products", []) if isinstance(previous, dict) else []
+        result = dict(previous) if previous_products else {
+            "store": "CORSO", "source": ROOT, "minimum_discount": MIN_DISCOUNT,
+            "categories": [], "products": [], "products_count": 0
+        }
+        result.update({
+            "collection_status": "stale" if previous_products else "partial",
+            "collection_message": (
+                f"Новых товаров не получено. Сохранён предыдущий каталог: {len(previous_products)} товаров."
+                if previous_products else
+                "Сбор не получил подтверждённые товары. Каталог не содержит проверенных предложений."
+            ),
+            "last_attempt_at": now(),
+            "warnings": (warnings or ["No verified products with discount 50%+ were returned."])[:100],
+            "sitemap_urls_discovered": len(sitemap_urls),
+            "categories_discovered": len(category_urls),
+            "categories_scanned": len(categories),
+            "product_pages_scanned": checked,
+            "products_count": len(previous_products),
+        })
+        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+        OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("CORSO catalogue preserved; workflow can continue.")
+        return
     result = {
         "store": "CORSO", "source": ROOT, "minimum_discount": MIN_DISCOUNT,
         "collection_status": "complete" if not warnings else "partial",
         "collection_message": f"Проверено страниц товаров: {checked}. Найдено товаров со скидкой 50%+: {len(products)}.",
-        "checked_at": now(), "categories_discovered": len(category_urls),
+        "checked_at": now(), "sitemap_urls_discovered": len(sitemap_urls), "categories_discovered": len(category_urls),
         "categories_scanned": len(categories), "product_pages_scanned": checked,
         "products_count": len(products), "warnings": warnings[:100],
         "categories": categories, "products": products
