@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
+import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,13 +16,14 @@ from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 from playwright.sync_api import sync_playwright
 
 ROOT = "https://www.sportspar.de"
-OUTPUT = Path("sportspar/sportspar-products.json")
+OUTPUT = Path(os.environ.get("SPORTSPAR_OUTPUT", "sportspar/sportspar-products.json"))
 MIN_DISCOUNT = 50.0
 MAX_CATEGORY_URLS = 220
 MAX_LISTING_PAGES = 1400
 MAX_UNKNOWN_PAGES_PER_CATEGORY = 60
 PAGE_TIMEOUT_MS = 35000
-PAGE_READY_MS = 1200
+SMART_WAIT_TIMEOUT_MS = 8000
+WORKER_COUNT = 3
 
 # Top-level product departments and important category branches.
 # The navigation discovery below adds all deeper product categories.
@@ -282,7 +287,24 @@ def discover_page_info(page) -> tuple[int | None, int | None, dict]:
 
 def collect_category_candidates(page) -> list[str]:
     page.goto(ROOT + "/", wait_until="domcontentloaded", timeout=PAGE_TIMEOUT_MS)
-    page.wait_for_timeout(PAGE_READY_MS)
+    try:
+        page.wait_for_function(
+            """() => {
+              const body = document.body?.innerText || '';
+              const hasProductLink = Array.from(document.querySelectorAll('a[href]')).some(a => {
+                try {
+                  const u = new URL(a.href, location.href);
+                  const parts = u.pathname.split('/').filter(Boolean);
+                  return ['sportspar.de','www.sportspar.de'].includes(u.hostname) && parts.length === 1 && parts[0].length >= 12;
+                } catch (_) { return false; }
+              });
+              return hasProductLink || /Artikel\\s+pro\\s+Seite/i.test(body) || !!document.querySelector('[class*="pagination"], .pagination-nav');
+            }""",
+            timeout=SMART_WAIT_TIMEOUT_MS,
+        )
+    except Exception:
+        # Some valid empty categories have no product cards or pager; continue after the smart-wait timeout.
+        pass
     raw_links = page.locator("a[href]").evaluate_all(
         """els => els.map(a => ({
           href: a.href,
@@ -321,7 +343,24 @@ def navigate(page, url: str) -> None:
     for attempt in range(2):
         try:
             response = page.goto(url, wait_until="domcontentloaded", timeout=PAGE_TIMEOUT_MS)
-            page.wait_for_timeout(PAGE_READY_MS)
+            try:
+                page.wait_for_function(
+                    """() => {
+                      const body = document.body?.innerText || '';
+                      const hasProductLink = Array.from(document.querySelectorAll('a[href]')).some(a => {
+                        try {
+                          const u = new URL(a.href, location.href);
+                          const parts = u.pathname.split('/').filter(Boolean);
+                          return ['sportspar.de','www.sportspar.de'].includes(u.hostname) && parts.length === 1 && parts[0].length >= 12;
+                        } catch (_) { return false; }
+                      });
+                      const hasDiscount = /[-−–]\\s*\\d{1,3}(?:[.,]\\d+)?\\s*%/.test(body);
+                      return hasProductLink || hasDiscount || /Artikel\\s+pro\\s+Seite/i.test(body) || !!document.querySelector('[class*="pagination"], .pagination-nav');
+                    }""",
+                    timeout=SMART_WAIT_TIMEOUT_MS,
+                )
+            except Exception:
+                pass
             if response is not None and response.status >= 400:
                 raise RuntimeError(f"HTTP {response.status}")
             title = page.title()
@@ -429,7 +468,12 @@ def main() -> int:
 
         try:
             category_urls = collect_category_candidates(page)
-            print(f"SportSpar: discovered {len(category_urls)} category navigation URLs")
+            shard = os.environ.get("SPORTSPAR_SHARD")
+            if shard is not None:
+                shard_index = int(shard)
+                category_urls = category_urls[shard_index::WORKER_COUNT]
+                print(f"SportSpar worker {shard_index + 1}/{WORKER_COUNT}: assigned {len(category_urls)} categories")
+            print(f"SportSpar: discovered/assigned {len(category_urls)} category navigation URLs")
             print("SportSpar category sample: " + json.dumps(category_urls[:30], ensure_ascii=False))
 
             for category_url in category_urls:
@@ -591,7 +635,7 @@ def main() -> int:
     if recognized_listings == 0:
         complete = False
         warnings.append("No SportSpar product listing pages were recognised.")
-    if complete and not found:
+    if complete and not found and os.environ.get("SPORTSPAR_SHARD") is None:
         complete = False
         warnings.append("A complete scan returned zero products with a 50%+ discount; previous data retained.")
 
@@ -640,5 +684,78 @@ def main() -> int:
     return 0
 
 
+def run_parallel() -> int:
+    """Run three isolated browser workers; each owns its Playwright process/context."""
+    previous = load_previous()
+    previous_products = previous.get("products", []) if isinstance(previous.get("products"), list) else []
+    worker_results = []
+    with tempfile.TemporaryDirectory(prefix="sportspar-scan-") as temp_dir:
+        processes = []
+        for shard in range(WORKER_COUNT):
+            worker_output = str(Path(temp_dir) / f"worker-{shard}.json")
+            env = os.environ.copy()
+            env["SPORTSPAR_SHARD"] = str(shard)
+            env["SPORTSPAR_OUTPUT"] = worker_output
+            env["SPORTSPAR_WORKER"] = "1"
+            processes.append((shard, worker_output, subprocess.Popen([sys.executable, str(Path(__file__).resolve())], env=env)))
+
+        all_ok = True
+        for shard, worker_output, process in processes:
+            return_code = process.wait()
+            if return_code != 0 or not Path(worker_output).exists():
+                all_ok = False
+                print(f"SportSpar worker {shard + 1} failed (exit={return_code})")
+                continue
+            try:
+                worker_results.append(json.loads(Path(worker_output).read_text(encoding="utf-8")))
+            except (OSError, json.JSONDecodeError) as exc:
+                all_ok = False
+                print(f"SportSpar worker {shard + 1} produced invalid output: {exc}")
+
+    merged_found = merge_products(*[r.get("products", []) for r in worker_results])
+    categories = [c for r in worker_results for c in r.get("categories", [])]
+    warnings = [w for r in worker_results for w in r.get("warnings", [])]
+    categories_discovered = max((r.get("categories_discovered", 0) for r in worker_results), default=0)
+    categories_scanned = sum(r.get("categories_scanned", 0) for r in worker_results)
+    pages_scanned = sum(r.get("listing_pages_scanned", 0) for r in worker_results)
+    recognized = sum(r.get("recognized_listings", 0) for r in worker_results)
+    all_complete = all_ok and len(worker_results) == WORKER_COUNT and all(r.get("collection_status") == "complete" for r in worker_results)
+
+    if recognized == 0:
+        all_complete = False
+        warnings.append("No SportSpar product listing pages were recognised across the three workers.")
+    if all_complete and merged_found:
+        products = merged_found
+        status = "complete"
+        message = (f"Полный параллельный обход: проверено категорий {categories_scanned}, "
+                   f"страниц каталога {pages_scanned}. Найдено актуальных товаров со скидкой 50%+: {len(products)}.")
+    else:
+        products = merge_products(previous_products, merged_found)
+        status = "partial" if products else "blocked"
+        message = (f"Параллельный сбор не завершён полностью. Найдено в текущем запуске: {len(merged_found)} товаров 50%+. "
+                   "Предыдущий список сохранён; полнота не подтверждена.")
+        if not all_ok:
+            warnings.append("Один или несколько параллельных сборщиков завершились с ошибкой.")
+
+    result = {
+        "store": "SportSpar", "source": ROOT, "minimum_discount": MIN_DISCOUNT,
+        "collection_status": status, "collection_message": message,
+        "checked_at": utc_now(), "categories_discovered": categories_discovered,
+        "categories_scanned": categories_scanned, "listing_pages_scanned": pages_scanned,
+        "recognized_listings": recognized, "products_found_this_scan": len(merged_found),
+        "products_count": len(products), "workers": WORKER_COUNT,
+        "warnings": warnings[:100], "categories": categories, "products": products,
+    }
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    print("SPORTSPAR PARALLEL COLLECTION SUMMARY")
+    print(json.dumps({k: result[k] for k in ("collection_status", "collection_message", "workers",
+        "categories_discovered", "categories_scanned", "listing_pages_scanned",
+        "products_found_this_scan", "products_count", "warnings")}, ensure_ascii=False, indent=2))
+    return 0 if all_complete else 1
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    if os.environ.get("SPORTSPAR_WORKER") == "1":
+        raise SystemExit(main())
+    raise SystemExit(run_parallel())
