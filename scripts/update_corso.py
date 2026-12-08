@@ -345,15 +345,24 @@ def main():
         try:
             login(page, email, password)
             print("CORSO login: successful (credentials hidden)")
-            home = collect_page(page, ROOT + "/")
+            # Do not make the public homepage a single point of failure:
+            # CORSO may return HTTP 403 for "/" even after a valid customer login.
+            # Start from the authenticated account page and continue with known
+            # catalogue categories even if that page is blocked.
             category_urls = {normalize_url(ROOT + x) for x in SEED_CATEGORIES}
-            for u in home.get("nav_links", []):
-                normalized = normalize_url(u)
-                if normalized:
-                    path = urlsplit(normalized).path.lower()
-                    first = path.split("/")[1] if len(path.split("/")) > 1 else ""
-                    if first not in EXCLUDED and path not in ("/",):
-                        category_urls.add(normalized)
+            account_page_url = ROOT + "/customer/account/index/"
+            try:
+                account_data = collect_page(page, account_page_url)
+                for u in account_data.get("nav_links", []):
+                    normalized = normalize_url(u)
+                    if normalized:
+                        path = urlsplit(normalized).path.lower()
+                        first = path.split("/")[1] if len(path.split("/")) > 1 else ""
+                        if first not in EXCLUDED and path not in ("/",):
+                            category_urls.add(normalized)
+            except Exception as exc:
+                warnings.append(f"account page: {str(exc)[:220]}")
+                print(f"CORSO account page unavailable; continuing with seed categories: {str(exc)[:160]}")
             category_urls = sorted(x for x in category_urls if x)[:MAX_CATEGORIES]
             product_urls = set()
             for category_url in category_urls:
