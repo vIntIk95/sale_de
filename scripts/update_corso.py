@@ -23,7 +23,7 @@ MIN_DISCOUNT = 50.0
 MAX_CATEGORIES = 100
 MAX_INITIAL_CATEGORIES = 80
 MAX_PRODUCTS_TO_VISIT = 250
-PRODUCT_PATH_RE = re.compile(r"^/c\d+-\d+-.+\.html$", re.IGNORECASE)
+PRODUCT_PATH_RE = re.compile(r"^/.+\.html$", re.IGNORECASE)
 TIMEOUT = 15000
 WAIT = 3000
 MAX_RUNTIME_SECONDS = 8 * 60
@@ -66,8 +66,9 @@ EXTRACT_JS = r"""
   }
 
   const cardSelectors = [
-    '[class*="product-box"]','[class*="product-item"]','[class*="product-card"]',
-    '.product--box','.product-box','.product-list-item','article'
+    '.product-item-info', '.product-item', '.product--box', '.product-box',
+    '.product-list-item', '[data-product-id]', '[class*="product-card"]',
+    '[class*="product-box"]', '[class*="product-item"]', '[class*="product"]'
   ];
   const cards = [];
   for (const selector of cardSelectors) {
@@ -80,7 +81,7 @@ EXTRACT_JS = r"""
   for (const card of cards) {
     const links = Array.from(card.querySelectorAll('a[href]'))
       .map(a => ({url: sameHostUrl(a.href), text: clean(a.innerText || a.title || a.getAttribute('aria-label'))}))
-      .filter(x => x.url && /^\/c\d+-\d+-.+\.html(?:\?|$)/i.test(new URL(x.url).pathname + new URL(x.url).search));
+      .filter(x => x.url && /\.html$/i.test(new URL(x.url).pathname) && (new URL(x.url).pathname.split('/').filter(Boolean).length >= 1));
     if (!links.length) continue;
     const text = clean(card.innerText || card.textContent);
     const discount = text.match(discountPattern);
@@ -107,8 +108,9 @@ EXTRACT_JS = r"""
   }
 
   const productLinks = Array.from(document.querySelectorAll('a[href]'))
+    .filter(a => a.closest('.product-item-info, .product-item, .product--box, .product-box, .product-list-item, [data-product-id], [class*="product-card"], [class*="product-box"], [class*="product-item"]'))
     .map(a => sameHostUrl(a.href)).filter(Boolean)
-    .filter(u => /^\/c\d+-\d+-.+\.html(?:\?|$)/i.test(new URL(u).pathname + new URL(u).search));
+    .filter(u => /\.html$/i.test(new URL(u).pathname));
   const navLinks = Array.from(document.querySelectorAll('nav a[href], header a[href], .navigation a[href], .main-navigation a[href]'))
     .map(a => sameHostUrl(a.href)).filter(Boolean);
   const categoryLinks = Array.from(document.querySelectorAll('a[href]'))
