@@ -286,24 +286,28 @@ def login(page, email, password):
     current_url = page.url.lower()
     logged_in_marker = page.locator(
         'a[href*="customer/account/logout"]:visible, '
-        'a[href*="customer/account/logout"]:visible, '
-        '.customer-name:visible, .account-nav .logged-in:visible'
+        '.customer-name:visible, .account-nav .logged-in:visible, '
+        '[data-role="customer-menu"] a[href*="logout"]:visible'
     ).count() > 0
     login_form_visible = page.locator("form#login-form:visible").count() > 0
     password_visible = page.locator(
         'form#login-form input[type="password"]:visible, '
         'form[action*="customer/account/login"] input[type="password"]:visible'
     ).count() > 0
-    account_url = "customer/account/index" in current_url
 
-    if not (logged_in_marker or account_url) and (login_form_visible or password_visible):
+    # A redirect away from the login URL is NOT proof of authentication:
+    # nginx can return an error page and the old code treated that as success.
+    if not logged_in_marker or login_form_visible or password_visible:
+        title = page.title()
+        body_preview = page.locator("body").inner_text(timeout=5000)[:350]
         raise RuntimeError(
-            "Форма входа CORSO осталась открыта после отправки. "
-            "Проверьте правильность CORSO_EMAIL/CORSO_PASSWORD; "
-            "если данные верны, сайт может требовать CAPTCHA или подтверждение."
+            "Не удалось подтвердить авторизацию CORSO: не найден видимый признак "
+            "вошедшего клиента (ссылка logout/меню аккаунта), либо осталась форма входа. "
+            f"URL={page.url!r}; title={title!r}; page={body_preview!r}. "
+            "Пароль и cookies не выводятся."
         )
 
-    print("CORSO login submitted; account transition detected (credentials hidden).")
+    print("CORSO login confirmed by visible customer-account marker (credentials hidden).")
 
 def collect_page(page, url):
     response = page.goto(url, wait_until="domcontentloaded", timeout=TIMEOUT)
@@ -343,7 +347,7 @@ def main():
         context = browser.new_context(
             locale="de-DE", timezone_id="Europe/Berlin",
             viewport={"width": 1440, "height": 1000},
-            user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            # Use Chromium's native Windows user agent; do not advertise Linux from a Windows runner.
         )
         page = context.new_page()
         page.set_default_timeout(10000)
@@ -388,7 +392,17 @@ def main():
                         if normalized:
                             product_urls.add(normalized)
                 except Exception as exc:
-                    warnings.append(f"{category_url}: {str(exc)[:220]}")
+                    error_text = str(exc)
+                    warnings.append(f"{category_url}: {error_text[:220]}")
+                    # A site-wide 403 from nginx is not a missing category.
+                    # Stop this pass instead of sending the same blocked request
+                    # to dozens of other category URLs.
+                    if "HTTP 403" in error_text:
+                        print(
+                            "CORSO category access is blocked (HTTP 403). "
+                            "Stopping this scan without replacing the saved catalogue."
+                        )
+                        break
             product_urls = sorted(product_urls)[:MAX_PRODUCTS_TO_VISIT]
             print(f"CORSO: {len(categories)} category pages, {len(product_urls)} product URLs discovered")
             for index, url in enumerate(product_urls, 1):
