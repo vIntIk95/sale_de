@@ -17,7 +17,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
 from playwright.sync_api import sync_playwright
 
 ROOT = "https://corso.de"
-LOGIN_URL = ROOT + "/"
+LOGIN_URL = ROOT + "/customer/account/login/referer/aHR0cHM6Ly9jb3Jzby5kZS9jdXN0b21lci9hY2NvdW50L2luZGV4Lw~~/"
 OUTPUT = Path("corso/corso-products.json")
 MIN_DISCOUNT = 50.0
 MAX_CATEGORIES = 120
@@ -192,46 +192,78 @@ def normalize_url(url):
     return urlunsplit(("https", "corso.de", p.path.rstrip("/"), urlencode(query), ""))
 
 def login(page, email, password):
+    # CORSO uses a Magento-style customer account login route.
     page.goto(LOGIN_URL, wait_until="domcontentloaded", timeout=TIMEOUT)
-    page.wait_for_timeout(800)
-    # CORSO may expose the customer login only through the account icon/menu.
-    if not page.locator('input[type="password"]').count():
-        login_link = page.locator('a[href*="login" i], a[href*="account" i], a[href*="kundenkonto" i], a[href*="customer" i]').first
-        if login_link.count():
-            try:
-                login_link.click(timeout=5000)
-                page.wait_for_load_state("domcontentloaded", timeout=8000)
-            except Exception:
-                pass
-    if not page.locator('input[type="password"]').count():
-        for candidate in (ROOT + "/login.html", ROOT + "/account.html", ROOT + "/kundenlogin.html"):
-            try:
-                page.goto(candidate, wait_until="domcontentloaded", timeout=12000)
-                if page.locator('input[type="password"]').count():
-                    break
-            except Exception:
-                continue
-    email_input = page.locator('input[type="email"], input[name*="email" i], input[autocomplete="username"], input[name*="mail" i]').first
-    password_input = page.locator('input[type="password"]').first
-    if not email_input.count() or not password_input.count():
-        raise RuntimeError("Не найдена форма входа CORSO (email/password).")
+    try:
+        page.wait_for_load_state("networkidle", timeout=5000)
+    except Exception:
+        pass
+
+    # Prefer the stable Magento field IDs/names, with accessible fallbacks.
+    email_input = page.locator(
+        '#email, input[name="login[username]"], input[type="email"], '
+        'input[autocomplete="username"], input[name*="email" i]'
+    ).first
+    password_input = page.locator(
+        '#pass, input[name="login[password]"], input[type="password"]'
+    ).first
+
+    try:
+        email_input.wait_for(state="visible", timeout=15000)
+        password_input.wait_for(state="visible", timeout=15000)
+    except Exception:
+        raise RuntimeError(
+            "Страница входа CORSO открылась, но поля E-Mail/Passwort не появились. "
+            f"Текущий адрес: {page.url}"
+        )
+
     email_input.fill(email)
     password_input.fill(password)
-    submit = page.locator('button[type="submit"], input[type="submit"], button:has-text("Anmelden")').first
+
+    submit = page.locator(
+        '#send2, button.action.login, form#login-form button[type="submit"], '
+        'button[type="submit"], input[type="submit"]'
+    ).first
     if submit.count():
         submit.click()
     else:
         password_input.press("Enter")
+
     try:
-        page.wait_for_load_state("domcontentloaded", timeout=12000)
+        page.wait_for_load_state("domcontentloaded", timeout=15000)
     except Exception:
         pass
-    page.wait_for_timeout(1200)
-    if page.locator('input[type="password"]').count() and re.search(r"login|anmeldung|kundenlogin", page.url, re.I):
-        body = page.locator("body").inner_text(timeout=5000).lower()
-        if any(x in body for x in ("ungültig", "falsch", "nicht korrekt", "fehlgeschlagen")):
-            raise RuntimeError("CORSO отклонил логин или пароль. Проверьте GitHub Secrets.")
-        raise RuntimeError("Не удалось подтвердить вход в CORSO: форма авторизации всё ещё открыта.")
+    try:
+        page.wait_for_function(
+            "() => !document.querySelector('#pass, input[name=\"login[password]\"]') "
+            "|| !document.querySelector('form#login-form')",
+            timeout=15000
+        )
+    except Exception:
+        pass
+
+    # Check visible Magento validation messages without exposing credentials.
+    body = page.locator("body").inner_text(timeout=5000).lower()
+    if any(x in body for x in (
+        "ungültig", "falsch", "nicht korrekt", "fehlgeschlagen",
+        "konto ist gesperrt", "account is locked"
+    )):
+        raise RuntimeError(
+            "CORSO не принял данные входа или показал сообщение об ошибке. "
+            "Проверьте CORSO_EMAIL и CORSO_PASSWORD в GitHub Secrets."
+        )
+
+    password_still_visible = page.locator(
+        '#pass, input[name="login[password]"], input[type="password"]'
+    ).count() > 0
+    login_form_still_visible = page.locator("form#login-form").count() > 0
+    if password_still_visible and login_form_still_visible:
+        raise RuntimeError(
+            "Форма входа CORSO осталась открыта после отправки. "
+            "Возможно, сайт запросил CAPTCHA или дополнительное подтверждение."
+        )
+
+    print("CORSO login submitted; account page transition detected (credentials hidden).")
 
 def collect_page(page, url):
     response = page.goto(url, wait_until="domcontentloaded", timeout=TIMEOUT)
