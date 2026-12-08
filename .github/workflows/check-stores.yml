@@ -10,7 +10,7 @@ on:
       - "scripts/update_sportspar.py"
       - "scripts/update_corso.py"
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 */6 * * *"
 
 concurrency:
   group: store-catalogue-refresh
@@ -21,9 +21,13 @@ permissions:
 
 jobs:
   check:
+    # Запуск на домашнем Windows-компьютере (self-hosted runner).
     # Ручной запуск разрешён только владельцу каталога.
     if: github.event_name != 'workflow_dispatch' || github.actor == 'vIntIk95'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Windows, X64]
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,7 +41,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install playwright
-          python -m playwright install --with-deps chromium
+          python -m playwright install chromium
 
       - name: Check official store pages
         run: python scripts/check_stores.py
