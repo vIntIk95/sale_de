@@ -12,16 +12,17 @@ jobs:
       PLAYWRIGHT_BROWSERS_PATH: 'C:\ms-playwright'
 
     steps:
+      - name: Add Python to PATH
+        shell: powershell -ExecutionPolicy Bypass -Command "& '{0}'"
+        run: |
+           "C:\Users\vIn_tIk\AppData\Local\Programs\Python\Python314" |
+            Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
       - name: Check Python
         shell: powershell -ExecutionPolicy Bypass -Command "& '{0}'"
         run: |
           python --version
           python -m pip --version
-
-      - name: Install Playwright
-        shell: powershell -ExecutionPolicy Bypass -Command "& '{0}'"
-        run: |
-          python -m pip install playwright
 
       - name: Check Chromium folder
         shell: powershell -ExecutionPolicy Bypass -Command "& '{0}'"
