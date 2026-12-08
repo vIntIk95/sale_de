@@ -426,8 +426,12 @@ def main() -> int:
                 try:
                     navigate(page, category_url)
                     first_items, product_card_count, category_title, has_items_per_page, card_data = extract_products(page)
-                    is_catalogue = has_items_per_page or product_card_count > 0
                     current_page, total_pages, page_data = discover_page_info(page, product_card_count > 0)
+                    is_catalogue = (
+                        has_items_per_page
+                        or product_card_count > 0
+                        or total_pages is not None
+                    )
 
                     # SportSpar's visible category pages sometimes omit the per-page
                     # label in browser text. A parsed discounted product card is also
@@ -503,8 +507,13 @@ def main() -> int:
                                     f"Page count changed during scan ({total_pages} -> {actual_total})"
                                 )
                             items, sub_card_count, _, has_page_control, _ = extract_products(page)
-                            if sub_card_count == 0 or not has_page_control:
-                                raise RuntimeError("Listing page loaded but product cards/pagination were not detected")
+                            if (
+                                sub_card_count == 0
+                                and actual_page is None
+                                and actual_total is None
+                                and not has_page_control
+                            ):
+                                raise RuntimeError("Could not confirm that the next page is still a product listing")
                             for product in items:
                                 found_by_url[product["url"]] = product
                             listing_pages_scanned += 1
