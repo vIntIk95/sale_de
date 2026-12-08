@@ -308,7 +308,12 @@ def login(page, email, password):
 def collect_page(page, url):
     response = page.goto(url, wait_until="domcontentloaded", timeout=TIMEOUT)
     if response and response.status >= 400:
-        raise RuntimeError(f"HTTP {response.status} при открытии {url}")
+        title = page.title()
+        body = page.locator("body").inner_text(timeout=3000)[:500]
+        raise RuntimeError(
+            f"HTTP {response.status} при открытии {url}; "
+            f"title={title!r}; body={body!r}"
+        )
     try:
         page.wait_for_function(
             "() => document.querySelector('a[href*=\".html\"], [class*=\"product\"], [itemprop=\"price\"]') || (document.body?.innerText || '').length > 150",
@@ -423,7 +428,13 @@ def main():
     products = sorted(found.values(), key=lambda x: (-x["discount"], x["title"].casefold()))
     # Do not replace a previously useful catalogue with an empty or failed login result.
     if not products:
-        raise RuntimeError("CORSO login worked, but no verified products with 50%+ discount and readable prices were found; existing catalogue was not overwritten.")
+        print("CORSO DIAGNOSTICS — category scan failures:")
+        for warning in warnings[:30]:
+            print(f"  - {warning}")
+        if not warnings:
+            print("  - No page errors were recorded; check product-card selectors and account price visibility.")
+        print(f"CORSO DIAGNOSTICS — categories discovered: {len(category_urls)}; category pages scanned: {len(categories)}; product URLs: {len(product_urls)}; product details checked: {checked}")
+        raise RuntimeError("CORSO login worked, but no verified products with 50%+ discount and readable prices were found; existing catalogue was not overwritten. See CORSO DIAGNOSTICS above.")
     result = {
         "store": "CORSO", "source": ROOT, "minimum_discount": MIN_DISCOUNT,
         "collection_status": "complete" if not warnings else "partial",
