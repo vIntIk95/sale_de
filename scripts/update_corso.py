@@ -347,7 +347,7 @@ def main():
         context = browser.new_context(
             locale="de-DE", timezone_id="Europe/Berlin",
             viewport={"width": 1440, "height": 1000},
-            user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            # Use Chromium's native Windows user agent; do not advertise Linux from a Windows runner.
         )
         page = context.new_page()
         page.set_default_timeout(10000)
