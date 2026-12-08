@@ -1,0 +1,56 @@
+
+name: Test Windows Runner and CORSO
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: [self-hosted, Windows, X64]
+
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: 'C:\ms-playwright'
+
+    steps:
+      - name: Check Python
+        shell: powershell
+        run: |
+          python --version
+          python -m pip --version
+
+      - name: Install Playwright
+        shell: powershell
+        run: |
+          python -m pip install playwright
+
+      - name: Check Chromium folder
+        shell: powershell
+        run: |
+          if (-not (Test-Path 'C:\ms-playwright')) {
+            throw "Chromium folder not found: C:\ms-playwright"
+          }
+          Write-Host "Chromium folder exists"
+
+      - name: Install Chromium if needed
+        shell: powershell
+        run: |
+          python -m playwright install chromium
+
+      - name: Open CORSO with Chromium
+        shell: powershell
+        run: |
+          @'
+          from playwright.sync_api import sync_playwright
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+              response = page.goto(
+                  "https://corso.de",
+                  wait_until="domcontentloaded",
+                  timeout=60000
+              )
+              print("HTTP status:", response.status if response else "No response")
+              print("Page title:", page.title())
+              browser.close()
+          '@ | python -
