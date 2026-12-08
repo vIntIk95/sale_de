@@ -8,6 +8,7 @@ on:
       - "scripts/update_cyberport.py"
       - "scripts/check_stores.py"
       - "scripts/update_sportspar.py"
+      - "scripts/update_corso.py"
   schedule:
     - cron: "17 5 * * *"
 
@@ -47,6 +48,12 @@ jobs:
       - name: Collect current SportSpar discounts of 50%+
         run: python scripts/update_sportspar.py
 
+      - name: Collect authenticated CORSO products with discount 50%+
+        env:
+          CORSO_EMAIL: ${{ secrets.CORSO_EMAIL }}
+          CORSO_PASSWORD: ${{ secrets.CORSO_PASSWORD }}
+        run: python scripts/update_corso.py
+
       - name: Commit status and Cyberport catalogue
         run: |
           # Keep generated results outside the checkout while refreshing main.
@@ -54,6 +61,7 @@ jobs:
           cp store-status.json "${RUNNER_TEMP}/store-check-output/store-status.json"
           cp cyberport/cyberport-products.json "${RUNNER_TEMP}/store-check-output/cyberport-products.json"
           cp sportspar/sportspar-products.json "${RUNNER_TEMP}/store-check-output/sportspar-products.json"
+          cp corso/corso-products.json "${RUNNER_TEMP}/store-check-output/corso-products.json"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -67,13 +75,14 @@ jobs:
             cp "${RUNNER_TEMP}/store-check-output/store-status.json" store-status.json
             cp "${RUNNER_TEMP}/store-check-output/cyberport-products.json" cyberport/cyberport-products.json
             cp "${RUNNER_TEMP}/store-check-output/sportspar-products.json" sportspar/sportspar-products.json
+            cp "${RUNNER_TEMP}/store-check-output/corso-products.json" corso/corso-products.json
 
-            if git diff --quiet -- store-status.json cyberport/cyberport-products.json sportspar/sportspar-products.json; then
+            if git diff --quiet -- store-status.json cyberport/cyberport-products.json sportspar/sportspar-products.json corso/corso-products.json; then
               echo "No data changes compared with current main"
               exit 0
             fi
 
-            git add store-status.json cyberport/cyberport-products.json sportspar/sportspar-products.json
+            git add store-status.json cyberport/cyberport-products.json sportspar/sportspar-products.json corso/corso-products.json
             git commit -m "Update store status and Cyberport deals"
 
             if git push origin HEAD:main; then
