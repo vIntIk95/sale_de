@@ -23,7 +23,7 @@ jobs:
   check:
     # Ручной запуск разрешён только владельцу каталога.
     if: github.event_name != 'workflow_dispatch' || github.actor == 'vIntIk95'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Windows, X64]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -52,6 +52,7 @@ jobs:
         env:
           CORSO_EMAIL: ${{ secrets.CORSO_EMAIL }}
           CORSO_PASSWORD: ${{ secrets.CORSO_PASSWORD }}
+          PLAYWRIGHT_BROWSERS_PATH: 'C:\ms-playwright' }}
         run: python scripts/update_corso.py
 
       - name: Commit status and Cyberport catalogue
