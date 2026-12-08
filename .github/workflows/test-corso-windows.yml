@@ -1,0 +1,43 @@
+name: Test CORSO collector on home Windows runner
+
+on:
+  workflow_dispatch:
+
+jobs:
+  corso-test:
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: 'C:\\ms-playwright'
+      CORSO_EMAIL: ${{ secrets.CORSO_EMAIL }}
+      CORSO_PASSWORD: ${{ secrets.CORSO_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check local Python and Playwright
+        shell: cmd
+        run: |
+          "C:\\Users\\vIn_tIk\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" --version
+          "C:\\Users\\vIn_tIk\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" -m pip show playwright
+          if errorlevel 1 exit /b 1
+
+      - name: Check Chromium launch
+        shell: cmd
+        run: |
+          "C:\\Users\\vIn_tIk\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); print('CHROMIUM OK'); b.close(); p.stop()"
+          if errorlevel 1 exit /b 1
+
+      - name: Run CORSO collector
+        shell: cmd
+        run: |
+          "C:\\Users\\vIn_tIk\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" scripts\\update_corso.py
+          if errorlevel 1 exit /b 1
+
+      - name: Show safe CORSO collection summary
+        if: always()
+        shell: cmd
+        run: |
+          "C:\\Users\\vIn_tIk\\AppData\\Local\\Programs\\Python\\Python314\\python.exe" -c "import json,pathlib; p=pathlib.Path('corso/corso-products.json'); d=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; print(json.dumps({k:d.get(k) for k in ['collection_status','collection_message','categories_discovered','categories_scanned','product_pages_scanned','products_count','last_attempt_at','warnings']},ensure_ascii=False,indent=2) if d else 'No CORSO catalogue JSON was produced')"
