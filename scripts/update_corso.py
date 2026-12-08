@@ -388,7 +388,17 @@ def main():
                         if normalized:
                             product_urls.add(normalized)
                 except Exception as exc:
-                    warnings.append(f"{category_url}: {str(exc)[:220]}")
+                    error_text = str(exc)
+                    warnings.append(f"{category_url}: {error_text[:220]}")
+                    # A site-wide 403 from nginx is not a missing category.
+                    # Stop this pass instead of sending the same blocked request
+                    # to dozens of other category URLs.
+                    if "HTTP 403" in error_text:
+                        print(
+                            "CORSO category access is blocked (HTTP 403). "
+                            "Stopping this scan without replacing the saved catalogue."
+                        )
+                        break
             product_urls = sorted(product_urls)[:MAX_PRODUCTS_TO_VISIT]
             print(f"CORSO: {len(categories)} category pages, {len(product_urls)} product URLs discovered")
             for index, url in enumerate(product_urls, 1):
