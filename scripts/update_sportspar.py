@@ -752,7 +752,14 @@ def run_parallel() -> int:
     print(json.dumps({k: result[k] for k in ("collection_status", "collection_message", "workers",
         "categories_discovered", "categories_scanned", "listing_pages_scanned",
         "products_found_this_scan", "products_count", "warnings")}, ensure_ascii=False, indent=2))
-    return 0 if all_complete else 1
+    # A bounded/uncertain pagination result is still useful: publish the merged
+    # fresh + previous catalogue, but keep collection_status="partial" and
+    # its warnings visible. Fail only when the worker fleet itself failed or
+    # no listing pages were recognised at all.
+    publishable = all_ok and len(worker_results) == WORKER_COUNT and recognized > 0
+    if not all_complete and publishable:
+        print("Partial catalogue is publishable; collection_status remains 'partial'.")
+    return 0 if publishable else 1
 
 
 if __name__ == "__main__":
