@@ -13,18 +13,18 @@ jobs:
 
     steps:
       - name: Check Python
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
           python --version
           python -m pip --version
 
       - name: Install Playwright
-        shell: powershell
+       shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
           python -m pip install playwright
 
       - name: Check Chromium folder
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
           if (-not (Test-Path 'C:\ms-playwright')) {
             throw "Chromium folder not found: C:\ms-playwright"
@@ -32,12 +32,12 @@ jobs:
           Write-Host "Chromium folder exists"
 
       - name: Install Chromium if needed
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
           python -m playwright install chromium
 
       - name: Open CORSO with Chromium
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
           @'
           from playwright.sync_api import sync_playwright
