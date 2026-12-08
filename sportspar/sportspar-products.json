@@ -1,0 +1,16 @@
+{
+  "store": "SportSpar",
+  "source": "https://www.sportspar.de/",
+  "minimum_discount": 50,
+  "collection_status": "not_run",
+  "collection_message": "Der automatische SportSpar-Katalog wurde noch nicht vollständig erstellt.",
+  "checked_at": null,
+  "categories_discovered": 0,
+  "categories_scanned": 0,
+  "listing_pages_scanned": 0,
+  "products_found_this_scan": 0,
+  "products_count": 0,
+  "warnings": [],
+  "categories": [],
+  "products": []
+}

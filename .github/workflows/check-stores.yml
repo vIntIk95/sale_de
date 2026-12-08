@@ -7,11 +7,12 @@ on:
       - ".github/workflows/check-stores.yml"
       - "scripts/update_cyberport.py"
       - "scripts/check_stores.py"
+      - "scripts/update_sportspar.py"
   schedule:
     - cron: "17 5 * * *"
 
 concurrency:
-  group: cyberport-deals
+  group: store-catalogue-refresh
   cancel-in-progress: false
 
 permissions:
@@ -43,12 +44,16 @@ jobs:
       - name: Collect Cyberport products with discount 50%+
         run: python scripts/update_cyberport.py
 
+      - name: Collect current SportSpar discounts of 50%+
+        run: python scripts/update_sportspar.py
+
       - name: Commit status and Cyberport catalogue
         run: |
           # Keep generated results outside the checkout while refreshing main.
           mkdir -p "${RUNNER_TEMP}/store-check-output"
           cp store-status.json "${RUNNER_TEMP}/store-check-output/store-status.json"
           cp cyberport/cyberport-products.json "${RUNNER_TEMP}/store-check-output/cyberport-products.json"
+          cp sportspar/sportspar-products.json "${RUNNER_TEMP}/store-check-output/sportspar-products.json"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -61,13 +66,14 @@ jobs:
 
             cp "${RUNNER_TEMP}/store-check-output/store-status.json" store-status.json
             cp "${RUNNER_TEMP}/store-check-output/cyberport-products.json" cyberport/cyberport-products.json
+            cp "${RUNNER_TEMP}/store-check-output/sportspar-products.json" sportspar/sportspar-products.json
 
-            if git diff --quiet -- store-status.json cyberport/cyberport-products.json; then
+            if git diff --quiet -- store-status.json cyberport/cyberport-products.json sportspar/sportspar-products.json; then
               echo "No data changes compared with current main"
               exit 0
             fi
 
-            git add store-status.json cyberport/cyberport-products.json
+            git add store-status.json cyberport/cyberport-products.json sportspar/sportspar-products.json
             git commit -m "Update store status and Cyberport deals"
 
             if git push origin HEAD:main; then
