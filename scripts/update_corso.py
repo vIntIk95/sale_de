@@ -22,13 +22,14 @@ OUTPUT = Path("corso/corso-products.json")
 MIN_DISCOUNT = 50.0
 MAX_CATEGORIES = 35
 MAX_PRODUCTS_TO_VISIT = 250
+PRODUCT_PATH_RE = re.compile(r"^/c\d+-\d+-.+\.html$", re.IGNORECASE)
 TIMEOUT = 15000
 WAIT = 3000
 MAX_RUNTIME_SECONDS = 8 * 60
 
 SEED_CATEGORIES = [
     "/aktionen.html", "/neu.html", "/damen.html", "/neu/neue-herrenmode.html",
-    "/kinder/schuhe.html", "/brands",
+    "/kinder/schuhe.html",
 ]
 EXCLUDED = {
     "account", "login", "logout", "register", "registrierung", "warenkorb",
@@ -57,7 +58,8 @@ EXTRACT_JS = r"""
       const path = u.pathname.toLowerCase();
       if (/\.(pdf|jpg|jpeg|png|webp|svg)$/i.test(path)) return null;
       const first = path.split('/').filter(Boolean)[0] || '';
-      if (['account','login','logout','register','registrierung','warenkorb','cart','checkout','kontakt','impressum','datenschutz','agb','widerruf','versand','zahlung','hilfe','newsletter','search'].includes(first)) return null;
+      if (['account','login','logout','register','registrierung','warenkorb','cart','checkout','kontakt','impressum','datenschutz','agb','widerruf','versand','zahlung','hilfe','newsletter','search','brands','catalog','brand'].includes(first)) return null;
+      if (u.searchParams.has('brand') || u.searchParams.has('manufacturer')) return null;
       return u.origin + u.pathname.replace(/\/+$/, '') + (u.search || '');
     } catch (_) { return null; }
   }
@@ -77,7 +79,7 @@ EXTRACT_JS = r"""
   for (const card of cards) {
     const links = Array.from(card.querySelectorAll('a[href]'))
       .map(a => ({url: sameHostUrl(a.href), text: clean(a.innerText || a.title || a.getAttribute('aria-label'))}))
-      .filter(x => x.url);
+      .filter(x => x.url && /^\/c\d+-\d+-.+\.html(?:\?|$)/i.test(new URL(x.url).pathname + new URL(x.url).search));
     if (!links.length) continue;
     const text = clean(card.innerText || card.textContent);
     const discount = text.match(discountPattern);
@@ -104,10 +106,16 @@ EXTRACT_JS = r"""
   }
 
   const productLinks = Array.from(document.querySelectorAll('a[href]'))
-    .map(a => sameHostUrl(a.href)).filter(Boolean);
+    .map(a => sameHostUrl(a.href)).filter(Boolean)
+    .filter(u => /^\/c\d+-\d+-.+\.html(?:\?|$)/i.test(new URL(u).pathname + new URL(u).search));
   const navLinks = Array.from(document.querySelectorAll('nav a[href], header a[href], .navigation a[href], .main-navigation a[href]'))
     .map(a => sameHostUrl(a.href)).filter(Boolean);
-
+  const categoryLinks = Array.from(document.querySelectorAll('a[href]'))
+    .map(a => sameHostUrl(a.href)).filter(Boolean)
+    .filter(u => /\.html(?:\?|$)/i.test(u) && !/^\/c\d+-\d+-.+\.html(?:\?|$)/i.test(new URL(u).pathname + new URL(u).search));
+  const paginationLinks = Array.from(document.querySelectorAll('a[rel="next"], .pages a.next, .pages-items a, .pagination a, a[href*="?p="], a[href*="&p="]'))
+    .map(a => sameHostUrl(a.href)).filter(Boolean)
+    .filter(u => new URL(u).searchParams.has('p'));
   const ld = [];
   for (const node of document.querySelectorAll('script[type="application/ld+json"]')) {
     try { ld.push(JSON.parse(node.textContent)); } catch (_) {}
@@ -116,7 +124,8 @@ EXTRACT_JS = r"""
     url: location.href,
     title: clean(document.querySelector('h1')?.innerText || document.title),
     products, product_links: Array.from(new Set(productLinks)),
-    nav_links: Array.from(new Set(navLinks)), json_ld: ld,
+    nav_links: Array.from(new Set(navLinks)), category_links: Array.from(new Set(categoryLinks)),
+    pagination_links: Array.from(new Set(paginationLinks)), json_ld: ld,
     body_text: clean(document.body?.innerText).slice(0, 10000)
   };
 }
@@ -193,7 +202,13 @@ def normalize_url(url):
     if p.hostname not in ("corso.de", "www.corso.de") or p.scheme not in ("http", "https"):
         return None
     query = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if k.lower() not in ("utm_source", "utm_medium", "utm_campaign", "gclid", "fbclid")]
-    return urlunsplit(("https", "corso.de", p.path.rstrip("/"), urlencode(query), ""))
+    path = p.path.rstrip("/") or "/"
+    first = path.strip("/").split("/", 1)[0].lower()
+    if first in EXCLUDED or first in ("brands", "brand", "catalog"):
+        return None
+    if any(k.lower() in ("brand", "manufacturer") for k, _ in query):
+        return None
+    return urlunsplit(("https", "corso.de", path, urlencode(query), ""))
 
 def _visible_input(page, kind):
     """Return a visible, enabled login input; ignore hidden duplicate Magento fields."""
@@ -379,7 +394,7 @@ def main():
             except Exception as exc:
                 warnings.append(f"account page: {str(exc)[:220]}")
                 print(f"CORSO account page unavailable; continuing with seed categories: {str(exc)[:160]}")
-            category_urls = sorted(x for x in category_urls if x)[:MAX_CATEGORIES]
+            category_urls = sorted(x for x in category_urls if x and not urlsplit(x).path.lower().startswith(("/brands", "/catalog", "/customer")))[:MAX_CATEGORIES]
             product_urls = set()
             log(f"CORSO: {len(category_urls)} category URLs queued (limit {MAX_CATEGORIES})")
             for category_index, category_url in enumerate(category_urls, 1):
@@ -403,8 +418,18 @@ def main():
                                 found[url] = item
                     for url in data.get("product_links", []):
                         normalized = normalize_url(url)
-                        if normalized:
+                        if normalized and PRODUCT_PATH_RE.match(urlsplit(normalized).path):
                             product_urls.add(normalized)
+                    for url in data.get("category_links", []) + data.get("pagination_links", []):
+                        normalized = normalize_url(url)
+                        if not normalized:
+                            continue
+                        path = urlsplit(normalized).path
+                        if PRODUCT_PATH_RE.match(path) or path.lower().startswith(("/brands", "/brand", "/catalog", "/customer")):
+                            continue
+                        if ".html" in path.lower() or "p=" in normalized:
+                            if normalized not in category_urls and len(category_urls) < MAX_CATEGORIES:
+                                category_urls.append(normalized)
                 except Exception as exc:
                     error_text = str(exc)
                     warnings.append(f"{category_url}: {error_text[:220]}")
@@ -436,14 +461,17 @@ def main():
                         page.wait_for_function("() => !!document.querySelector('h1') || (document.body?.innerText || '').length > 100", timeout=WAIT)
                     except Exception:
                         pass
+                    if not PRODUCT_PATH_RE.match(urlsplit(url).path):
+                        warnings.append(f"{url}: rejected non-product URL")
+                        continue
                     detail = page.evaluate(DETAIL_JS)
-                    current, old, discount = detail.get("current_price"), detail.get("old_price"), detail.get("discount")
-                    if not discount and current and old and old > current:
-                        discount = round((1 - current / old) * 100, 1)
-                    if current and discount is not None and discount >= MIN_DISCOUNT:
+                    current, old = detail.get("current_price"), detail.get("old_price")
+                    title, image = (detail.get("title") or "").strip(), detail.get("image")
+                    discount = round((1 - current / old) * 100, 1) if current and old and old > current else None
+                    if current and old and discount is not None and discount >= MIN_DISCOUNT and len(title) >= 4 and image and image.startswith(("https://", "http://")):
                         found[url] = {
-                            "title": detail.get("title") or urlsplit(url).path.rsplit("/", 1)[-1],
-                            "url": url, "image": detail.get("image"),
+                            "title": title,
+                            "url": url, "image": image,
                             "current_price": round(current, 2),
                             "old_price": round(old, 2) if old else None,
                             "discount": round(discount, 1),
@@ -462,7 +490,18 @@ def main():
             browser.close()
 
     products = sorted(found.values(), key=lambda x: (-x["discount"], x["title"].casefold()))
-    # Do not replace a previously useful catalogue with an empty or failed login result.
+    # Never publish an incomplete pass: preserve the existing catalogue on any warning,
+    # early stop, category failure, or product page that could not be checked.
+    if warnings or checked < len(product_urls) or len(categories) < len(category_urls):
+        log("CORSO: scan incomplete; existing catalogue will not be overwritten.")
+        for warning in warnings[:30]:
+            log(f"  - {warning}")
+        raise RuntimeError(
+            f"CORSO scan incomplete (categories {len(categories)}/{len(category_urls)}, "
+            f"products {checked}/{len(product_urls)}, warnings {len(warnings)}); "
+            "existing catalogue was not overwritten."
+        )
+    # Do not replace a previously useful catalogue with an empty result.
     if not products:
         log("CORSO DIAGNOSTICS — category scan failures:")
         for warning in warnings[:30]:
