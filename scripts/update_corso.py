@@ -191,41 +191,74 @@ def normalize_url(url):
     query = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if k.lower() not in ("utm_source", "utm_medium", "utm_campaign", "gclid", "fbclid")]
     return urlunsplit(("https", "corso.de", p.path.rstrip("/"), urlencode(query), ""))
 
+def _visible_input(page, kind):
+    """Return a visible, enabled login input; ignore hidden duplicate Magento fields."""
+    inputs = page.locator("form#login-form input, form[action*='customer/account/login'] input, input")
+    candidates = []
+    for index in range(inputs.count()):
+        item = inputs.nth(index)
+        try:
+            if not item.is_visible() or not item.is_enabled():
+                continue
+            input_type = (item.get_attribute("type") or "text").lower()
+            name = (item.get_attribute("name") or "").lower()
+            element_id = (item.get_attribute("id") or "").lower()
+            autocomplete = (item.get_attribute("autocomplete") or "").lower()
+            if kind == "email":
+                score = 0
+                if input_type == "email": score += 5
+                if "email" in name or "email" in element_id: score += 5
+                if "username" in name or "username" in element_id: score += 3
+                if autocomplete == "username": score += 4
+                if input_type in ("text", "email") and score:
+                    candidates.append((score, item))
+            else:
+                if input_type == "password":
+                    candidates.append((10, item))
+        except Exception:
+            continue
+    if not candidates:
+        return None
+    candidates.sort(key=lambda pair: pair[0], reverse=True)
+    return candidates[0][1]
+
+
 def login(page, email, password):
-    # CORSO uses a Magento-style customer account login route.
+    # CORSO uses a Magento-style customer account login route. Some themes render
+    # hidden desktop/mobile duplicate inputs, so never select an unfiltered .first.
     page.goto(LOGIN_URL, wait_until="domcontentloaded", timeout=TIMEOUT)
     try:
         page.wait_for_load_state("networkidle", timeout=5000)
     except Exception:
         pass
 
-    # Prefer the stable Magento field IDs/names, with accessible fallbacks.
-    email_input = page.locator(
-        '#email, input[name="login[username]"], input[type="email"], '
-        'input[autocomplete="username"], input[name*="email" i]'
-    ).first
-    password_input = page.locator(
-        '#pass, input[name="login[password]"], input[type="password"]'
-    ).first
+    deadline = time.time() + 20
+    email_input = password_input = None
+    while time.time() < deadline:
+        email_input = _visible_input(page, "email")
+        password_input = _visible_input(page, "password")
+        if email_input is not None and password_input is not None:
+            break
+        page.wait_for_timeout(500)
 
-    try:
-        email_input.wait_for(state="visible", timeout=15000)
-        password_input.wait_for(state="visible", timeout=15000)
-    except Exception:
+    if email_input is None or password_input is None:
         raise RuntimeError(
-            "Страница входа CORSO открылась, но поля E-Mail/Passwort не появились. "
+            "Страница входа CORSO открылась, но не удалось найти видимые поля "
+            "E-Mail и Passwort в форме авторизации. "
             f"Текущий адрес: {page.url}"
         )
 
     email_input.fill(email)
     password_input.fill(password)
 
-    submit = page.locator(
-        '#send2, button.action.login, form#login-form button[type="submit"], '
-        'button[type="submit"], input[type="submit"]'
-    ).first
+    # Submit the form containing the selected visible password field.
+    form = password_input.locator("xpath=ancestor::form[1]")
+    submit = form.locator(
+        'button[type="submit"]:visible, input[type="submit"]:visible, '
+        '#send2:visible, button.action.login:visible'
+    )
     if submit.count():
-        submit.click()
+        submit.first.click()
     else:
         password_input.press("Enter")
 
@@ -234,11 +267,7 @@ def login(page, email, password):
     except Exception:
         pass
     try:
-        page.wait_for_function(
-            "() => !document.querySelector('#pass, input[name=\"login[password]\"]') "
-            "|| !document.querySelector('form#login-form')",
-            timeout=15000
-        )
+        page.wait_for_timeout(1500)
     except Exception:
         pass
 
@@ -246,24 +275,35 @@ def login(page, email, password):
     body = page.locator("body").inner_text(timeout=5000).lower()
     if any(x in body for x in (
         "ungültig", "falsch", "nicht korrekt", "fehlgeschlagen",
-        "konto ist gesperrt", "account is locked"
+        "konto ist gesperrt", "account is locked", "bitte geben sie"
     )):
         raise RuntimeError(
             "CORSO не принял данные входа или показал сообщение об ошибке. "
             "Проверьте CORSO_EMAIL и CORSO_PASSWORD в GitHub Secrets."
         )
 
-    password_still_visible = page.locator(
-        '#pass, input[name="login[password]"], input[type="password"]'
+    # Confirm the account transition, not merely disappearance of a hidden input.
+    current_url = page.url.lower()
+    logged_in_marker = page.locator(
+        'a[href*="customer/account/logout"]:visible, '
+        'a[href*="customer/account/logout"]:visible, '
+        '.customer-name:visible, .account-nav .logged-in:visible'
     ).count() > 0
-    login_form_still_visible = page.locator("form#login-form").count() > 0
-    if password_still_visible and login_form_still_visible:
+    login_form_visible = page.locator("form#login-form:visible").count() > 0
+    password_visible = page.locator(
+        'form#login-form input[type="password"]:visible, '
+        'form[action*="customer/account/login"] input[type="password"]:visible'
+    ).count() > 0
+    account_url = "customer/account/index" in current_url
+
+    if not (logged_in_marker or account_url) and (login_form_visible or password_visible):
         raise RuntimeError(
             "Форма входа CORSO осталась открыта после отправки. "
-            "Возможно, сайт запросил CAPTCHA или дополнительное подтверждение."
+            "Проверьте правильность CORSO_EMAIL/CORSO_PASSWORD; "
+            "если данные верны, сайт может требовать CAPTCHA или подтверждение."
         )
 
-    print("CORSO login submitted; account page transition detected (credentials hidden).")
+    print("CORSO login submitted; account transition detected (credentials hidden).")
 
 def collect_page(page, url):
     response = page.goto(url, wait_until="domcontentloaded", timeout=TIMEOUT)
