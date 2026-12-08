@@ -21,9 +21,18 @@ jobs:
       - name: Check Python
         shell: powershell -ExecutionPolicy Bypass -Command "& '{0}'"
         run: |
-          python --version
-          python -m pip --version
+          $python = "C:\Users\vIn_tIk\AppData\Local\Programs\Python\Python314\python.exe"
 
+          Write-Host "Runner user: $env:USERNAME"
+          Write-Host "Checking Python file..."
+
+          if (-not (Test-Path $python)) {
+            throw "Python not found at: $python"
+          }
+
+          Write-Host "Python file found!"
+          & $python --version
+          & $python -m pip --version
       - name: Check Chromium folder
         shell: powershell -ExecutionPolicy Bypass -Command "& '{0}'"
         run: |
