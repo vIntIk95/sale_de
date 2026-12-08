@@ -194,7 +194,24 @@ def normalize_url(url):
 def login(page, email, password):
     page.goto(LOGIN_URL, wait_until="domcontentloaded", timeout=TIMEOUT)
     page.wait_for_timeout(800)
-    email_input = page.locator('input[type="email"], input[name*="email" i], input[autocomplete="username"]').first
+    # CORSO may expose the customer login only through the account icon/menu.
+    if not page.locator('input[type="password"]').count():
+        login_link = page.locator('a[href*="login" i], a[href*="account" i], a[href*="kundenkonto" i], a[href*="customer" i]').first
+        if login_link.count():
+            try:
+                login_link.click(timeout=5000)
+                page.wait_for_load_state("domcontentloaded", timeout=8000)
+            except Exception:
+                pass
+    if not page.locator('input[type="password"]').count():
+        for candidate in (ROOT + "/login.html", ROOT + "/account.html", ROOT + "/kundenlogin.html"):
+            try:
+                page.goto(candidate, wait_until="domcontentloaded", timeout=12000)
+                if page.locator('input[type="password"]').count():
+                    break
+            except Exception:
+                continue
+    email_input = page.locator('input[type="email"], input[name*="email" i], input[autocomplete="username"], input[name*="mail" i]').first
     password_input = page.locator('input[type="password"]').first
     if not email_input.count() or not password_input.count():
         raise RuntimeError("Не найдена форма входа CORSO (email/password).")
