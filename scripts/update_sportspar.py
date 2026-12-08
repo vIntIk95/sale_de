@@ -16,6 +16,7 @@ OUTPUT = Path("sportspar/sportspar-products.json")
 MIN_DISCOUNT = 50.0
 MAX_CATEGORY_URLS = 220
 MAX_LISTING_PAGES = 1400
+MAX_UNKNOWN_PAGES_PER_CATEGORY = 60
 PAGE_TIMEOUT_MS = 35000
 PAGE_READY_MS = 1200
 
@@ -156,8 +157,10 @@ CARD_EXTRACT_JS = r"""
     .join(' | ');
 
   const pageLinks = Array.from(document.querySelectorAll('a[href]')).map(a => a.href);
+  const productLinks = Array.from(new Set(anchors.map(a => productUrl(a.href)).filter(Boolean)));
   return {
     products: Array.from(result.values()),
+    product_links: productLinks,
     product_card_count: result.size,
     h1: (document.querySelector('h1')?.innerText || document.title || '').trim(),
     page_url: location.href,
@@ -212,58 +215,67 @@ def make_page_url(base_url: str, page_number: int) -> str:
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query, doseq=True), ""))
 
 
-def discover_page_info(page, has_listing_cards: bool = False) -> tuple[int | None, int | None, dict]:
-    """Read page count from the visible listing pager, not unrelated page text."""
+def discover_page_info(page) -> tuple[int | None, int | None, dict]:
+    """Read page count from the visible pager and individual text nodes."""
     data = page.evaluate(
         """() => {
           const body = document.body?.innerText || '';
+          const leafText = Array.from(document.querySelectorAll('body *'))
+            .filter(el => el.children.length === 0)
+            .map(el => (el.textContent || '').replace(/\s+/g, ' ').trim())
+            .filter(Boolean)
+            .join(' ');
+          const textCandidates = Array.from(document.querySelectorAll('body *'))
+            .map(el => (el.textContent || '').replace(/\s+/g, ' ').trim())
+            .filter(text => text.length > 0 && text.length < 100 && /\bvon\b/i.test(text));
           const selectors = [
             '.pagination-nav','.pagination','.pagination--list','.listing--paging',
-            '.page-nav','[class*="pagination"]','[aria-label*="pagination" i]'
+            '.page-nav','[class*="pagination"]','[aria-label*="pagination" i]',
+            '[class*="paging"]','[class*="page-counter"]','[class*="pagecount"]'
           ];
           const paginationText = Array.from(document.querySelectorAll(selectors.join(',')))
-            .map(el => (el.innerText || '').replace(/\\\\s+/g,' ').trim())
-            .filter(Boolean).join(' | ');
+            .map(el => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim())
+            .filter(Boolean)
+            .join(' | ');
           const pageLinks = Array.from(document.querySelectorAll('a[href]')).map(a => a.href);
+          const counterText = [body, leafText, ...textCandidates, paginationText].join(' | ');
           return {
             body,
+            leafText,
+            counterText,
             paginationText,
-            hasItemsPerPage: /Artikel\\s+pro\\s+Seite/i.test(body),
-            pageLinks
+            hasItemsPerPage: /Artikel\s+pro\s+Seite/i.test(counterText),
+            pageLinks,
+            currentUrl: location.href
           };
         }"""
     )
 
     marker_text = data.get("paginationText") or ""
+    counter_text = data.get("counterText") or ""
     body_text = data.get("body") or ""
-    has_items_per_page = bool(data.get("hasItemsPerPage"))
 
     def parse_counter(text: str):
         normalized = re.sub(r"\s+", " ", text.replace("\xa0", " "))
-        matches = list(PAGE_RE.finditer(normalized))
-        if not matches:
-            return None
-        return int(matches[-1].group(1)), int(matches[-1].group(2))
+        matches = [
+            (int(match.group(1)), int(match.group(2)))
+            for match in PAGE_RE.finditer(normalized)
+            if int(match.group(1)) > 0
+            and int(match.group(2)) >= int(match.group(1))
+        ]
+        return matches[-1] if matches else None
 
     counter = parse_counter(marker_text)
     if counter is None:
-        # SportSpar renders the actual "1 von N" counter in the page body.
-        # Parse it after the caller has identified a real product listing.
+        counter = parse_counter(counter_text)
+    if counter is None:
         counter = parse_counter(body_text)
 
     if counter is not None:
         current, total = counter
         return current, total, data
 
-    # For single-page category listings there may be no pager. Only assume
-    # one page when the actual per-page control exists and no page links exist.
-    has_next_page_link = any(
-        re.search(r"(?:[?&])p=\d+", link) for link in data.get("pageLinks", [])
-    )
-    if (has_items_per_page or has_listing_cards) and not has_next_page_link:
-        return 1, 1, data
     return None, None, data
-
 
 def collect_category_candidates(page) -> list[str]:
     page.goto(ROOT + "/", wait_until="domcontentloaded", timeout=PAGE_TIMEOUT_MS)
@@ -426,10 +438,13 @@ def main() -> int:
                 try:
                     navigate(page, category_url)
                     first_items, product_card_count, category_title, has_items_per_page, card_data = extract_products(page)
-                    current_page, total_pages, page_data = discover_page_info(page, product_card_count > 0)
+                    current_page, total_pages, page_data = discover_page_info(page)
+                    product_links_page1 = set(card_data.get("product_links") or [])
+                    product_link_count = len(product_links_page1)
                     is_catalogue = (
                         has_items_per_page
                         or product_card_count > 0
+                        or product_link_count > 0
                         or total_pages is not None
                     )
 
@@ -453,23 +468,25 @@ def main() -> int:
                     categories_scanned += 1
                     listing_pages_scanned += 1
 
-                    if total_pages is None:
-                        complete = False
-                        warnings.append(
-                            f"Could not read pagination count: {category_url}; "
-                            f"pager={str(page_data.get('paginationText',''))[:160]}"
+                    unknown_pagination = total_pages is None
+                    page_limit = total_pages if total_pages is not None else MAX_UNKNOWN_PAGES_PER_CATEGORY
+                    if unknown_pagination:
+                        print(
+                            f"  PAGE COUNT NOT FOUND: {category_url}; "
+                            "will probe page URLs until the product list repeats or ends"
                         )
-                        total_pages = 1
                     if current_page not in (None, 1):
                         complete = False
                         warnings.append(f"Expected page 1 but page shows {current_page}: {category_url}")
 
-                    scanned_categories.append({
+                    category_record = {
                         "url": category_url,
                         "title": category_title or category_url,
-                        "pages": total_pages,
+                        "pages_detected": total_pages,
+                        "pages_scanned": 1,
                         "products_50plus_page1": len(first_items),
-                    })
+                    }
+                    scanned_categories.append(category_record)
                     for product in first_items:
                         found_by_url[product["url"]] = product
 
@@ -485,7 +502,10 @@ def main() -> int:
                         )
                         debug_count += 1
 
-                    for page_number in range(2, total_pages + 1):
+                    seen_product_links = set(product_links_page1)
+                    pagination_stop_confirmed = False
+
+                    for page_number in range(2, page_limit + 1):
                         if listing_pages_scanned >= MAX_LISTING_PAGES:
                             complete = False
                             warnings.append(f"Reached MAX_LISTING_PAGES={MAX_LISTING_PAGES}; crawl was capped.")
@@ -498,31 +518,59 @@ def main() -> int:
                                 raise RuntimeError(
                                     f"Pagination mismatch: requested {page_number}, site shows {actual_page}"
                                 )
-                            if actual_total is not None and actual_total != total_pages:
+                            if total_pages is not None and actual_total is not None and actual_total != total_pages:
                                 raise RuntimeError(
                                     f"Page count changed during scan ({total_pages} -> {actual_total})"
                                 )
-                            items, sub_card_count, _, has_page_control, _ = extract_products(page)
-                            if (
-                                sub_card_count == 0
-                                and actual_page is None
-                                and actual_total is None
-                                and not has_page_control
-                            ):
-                                raise RuntimeError("Could not confirm that the next page is still a product listing")
+
+                            items, sub_card_count, _, has_page_control, raw_page = extract_products(page)
+                            next_product_links = set(raw_page.get("product_links") or [])
+                            new_product_links = next_product_links - seen_product_links
+
+                            # Shopware can ignore an unsupported page parameter or return
+                            # the last page again. A repeated/empty product-link set marks
+                            # the end when no authoritative page counter exists.
+                            if not next_product_links or not new_product_links:
+                                if unknown_pagination:
+                                    pagination_stop_confirmed = True
+                                    print(
+                                        f"  END PAGINATION: {category_url} at requested page {page_number}; "
+                                        "no new product links"
+                                    )
+                                    break
+                                complete = False
+                                warnings.append(
+                                    f"Expected page {page_number}/{total_pages} but it contained no new product links: {target_url}"
+                                )
+                                break
+
+                            seen_product_links.update(next_product_links)
                             for product in items:
                                 found_by_url[product["url"]] = product
                             listing_pages_scanned += 1
+                            category_record["pages_scanned"] += 1
                             print(
-                                f"  PAGE {page_number}/{total_pages}: product_cards={sub_card_count} "
+                                f"  PAGE {page_number}/{total_pages or 'unknown'}: "
+                                f"product_links={len(next_product_links)} new_links={len(new_product_links)} "
                                 f"| deals50+={len(items)}"
                             )
                         except Exception as exc:
+                            message = str(exc)
+                            if unknown_pagination and ("HTTP 404" in message or "HTTP 410" in message):
+                                pagination_stop_confirmed = True
+                                print(f"  END PAGINATION: {category_url}; HTTP 404/410 at page {page_number}")
+                                break
                             complete = False
-                            warnings.append(f"{target_url}: {str(exc)[:240]}")
-                            print(f"WARNING page: {target_url} | {str(exc)[:180]}")
+                            warnings.append(f"{target_url}: {message[:240]}")
+                            print(f"WARNING page: {target_url} | {message[:180]}")
                             break
 
+                    if unknown_pagination and not pagination_stop_confirmed:
+                        complete = False
+                        warnings.append(
+                            f"Could not confirm the end of pagination for {category_url}; "
+                            f"probed up to {page_limit} pages."
+                        )
                     time.sleep(0.08)
                 except Exception as exc:
                     message = str(exc)
