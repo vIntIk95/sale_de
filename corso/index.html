@@ -176,7 +176,7 @@ footer a{color:inherit}
 .site-page-nav a{display:inline-block;background:#fff;border:1px solid #e1e5eb;border-radius:999px;padding:8px 13px;text-decoration:none;color:#344054;font-size:14px;font-weight:650}
 .site-page-nav a:hover{background:#f8fafc}
 .page-foot{max-width:1000px;margin:24px auto 36px;padding:0 16px;color:#667085;font-size:13px}
-</style><link rel="stylesheet" href="/sale_de/assets/site-modern.css?v=2">
+\n.corso-live{margin:24px 0 30px}.corso-live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.corso-product{background:#fff;border:1px solid #e3e7ed;border-radius:13px;overflow:hidden;display:flex;flex-direction:column}.corso-product img{width:100%;height:210px;object-fit:contain;background:#fff;padding:10px}.corso-product-body{padding:13px;display:flex;flex-direction:column;gap:7px;flex:1}.corso-product a{color:#182230;font-weight:700}.corso-product-prices{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.corso-product-discount{color:#c52e29;font-weight:850}.corso-product-current{font-weight:850}.corso-product-old{text-decoration:line-through;color:#7b8492}.corso-product-open{display:block;text-align:center;background:#17202b;color:#fff!important;padding:9px 12px;border-radius:9px;text-decoration:none;margin-top:auto}\n</style><link rel="stylesheet" href="/sale_de/assets/site-modern.css?v=2">
 <script src="/sale_de/assets/i18n.js?v=1" defer></script>
 </head>
 <body>
@@ -212,6 +212,11 @@ footer a{color:inherit}
       <p><a class="store-button corso-action-button" href="https://corso.de/aktionen.html" target="_blank" rel="noopener"><span class="i18n-text" data-de="Alle CORSO-Aktionen öffnen ↗" data-ru="Открыть полный каталог акций CORSO ↗">Alle CORSO-Aktionen öffnen ↗</span></a></p>
     </section>
 
+    <section id="corso-live-products" class="corso-live" hidden aria-live="polite">
+      <h2><span class="i18n-text" data-de="Aktuelle CORSO-Angebote ab 50 % Rabatt" data-ru="Актуальные скидки CORSO от 50%">Aktuelle CORSO-Angebote ab 50 % Rabatt</span></h2>
+      <p id="corso-live-status" class="corso-discount-intro">Katalog wird geladen…</p>
+      <div id="corso-live-grid" class="corso-live-grid"></div>
+    </section>
     <div class="corso-links">
       <a href="https://corso.de/neu.html" target="_blank" rel="noopener"><b><span class="i18n-text" data-de="Neuheiten" data-ru="Новинки">Neuheiten</span></b><span><span class="i18n-text" data-de="Neue Artikel und Produkte" data-ru="Новые поступления и товары">Neue Artikel und Produkte</span></span></a>
       <a href="https://corso.de/damen.html" target="_blank" rel="noopener"><b><span class="i18n-text" data-de="Damenmode und Schuhe" data-ru="Женская одежда и обувь">Damenmode und Schuhe</span></b><span><span class="i18n-text" data-de="Bereich für Damen" data-ru="Раздел для женщин">Bereich für Damen</span></span></a>
@@ -224,4 +229,38 @@ footer a{color:inherit}
     <p class="corso-source"><span class="i18n-text" data-de="Offizielle Website:" data-ru="Официальный сайт:">Offizielle Website:</span> <a href="https://corso.de/" target="_blank" rel="noopener">corso.de ↗</a></p>
   </main>
 </section>
+
+<script>
+(async function(){
+  const section=document.getElementById('corso-live-products');
+  const status=document.getElementById('corso-live-status');
+  const grid=document.getElementById('corso-live-grid');
+  if(!section||!status||!grid)return;
+  try{
+    const response=await fetch('./corso-products.json?v='+Date.now(),{cache:'no-store'});
+    if(!response.ok)throw new Error('catalogue not published yet');
+    const data=await response.json();
+    const products=Array.isArray(data.products)?data.products:[];
+    if(!products.length)throw new Error('no verified products in catalogue');
+    section.hidden=false;
+    const oldSection=document.querySelector('.corso-discounts');
+    if(oldSection)oldSection.hidden=true;
+    const date=data.checked_at?new Date(data.checked_at).toLocaleString('de-DE'):'';
+    status.textContent=products.length+' geprüfte Produkte mit mindestens 50 % Rabatt. Letzte Prüfung: '+date+'. Status: '+(data.collection_status||'unbekannt')+'.';
+    for(const product of products){
+      const card=document.createElement('article');card.className='corso-product';
+      if(product.image){const img=document.createElement('img');img.src=product.image;img.alt=product.title||'CORSO Produkt';img.loading='lazy';card.appendChild(img);}
+      const body=document.createElement('div');body.className='corso-product-body';
+      const title=document.createElement('a');title.href=product.url;title.target='_blank';title.rel='noopener';title.textContent=product.title||'CORSO Artikel';body.appendChild(title);
+      const prices=document.createElement('div');prices.className='corso-product-prices';
+      const discount=document.createElement('span');discount.className='corso-product-discount';discount.textContent='-'+Number(product.discount).toLocaleString('de-DE')+'%';prices.appendChild(discount);
+      const current=document.createElement('span');current.className='corso-product-current';current.textContent=Number(product.current_price).toLocaleString('de-DE',{style:'currency',currency:'EUR'});prices.appendChild(current);
+      if(product.old_price){const old=document.createElement('span');old.className='corso-product-old';old.textContent=Number(product.old_price).toLocaleString('de-DE',{style:'currency',currency:'EUR'});prices.appendChild(old);}
+      body.appendChild(prices);
+      const link=document.createElement('a');link.className='corso-product-open';link.href=product.url;link.target='_blank';link.rel='noopener';link.textContent='Zum Produkt ↗';body.appendChild(link);
+      card.appendChild(body);grid.appendChild(card);
+    }
+  }catch(error){console.info('CORSO live catalogue:',error.message);}
+})();
+</script>
 </body></html>
