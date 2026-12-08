@@ -445,13 +445,9 @@ def main() -> int:
                             debug_count += 1
                         continue
 
-                    if product_card_count == 0:
-                        complete = False
-                        warnings.append(
-                            f"Listing marker found but no product cards extracted: {category_url}; "
-                            f"pager={str(page_data.get('paginationText',''))[:160]}"
-                        )
-                        continue
+                    # A genuine listing can have no discounted cards on page 1.
+                    # The pagination counter is enough to confirm the category;
+                    # zero qualifying discounts is a valid result, not a crawl error.
 
                     recognized_listings += 1
                     categories_scanned += 1
