@@ -12,7 +12,7 @@ on:
 
 concurrency:
   group: cyberport-deals
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -45,28 +45,37 @@ jobs:
 
       - name: Commit status and Cyberport catalogue
         run: |
-          if git diff --quiet -- store-status.json cyberport/cyberport-products.json; then
-            echo "No data changes"
-            exit 0
-          fi
+          # Keep generated results outside the checkout while refreshing main.
+          mkdir -p "${RUNNER_TEMP}/store-check-output"
+          cp store-status.json "${RUNNER_TEMP}/store-check-output/store-status.json"
+          cp cyberport/cyberport-products.json "${RUNNER_TEMP}/store-check-output/cyberport-products.json"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add store-status.json cyberport/cyberport-products.json
-          git commit -m "Update store status and Cyberport deals"
 
-          # Workflow runs may start from the event's older commit while main
-          # receives website edits. Rebase generated data onto the latest main.
-          # Retry in case main advances again between fetch and push.
+          # Start from the latest main and apply only generated data files.
+          # Retry if another commit reaches main between fetch and push.
           for attempt in 1 2 3; do
             git fetch origin main
-            git rebase origin/main
+            git reset --hard origin/main
+
+            cp "${RUNNER_TEMP}/store-check-output/store-status.json" store-status.json
+            cp "${RUNNER_TEMP}/store-check-output/cyberport-products.json" cyberport/cyberport-products.json
+
+            if git diff --quiet -- store-status.json cyberport/cyberport-products.json; then
+              echo "No data changes compared with current main"
+              exit 0
+            fi
+
+            git add store-status.json cyberport/cyberport-products.json
+            git commit -m "Update store status and Cyberport deals"
 
             if git push origin HEAD:main; then
               echo "Results successfully pushed to main"
               exit 0
             fi
 
-            echo "Push attempt ${attempt} failed; fetching main and retrying..."
+            echo "Push attempt ${attempt} failed; fetching latest main and retrying..."
           done
 
           echo "::error::Could not push check results after 3 attempts"
