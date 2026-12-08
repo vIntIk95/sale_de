@@ -747,7 +747,7 @@ def run_parallel() -> int:
         "warnings": warnings[:100], "categories": categories, "products": products,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("SPORTSPAR PARALLEL COLLECTION SUMMARY")
     print(json.dumps({k: result[k] for k in ("collection_status", "collection_message", "workers",
         "categories_discovered", "categories_scanned", "listing_pages_scanned",
