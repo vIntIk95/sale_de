@@ -2,7 +2,7 @@
   "store": "CYBERPORT",
   "minimum_discount": 50,
   "dataset_updated_at": "2026-12-07T18:50:01.096Z",
-  "last_scan_at": "2026-12-08T04:32:46.653920+00:00",
+  "last_scan_at": "2026-12-08T04:38:31.666566+00:00",
   "collection_status": "blocked",
   "collection_message": "Cyberport не отдал карточки товаров. Возможна блокировка автоматических запросов (HTTP 403) или изменение структуры страниц.",
   "products_discovered": null,
