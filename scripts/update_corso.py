@@ -20,7 +20,8 @@ ROOT = "https://corso.de"
 LOGIN_URL = ROOT + "/customer/account/login/referer/aHR0cHM6Ly9jb3Jzby5kZS9jdXN0b21lci9hY2NvdW50L2luZGV4Lw~~/"
 OUTPUT = Path("corso/corso-products.json")
 MIN_DISCOUNT = 50.0
-MAX_CATEGORIES = 35
+MAX_CATEGORIES = 60
+MAX_INITIAL_CATEGORIES = 25
 MAX_PRODUCTS_TO_VISIT = 250
 PRODUCT_PATH_RE = re.compile(r"^/c\d+-\d+-.+\.html$", re.IGNORECASE)
 TIMEOUT = 15000
@@ -394,7 +395,7 @@ def main():
             except Exception as exc:
                 warnings.append(f"account page: {str(exc)[:220]}")
                 print(f"CORSO account page unavailable; continuing with seed categories: {str(exc)[:160]}")
-            category_urls = sorted(x for x in category_urls if x and not urlsplit(x).path.lower().startswith(("/brands", "/catalog", "/customer")))[:MAX_CATEGORIES]
+            category_urls = sorted(x for x in category_urls if x and not urlsplit(x).path.lower().startswith(("/brands", "/catalog", "/customer")))[:MAX_INITIAL_CATEGORIES]
             product_urls = set()
             log(f"CORSO: {len(category_urls)} category URLs queued (limit {MAX_CATEGORIES})")
             for category_index, category_url in enumerate(category_urls, 1):
@@ -409,27 +410,17 @@ def main():
                     log(f"CORSO: category OK; product links={len(data.get('product_links', []))}")
                     for item in data.get("products", []):
                         url = normalize_url(item.get("url", ""))
-                        if url:
-                            item["url"] = url
+                        if url and PRODUCT_PATH_RE.match(urlsplit(url).path):
                             product_urls.add(url)
-                            if item.get("current_price") and item.get("discount") and item["discount"] >= MIN_DISCOUNT:
-                                item["checked_at"] = now()
-                                item["category"] = data.get("title") or category_url
-                                found[url] = item
                     for url in data.get("product_links", []):
                         normalized = normalize_url(url)
                         if normalized and PRODUCT_PATH_RE.match(urlsplit(normalized).path):
                             product_urls.add(normalized)
-                    for url in data.get("category_links", []) + data.get("pagination_links", []):
+                    # Queue only actual next-page links, not brand/category links.
+                    for url in data.get("pagination_links", []):
                         normalized = normalize_url(url)
-                        if not normalized:
-                            continue
-                        path = urlsplit(normalized).path
-                        if PRODUCT_PATH_RE.match(path) or path.lower().startswith(("/brands", "/brand", "/catalog", "/customer")):
-                            continue
-                        if ".html" in path.lower() or "p=" in normalized:
-                            if normalized not in category_urls and len(category_urls) < MAX_CATEGORIES:
-                                category_urls.append(normalized)
+                        if normalized and normalized not in category_urls and len(category_urls) < MAX_CATEGORIES:
+                            category_urls.append(normalized)
                 except Exception as exc:
                     error_text = str(exc)
                     warnings.append(f"{category_url}: {error_text[:220]}")
