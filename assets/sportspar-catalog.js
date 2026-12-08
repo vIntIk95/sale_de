@@ -23,20 +23,34 @@
     .then(r => { if (!r.ok) throw new Error("Catalogue JSON not available"); return r.json(); })
     .then(data => {
       const products = Array.isArray(data.products) ? data.products : [];
-      if (data.collection_status !== "complete" || !products.length) {
+      if (!products.length) {
         const notice = document.createElement("div");
         notice.className = "note sportspar-live-warning";
         notice.innerHTML = "<b>" + tr("Hinweis zur Aktualisierung:","Статус обновления:") +
-          "</b> " + esc(data.collection_message || "Der aktuelle Katalog konnte nicht vollständig geladen werden.");
+          "</b> " + tr(
+            "Der automatische Produktabgleich hat noch keine Angebote geliefert. Die bisherige Übersicht bleibt verfügbar.",
+            "Автоматический сбор пока не вернул товары. Пока доступна предыдущая подборка."
+          );
         main.insertBefore(notice,main.firstChild);
         return;
       }
+      const isComplete = data.collection_status === "complete";
       const categories = [...new Set(products.map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
-      main.innerHTML =
+      const partialNotice = isComplete ? "" :
+        '<div class="note sportspar-live-warning"><b>' +
+        tr("Unvollständige Prüfung:","Неполная проверка:") + '</b> ' +
+        tr(
+          "Angezeigt werden die bisher gefundenen Angebote. Weitere Kategorien oder Katalogseiten können noch fehlen.",
+          "Показаны найденные на данный момент предложения. Некоторые категории или страницы каталога ещё могут отсутствовать."
+        ) + '</div>';
+      main.innerHTML = partialNotice +
         '<div class="sportspar-live-summary"><div class="sportspar-live-stats"><strong>' + products.length +
-        '</strong><span>' + tr("aktuelle Artikel mit mindestens 50 % Rabatt","актуальных товаров со скидкой от 50%") +
+        '</strong><span>' + (isComplete
+          ? tr("aktuelle Artikel mit mindestens 50 % Rabatt","актуальных товаров со скидкой от 50%")
+          : tr("bisher gefundene Artikel mit mindestens 50 % Rabatt","найденных товаров со скидкой от 50%")) +
         '</span></div><div class="sportspar-live-meta">' +
-        tr("Zuletzt vollständig geprüft:","Последняя полная проверка:") + ' <b>' + esc(dateText(data.checked_at)) + '</b></div></div>' +
+        (isComplete ? tr("Zuletzt vollständig geprüft:","Последняя полная проверка:") : tr("Letzter Scan:","Последнее сканирование:")) +
+        ' <b>' + esc(dateText(data.checked_at)) + '</b></div></div>' +
         '<div class="sportspar-live-controls"><input id="sportspar-search" type="search" placeholder="' +
         esc(document.documentElement.lang === "ru" ? "Поиск товара или бренда" : "Produkt oder Marke suchen") +
         '" aria-label="Suche"><select id="sportspar-category"><option value="">' +
