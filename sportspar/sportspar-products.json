@@ -3,25 +3,1071 @@
   "source": "https://www.sportspar.de",
   "minimum_discount": 50.0,
   "collection_status": "blocked",
-  "collection_message": "Сбор SportSpar не завершён полностью. Новых товаров 50%+: 0. Предыдущий каталог сохранён; полнота не подтверждена.",
-  "checked_at": "2026-12-08T05:07:54.910046+00:00",
-  "scan_started_at": "2026-12-08T05:03:41.129500+00:00",
-  "categories_discovered": 164,
-  "categories_scanned": 1,
-  "listing_pages_scanned": 1,
-  "recognized_listings": 1,
+  "collection_message": "Сбор SportSpar не завершён полностью. Найдено в текущем запуске: 0 товаров 50%+. Предыдущий список сохранён; полнота не подтверждена.",
+  "checked_at": "2026-12-08T05:17:22.792206+00:00",
+  "scan_started_at": "2026-12-08T05:11:31.753833+00:00",
+  "categories_discovered": 160,
+  "categories_scanned": 159,
+  "listing_pages_scanned": 159,
+  "recognized_listings": 159,
   "products_found_this_scan": 0,
   "products_count": 0,
   "warnings": [
-    "Expected page 1 but page shows 9: https://www.sportspar.de/sparclub",
-    "https://www.sportspar.de/sparclub?p=2: Pagination mismatch: requested 2, site shows 9"
+    "Could not read pagination count: https://www.sportspar.de/adidas-originals-kunstdaunen-herren-puffer-jacke-jw5817",
+    "Could not read pagination count: https://www.sportspar.de/adidas-predator-sala-herren-hallenschuhe-jq3915",
+    "Could not read pagination count: https://www.sportspar.de/aktionen",
+    "Could not read pagination count: https://www.sportspar.de/aktionen/hoodies-sweater",
+    "Could not read pagination count: https://www.sportspar.de/aktionen/vorbereitung-katalog",
+    "Could not read pagination count: https://www.sportspar.de/bestellung-zahlung",
+    "Could not read pagination count: https://www.sportspar.de/bonuspunkte",
+    "Could not read pagination count: https://www.sportspar.de/camping-collection",
+    "Could not read pagination count: https://www.sportspar.de/cat/index/sCategory/2997",
+    "Could not read pagination count: https://www.sportspar.de/converse-chuck-70-wedge-hi-damen-sneaker-a12563c",
+    "Could not read pagination count: https://www.sportspar.de/deal",
+    "Could not read pagination count: https://www.sportspar.de/fitness",
+    "Could not read pagination count: https://www.sportspar.de/fitness/fitnessbekleidung",
+    "Could not read pagination count: https://www.sportspar.de/fitness/fitnessschuhe",
+    "Could not read pagination count: https://www.sportspar.de/fitness/fitnesszubehoer",
+    "Could not read pagination count: https://www.sportspar.de/fussball",
+    "Could not read pagination count: https://www.sportspar.de/fussball/fanshop",
+    "Could not read pagination count: https://www.sportspar.de/fussball/fussbaelle",
+    "Could not read pagination count: https://www.sportspar.de/fussball/fussballschuhe",
+    "Could not read pagination count: https://www.sportspar.de/fussball/fussballtore",
+    "Could not read pagination count: https://www.sportspar.de/fussball/schiedsrichterbedarf",
+    "Could not read pagination count: https://www.sportspar.de/fussball/teamwear",
+    "Could not read pagination count: https://www.sportspar.de/fussball/teamwear/stutzen",
+    "Could not read pagination count: https://www.sportspar.de/fussball/teamwear/torwartbekleidung",
+    "Could not read pagination count: https://www.sportspar.de/fussball/teamwear/trikotsaetze",
+    "Could not read pagination count: https://www.sportspar.de/fussball/teamwear/zubehoer",
+    "Could not read pagination count: https://www.sportspar.de/gutscheine",
+    "Could not read pagination count: https://www.sportspar.de/inter-miami-lionel-messi-10-fussball-sammlerstueck-14-cm-850056417457",
+    "Could not read pagination count: https://www.sportspar.de/magazin",
+    "Could not read pagination count: https://www.sportspar.de/mario-basler",
+    "Could not read pagination count: https://www.sportspar.de/marken",
+    "Could not read pagination count: https://www.sportspar.de/marken/adidas",
+    "Could not read pagination count: https://www.sportspar.de/marken/asics",
+    "Could not read pagination count: https://www.sportspar.de/marken/ben-sherman",
+    "Could not read pagination count: https://www.sportspar.de/marken/bench",
+    "Could not read pagination count: https://www.sportspar.de/marken/converse",
+    "Could not read pagination count: https://www.sportspar.de/marken/dickies",
+    "Could not read pagination count: https://www.sportspar.de/marken/ellesse",
+    "Could not read pagination count: https://www.sportspar.de/marken/emporio-armani",
+    "Could not read pagination count: https://www.sportspar.de/marken/fila",
+    "Could not read pagination count: https://www.sportspar.de/marken/huddle",
+    "Could not read pagination count: https://www.sportspar.de/marken/hummel",
+    "Could not read pagination count: https://www.sportspar.de/marken/jack-wolfskin",
+    "Could not read pagination count: https://www.sportspar.de/marken/jelex",
+    "Could not read pagination count: https://www.sportspar.de/marken/joma",
+    "Could not read pagination count: https://www.sportspar.de/marken/kirkjuboeur",
+    "Could not read pagination count: https://www.sportspar.de/marken/lambretta",
+    "Could not read pagination count: https://www.sportspar.de/marken/lotto",
+    "Could not read pagination count: https://www.sportspar.de/marken/macron",
+    "Could not read pagination count: https://www.sportspar.de/marken/mizuno",
+    "Could not read pagination count: https://www.sportspar.de/marken/muwo",
+    "Could not read pagination count: https://www.sportspar.de/marken/nike",
+    "Could not read pagination count: https://www.sportspar.de/marken/puma",
+    "Could not read pagination count: https://www.sportspar.de/marken/reebok",
+    "Could not read pagination count: https://www.sportspar.de/marken/sergio-tacchini",
+    "Could not read pagination count: https://www.sportspar.de/marken/sportinator",
+    "Could not read pagination count: https://www.sportspar.de/marken/timberland",
+    "Could not read pagination count: https://www.sportspar.de/marken/vertical-studio",
+    "Could not read pagination count: https://www.sportspar.de/marken/vossen",
+    "Could not read pagination count: https://www.sportspar.de/marken/zeus",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/accessoires",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/accessoires/beanies-muetzen",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/accessoires/kappen",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/accessoires/schals",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/accessoires/sonnenbrillen",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/accessoires/sonstige-accessoires",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/accessoires/taschen",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/accessoires/uhren",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/damenbekleidung",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/damenbekleidung/damen-hosen",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/damenbekleidung/damen-jacken",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/damenbekleidung/damen-shirts",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/damenbekleidung/damen-socken",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/damenbekleidung/damen-sweatshirts",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/damenbekleidung/damen-unterwaesche",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/herrenbekleidung",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/herrenbekleidung/arbeitsbekleidung",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/herrenbekleidung/hemden-polo-shirts",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/herrenbekleidung/herren-socken",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/herrenbekleidung/hosen",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/herrenbekleidung/jacken",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/herrenbekleidung/shorts",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/herrenbekleidung/sweatshirts-pullover",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/herrenbekleidung/t-shirts",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/herrenbekleidung/trainingsanzuege",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/herrenbekleidung/unterwaesche",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/kinderbekleidung",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/kinderbekleidung/babybekleidung",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/kinderbekleidung/kinder-hosen-shorts",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/kinderbekleidung/kinder-jacken",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/kinderbekleidung/kinder-shirts",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/kinderbekleidung/kinder-sportbekleidung",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/kinderbekleidung/kinder-sweatshirts-hoodies",
+    "Could not read pagination count: https://www.sportspar.de/mode-sportswear/kinderbekleidung/kinder-unterwaesche-socken",
+    "Could not read pagination count: https://www.sportspar.de/neuheiten",
+    "Could not read pagination count: https://www.sportspar.de/newsticker",
+    "Could not read pagination count: https://www.sportspar.de/outlet",
+    "Could not read pagination count: https://www.sportspar.de/outlet-stores",
+    "Could not read pagination count: https://www.sportspar.de/presse-und-medien"
   ],
   "categories": [
     {
-      "url": "https://www.sportspar.de/sparclub",
-      "title": "SportSpar.de Sparclub - Der geilste Club aller Zeiten!",
-      "pages": 10,
-      "deals50_page1": 0
+      "url": "https://www.sportspar.de/adidas-originals-kunstdaunen-herren-puffer-jacke-jw5817",
+      "title": "adidas Originals Kunstdaunen Herren Puffer Jacke JW5817",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/adidas-predator-sala-herren-hallenschuhe-jq3915",
+      "title": "adidas Predator Sala Herren Hallenschuhe JQ3915",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/aktionen",
+      "title": "Aktionen",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/aktionen/hoodies-sweater",
+      "title": "Hoodies & Sweatshirts",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/aktionen/vorbereitung-katalog",
+      "title": "Vorbereitung-Katalog | Aktionen | SportSpar",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/bestellung-zahlung",
+      "title": "Bestellung & Zahlung",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/bonuspunkte",
+      "title": "Bonuspunkte",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/camping-collection",
+      "title": "Die Campingplatz-Kollektion",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/cat/index/sCategory/2997",
+      "title": "Ratingen | Outlet | SportSpar",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/converse-chuck-70-wedge-hi-damen-sneaker-a12563c",
+      "title": "Converse Chuck 70 Wedge Hi Damen Sneaker A12563C",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/deal",
+      "title": "Deal",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fitness",
+      "title": "Fitness-Equipment",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fitness/fitnessbekleidung",
+      "title": "Fitnessbekleidung",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fitness/fitnessschuhe",
+      "title": "Fitnessschuhe",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fitness/fitnesszubehoer",
+      "title": "Fitnesszubehör",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fussball",
+      "title": "Fussball-Shop",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fussball/fanshop",
+      "title": "Fussball-Fanshop",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fussball/fussbaelle",
+      "title": "Fussbälle für Torschützenkönige",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fussball/fussballschuhe",
+      "title": "Fussballschuhe kaufen zu besten Preisen",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fussball/fussballtore",
+      "title": "Hol dir den Heimvorteil - Mit unseren Fußballtoren zum Erfolg!",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fussball/schiedsrichterbedarf",
+      "title": "Schiedsrichterbedarf",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fussball/teamwear",
+      "title": "Teamwear – Fussball als Mannschaft erleben",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fussball/teamwear/stutzen",
+      "title": "Fussballstutzen",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fussball/teamwear/torwartbekleidung",
+      "title": "Torwartbekleidung: Ein Volltreffer für Goalies!",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fussball/teamwear/trikotsaetze",
+      "title": "Trikotsätze für Vereine & Hobbymannschaften",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/fussball/teamwear/zubehoer",
+      "title": "Fussballzubehör",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/gutscheine",
+      "title": "SportSpar-Gutscheine",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/inter-miami-lionel-messi-10-fussball-sammlerstueck-14-cm-850056417457",
+      "title": "Mystery Box Spieler Fußball Sammlerstück 14 cm SP-MYST-FOOTBALL",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/magazin",
+      "title": "Willkommen bei unserem Onlinemagazin",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mario-basler",
+      "title": "Mario Basler bei SportSpar – Shopbotschafter & Top Deals | SportSpar",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken",
+      "title": "Markenwelt: Alle Sportmarken im Überblick",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/adidas",
+      "title": "adidas",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/asics",
+      "title": "ASICS",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/ben-sherman",
+      "title": "Ben Sherman",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/bench",
+      "title": "Bench",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/converse",
+      "title": "Converse",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/dickies",
+      "title": "Dickies",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/ellesse",
+      "title": "ellesse",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/emporio-armani",
+      "title": "Emporio Armani",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/fila",
+      "title": "FILA",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/huddle",
+      "title": "HUDDLE",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/hummel",
+      "title": "hummel",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/jack-wolfskin",
+      "title": "Jack Wolfskin",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/jelex",
+      "title": "JELEX",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/joma",
+      "title": "Joma",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/kirkjuboeur",
+      "title": "KIRKJUBØUR",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/lambretta",
+      "title": "Lambretta",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/lotto",
+      "title": "Lotto",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/macron",
+      "title": "macron",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/mizuno",
+      "title": "Mizuno",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/muwo",
+      "title": "MUWO",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/nike",
+      "title": "Nike",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/puma",
+      "title": "PUMA",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/reebok",
+      "title": "Reebok",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/sergio-tacchini",
+      "title": "Sergio Tacchini",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/sportinator",
+      "title": "SPORTINATOR",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/timberland",
+      "title": "Timberland",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/vertical-studio",
+      "title": "VERTICAL STUDIO",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/vossen",
+      "title": "VOSSEN",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/marken/zeus",
+      "title": "Zeus",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear",
+      "title": "Sportswear & Fashion zu Sparpreisen!",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/accessoires",
+      "title": "Sportaccessoires günstig bei SportSpar",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/accessoires/beanies-muetzen",
+      "title": "Beanies & Mützen für die kalten Wintertage",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/accessoires/kappen",
+      "title": "Günstige Caps",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/accessoires/schals",
+      "title": "Schals für die kalten Wintertage",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/accessoires/sonnenbrillen",
+      "title": "Sonnenbrillen Sale",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/accessoires/sonstige-accessoires",
+      "title": "Sportliche Marken Accessoires für Herren & Damen",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/accessoires/taschen",
+      "title": "Rucksäcke & Taschen für Fußball, Fitness und Freizeit",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/accessoires/uhren",
+      "title": "Mode & Sportuhren",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/damenbekleidung",
+      "title": "Günstige Damenbekleidung",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/damenbekleidung/damen-hosen",
+      "title": "Damenhosen",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/damenbekleidung/damen-jacken",
+      "title": "Damenjacken",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/damenbekleidung/damen-shirts",
+      "title": "Damenshirts",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/damenbekleidung/damen-socken",
+      "title": "Damensocken",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/damenbekleidung/damen-sweatshirts",
+      "title": "Damensweatshirts",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/damenbekleidung/damen-unterwaesche",
+      "title": "Unterwäsche für Damen",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/herrenbekleidung",
+      "title": "Sportbekleidung für Männer im SALE",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/herrenbekleidung/arbeitsbekleidung",
+      "title": "Arbeitsbekleidung",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/herrenbekleidung/hemden-polo-shirts",
+      "title": "Hemden & Polo-Shirts für Herren",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/herrenbekleidung/herren-socken",
+      "title": "Socken für Herren",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/herrenbekleidung/hosen",
+      "title": "Herrenhosen",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/herrenbekleidung/jacken",
+      "title": "Günstige Herrenjacken",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/herrenbekleidung/shorts",
+      "title": "Herren Shorts",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/herrenbekleidung/sweatshirts-pullover",
+      "title": "Herrensweatshirts",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/herrenbekleidung/t-shirts",
+      "title": "Herren T-Shirts",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/herrenbekleidung/trainingsanzuege",
+      "title": "Trainingsanzüge",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/herrenbekleidung/unterwaesche",
+      "title": "Herren-Unterwäsche: Boxershorts und Slips für Herren",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/kinderbekleidung",
+      "title": "Sport-Kinderbekleidung: Gute Qualität lohnt sich!",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/kinderbekleidung/babybekleidung",
+      "title": "Babybekleidung und Accessoires",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/kinderbekleidung/kinder-hosen-shorts",
+      "title": "Hosen & Shorts für Kids",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/kinderbekleidung/kinder-jacken",
+      "title": "Jacken für Kids",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/kinderbekleidung/kinder-shirts",
+      "title": "Shirts für Kids",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/kinderbekleidung/kinder-sportbekleidung",
+      "title": "Sportbekleidung für Kids",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/kinderbekleidung/kinder-sweatshirts-hoodies",
+      "title": "Sweatshirts & Hoodies für Kids",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/mode-sportswear/kinderbekleidung/kinder-unterwaesche-socken",
+      "title": "Unterwäsche & Socken für Kids",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/neuheiten",
+      "title": "SportSpar Neuheiten",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/newsticker",
+      "title": "Newsticker",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/outlet",
+      "title": "Sport Outlet",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/outlet-stores",
+      "title": "Die Sportspar Outlet Store Kartei",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/presse-und-medien",
+      "title": "Presse & Medien",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/schuhe",
+      "title": "Günstige Markenschuhe",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/schuhe/damenschuhe",
+      "title": "Damenschuhe günstig kaufen",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/schuhe/herrenschuhe",
+      "title": "Günstige Herren Sportschuhe",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/schuhe/kinderschuhe",
+      "title": "Kinderschuhe günstig und gut",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sitemap",
+      "title": "Sitemap",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt",
+      "title": "SPARWELT",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/arbeitsequipment",
+      "title": "Arbeitsequipment",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/baby",
+      "title": "Baby",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/balkon-garten",
+      "title": "Balkon & Garten",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/camping",
+      "title": "Camping",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/colabos",
+      "title": "Colabos",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/e-sports",
+      "title": "E-Sports",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/game-fun",
+      "title": "Game & Fun",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/home-gym",
+      "title": "Home Gym",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/kindheitshelden",
+      "title": "Kindheitshelden",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/kostueme",
+      "title": "Kostüme",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/multipacks",
+      "title": "Multipacks",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/reisegepaeck",
+      "title": "Reisetaschen & Reisekoffer",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/schaukeln",
+      "title": "Schaukeln",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/tierbedarf",
+      "title": "Tierbedarf",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sparwelt/wellness-massage",
+      "title": "Wellness & Massage",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sportinator-5-kg-hexagon-hantel-2er-set",
+      "title": "SPORTINATOR 10 kg Hexagon Hantel 2er-Set",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sportinator-klimmzugstange-inkl.-zubehoer-schwarz",
+      "title": "SPORTINATOR Klimmzugstange inkl. Zubehör schwarz",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sportspar-app",
+      "title": "SportSpar App | Jetzt downloaden und sparen",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/sportspar-newsletter",
+      "title": "SportSpar Newsletter",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/top-100",
+      "title": "TOP100",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/topseller",
+      "title": "Unsere Topseller",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/versandkosten",
+      "title": "Versandkosten",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten",
+      "title": "Reduzierte Sportartikel für weitere Sportarten",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/american-football",
+      "title": "American Football Shop: NFL-Fanartikel",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/baseball",
+      "title": "Der Baseball Shop von SportSpar - für Fans und Spieler",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/basketball",
+      "title": "Der Basketball Shop für die optimale Basketball-Ausrüstung",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/basketball/basketballschuhe",
+      "title": "Basketballschuhe",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/bootsport",
+      "title": "Bootsport",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/boxen",
+      "title": "Boxbekleidung im Box Shop von SportSpar",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/eishockey",
+      "title": "Eishockey und NHL Fanshop",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/golf",
+      "title": "Golf",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/golf/golfschuhe",
+      "title": "Golfschuhe im Sale",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/handball",
+      "title": "Handball Shop",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/handball/handballschuhe",
+      "title": "Handballschuhe Sale bei SportSpar",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/hockey",
+      "title": "Hockey Shop",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/kampfsport",
+      "title": "Kampfsport",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/kraftsport",
+      "title": "Kraftsport",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/laufsport",
+      "title": "Günstige Laufbekleidung aktueller Topmarken!",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/laufsport/laufschuhe",
+      "title": "Günstige Laufschuhe im SportSpar Onlineshop",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/leichtathletik",
+      "title": "Leichtathletik-Shop",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/motorsport",
+      "title": "Motorsport: Fanartikel aus Formel 1 bis MotoGP",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/outdoor",
+      "title": "Outdoor-Bekleidung und -Ausrüstung",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/padel",
+      "title": "Padel-Tennis",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/radsport",
+      "title": "Radsport",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/rugby",
+      "title": "Rugby",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/schwimmsport",
+      "title": "Schwimmsport & Bademode im Sale",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/skateboarding",
+      "title": "Skateboarding: Günstige Skater-Klamotten von Kopf bis Fuß",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/sonstige-sportarten",
+      "title": "Sonstige Sportarten: Von Badminton bis Ringeranzug",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/tennis",
+      "title": "Tennis",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/tischtennis",
+      "title": "Tischtennis",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/volleyball",
+      "title": "Volleyball",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/weitere-sportarten/wintersport",
+      "title": "Wintersport",
+      "pages": 1,
+      "products_50plus_page1": 0
+    },
+    {
+      "url": "https://www.sportspar.de/widerrufsrecht",
+      "title": "Widerrufsrecht",
+      "pages": 1,
+      "products_50plus_page1": 0
     }
   ],
   "products": []
