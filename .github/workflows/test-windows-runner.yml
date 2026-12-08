@@ -12,36 +12,24 @@ jobs:
       PLAYWRIGHT_BROWSERS_PATH: 'C:\ms-playwright'
 
     steps:
-      - name: Add Python to PATH
-        shell: powershell -ExecutionPolicy Bypass -Command "& '{0}'"
-        run: |
-           "C:\Users\vIn_tIk\AppData\Local\Programs\Python\Python314" |
-            Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-
       - name: Check Python
-        shell: powershell -ExecutionPolicy Bypass -Command "& '{0}'"
+        shell: powershell
         run: |
           $python = "C:\Users\vIn_tIk\AppData\Local\Programs\Python\Python314\python.exe"
-
-          Write-Host "Runner user: $env:USERNAME"
-          Write-Host "Checking Python file..."
-
-          if (-not (Test-Path $python)) {
-            throw "Python not found at: $python"
-          }
-
-          Write-Host "Python file found!"
           & $python --version
-          & $python -m pip --version
-      - name: Check Chromium folder
-        shell: powershell -ExecutionPolicy Bypass -Command "& '{0}'"
+          & $python -m pip show playwright
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Check Playwright and Chromium
+        shell: powershell
         run: |
-          if (-not (Test-Path 'C:\ms-playwright')) {
-            throw "Chromium folder not found"
-          }
-          Write-Host "Chromium folder exists"
+          $python = "C:\Users\vIn_tIk\AppData\Local\Programs\Python\Python314\python.exe"
+          & $python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); print('CHROMIUM OK'); b.close(); p.stop()"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Open CORSO with Chromium
-        shell: powershell -ExecutionPolicy Bypass -Command "& '{0}'"
+        shell: powershell
         run: |
-          python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); page=b.new_page(); page.goto('https://corso.de', wait_until='domcontentloaded', timeout=60000); print('Page title:', page.title()); b.close(); p.stop()"
+          $python = "C:\Users\vIn_tIk\AppData\Local\Programs\Python\Python314\python.exe"
+          & $python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); page=b.new_page(); page.goto('https://corso.de', wait_until='domcontentloaded', timeout=60000); print('CORSO TITLE:', page.title()); b.close(); p.stop()"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
