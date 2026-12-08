@@ -1,350 +1,513 @@
 #!/usr/bin/env python3
-"""Collect SportSpar listings from category navigation and keep live discounts >= 50%."""
+"""Collect live SportSpar category listings and keep verified discounts >= 50%."""
 from __future__ import annotations
+
 import json
 import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
+
 from playwright.sync_api import sync_playwright
 
 ROOT = "https://www.sportspar.de"
-OUT = Path("sportspar/sportspar-products.json")
+OUTPUT = Path("sportspar/sportspar-products.json")
 MIN_DISCOUNT = 50.0
-MAX_CATEGORIES = 350
+MAX_CATEGORY_URLS = 220
 MAX_LISTING_PAGES = 1400
-TIMEOUT = 45000
-SEEDS = [
-    "/aktionen", "/deal", "/topseller", "/mode-sportswear",
-    "/weitere-sportarten", "/mode-sportswear/herrenbekleidung",
-    "/mode-sportswear/herrenbekleidung/unterwaesche",
-    "/mode-sportswear/damenbekleidung", "/mode-sportswear/kinderbekleidung",
-    "/mode-sportswear/accessoires", "/marken/replay", "/marken/adidas",
-]
-EXCLUDED = {
-    "account","checkout","search","note","wishlist","register","login","newsletter",
-    "kontakt","kontaktformular","datenschutz","impressum","agb","widerruf","versand",
-    "zahlung","service","faq","blog","jobs-und-stellenangebote","ueber-uns","presse",
-    "cart","warenkorb","widgets","bundles","detail","media",
-}
-PAGE_RE = re.compile(r"\b(\d{1,4})\s+von\s+(\d{1,4})\b", re.I)
-PRICE_RE = re.compile(r"(?<!\d)(\d{1,5}[.,]\d{2})(?!\d)")
-DISCOUNT_RE = re.compile(r"[-−–]\s*(\d{1,3}(?:[.,]\d+)?)\s*%")
+PAGE_TIMEOUT_MS = 35000
+PAGE_READY_MS = 1100
 
-CARD_SCRIPT = r"""
+SEED_CATEGORIES = [
+    "/aktionen",
+    "/deal",
+    "/topseller",
+    "/mode-sportswear",
+    "/weitere-sportarten",
+    "/mode-sportswear/herrenbekleidung",
+    "/mode-sportswear/herrenbekleidung/sweatshirts-pullover",
+    "/mode-sportswear/herrenbekleidung/hosen",
+    "/mode-sportswear/herrenbekleidung/jacken",
+    "/mode-sportswear/herrenbekleidung/hemden-polo-shirts",
+    "/mode-sportswear/herrenbekleidung/t-shirts",
+    "/mode-sportswear/herrenbekleidung/shorts",
+    "/mode-sportswear/herrenbekleidung/trainingsanzuege",
+    "/mode-sportswear/herrenbekleidung/unterwaesche",
+    "/mode-sportswear/herrenbekleidung/herren-socken",
+    "/mode-sportswear/herrenbekleidung/arbeitsbekleidung",
+    "/mode-sportswear/damenbekleidung",
+    "/mode-sportswear/damenbekleidung/damen-sweatshirts",
+    "/mode-sportswear/damenbekleidung/damen-shirts",
+    "/mode-sportswear/damenbekleidung/damen-hosen",
+    "/mode-sportswear/damenbekleidung/damen-jacken",
+    "/mode-sportswear/damenbekleidung/damen-unterwaesche",
+    "/mode-sportswear/damenbekleidung/damen-socken",
+    "/mode-sportswear/kinderbekleidung",
+    "/mode-sportswear/accessoires",
+    "/schuhe/herrenschuhe",
+    "/schuhe/damenschuhe",
+    "/schuhe/kinderschuhe",
+    "/weitere-sportarten/laufsport/laufschuhe",
+]
+EXCLUDED_TOP_LEVEL = {
+    "account", "checkout", "search", "note", "wishlist", "register", "login",
+    "newsletter", "kontakt", "kontaktformular", "datenschutz", "impressum",
+    "agb", "widerruf", "versand", "zahlung", "service", "faq", "blog",
+    "jobs-und-stellenangebote", "ueber-uns", "presse", "cart", "warenkorb",
+    "widgets", "bundles", "detail", "media", "sparclub", "club", "hilfe",
+    "retoure", "lieferung", "zahlungsmethoden",
+}
+
+PRICE_RE = re.compile(r"(?<!\d)(\d{1,5}(?:\.\d{3})*[.,]\d{2})(?!\d)")
+DISCOUNT_RE = re.compile(r"[-−–]\s*(\d{1,3}(?:[.,]\d+)?)\s*%")
+PAGE_RE = re.compile(r"\b(\d{1,4})\s+von\s+(\d{1,4})\b", re.IGNORECASE)
+
+CARD_EXTRACT_JS = r"""
 () => {
   const discountRe = /[-−–]\s*(\d{1,3}(?:[.,]\d+)?)\s*%/;
-  const priceRe = /\d{1,5}[.,]\d{2}/;
+  const priceRe = /\d{1,5}(?:\.\d{3})*[.,]\d{2}\s*€/;
   const excluded = new Set([
     'account','checkout','search','note','wishlist','register','login','newsletter',
     'kontakt','kontaktformular','datenschutz','impressum','agb','widerruf','versand',
     'zahlung','service','faq','blog','jobs-und-stellenangebote','ueber-uns','presse',
-    'cart','warenkorb','widgets','bundles','detail','media'
+    'cart','warenkorb','widgets','bundles','detail','media','sparclub','club','hilfe'
   ]);
-  const cleanProductLink = (href) => {
+  const productUrl = (href) => {
     try {
       const u = new URL(href, location.href);
       if (!['sportspar.de','www.sportspar.de'].includes(u.hostname)) return null;
       const parts = u.pathname.split('/').filter(Boolean);
-      if (parts.length !== 1 || excluded.has(parts[0].toLowerCase())) return null;
+      if (parts.length !== 1 || parts[0].length < 12 || excluded.has(parts[0].toLowerCase())) return null;
       return u.origin + u.pathname.replace(/\/+$/, '');
     } catch (_) { return null; }
   };
-  const found = new Map();
-  const add = (card, anchor) => {
-    const raw = (card.innerText || card.textContent || '').replace(/\s+/g, ' ').trim();
-    if (!raw || !priceRe.test(raw)) return;
-    const match = raw.match(discountRe);
-    if (!match) return;
-    const url = cleanProductLink(anchor.href);
-    if (!url) return;
-    const links = Array.from(card.querySelectorAll('a[href]')).filter(a => cleanProductLink(a.href) === url);
-    const title = links.map(a => (a.innerText || a.getAttribute('title') || '').replace(/\s+/g, ' ').trim())
-      .sort((a,b) => b.length-a.length)[0] || anchor.getAttribute('title') || (anchor.innerText || '').trim();
-    if (!title || title.length < 4) return;
-    const img = card.querySelector('img');
-    let image = img ? (img.getAttribute('data-src') || img.getAttribute('data-lazy-src') ||
-      img.getAttribute('data-original') || img.getAttribute('src') || '') : '';
-    if (!image && img && img.getAttribute('srcset')) image = img.getAttribute('srcset').split(',')[0].trim().split(/\s+/)[0];
-    try { image = image ? new URL(image, location.href).href : ''; } catch (_) {}
-    const record = {url,title,card_text:raw,discount_text:match[1],image};
-    const old = found.get(url);
-    if (!old || record.title.length > old.title.length) found.set(url, record);
-  };
 
-  const roots = Array.from(document.querySelectorAll('.product-box, .product-list-item, [data-product-information]'));
-  for (const root of roots) {
-    for (const a of Array.from(root.querySelectorAll('a[href]'))) add(root,a);
-  }
-  if (found.size === 0) {
-    for (const a of Array.from(document.querySelectorAll('a[href]'))) {
-      if (!cleanProductLink(a.href)) continue;
-      let node = a.parentElement;
-      for (let depth=0; node && depth<9; depth++,node=node.parentElement) {
-        const txt = (node.innerText || '').replace(/\s+/g,' ').trim();
-        if (txt.length > 1400) continue;
-        if (discountRe.test(txt) && priceRe.test(txt)) { add(node,a); break; }
+  const anchors = Array.from(document.querySelectorAll('a[href]'))
+    .filter(a => productUrl(a.href));
+  const result = new Map();
+
+  for (const anchor of anchors) {
+    let card = null;
+    let cardText = '';
+    let node = anchor;
+    for (let depth = 0; node && depth < 12; depth++, node = node.parentElement) {
+      const text = (node.innerText || node.textContent || '').replace(/\s+/g,' ').trim();
+      if (text.length > 2200) continue;
+      if (discountRe.test(text) && priceRe.test(text)) {
+        card = node;
+        cardText = text;
+        break;
       }
     }
+    if (!card) continue;
+
+    const discount = cardText.match(discountRe);
+    if (!discount) continue;
+    const url = productUrl(anchor.href);
+    if (!url) continue;
+
+    const sameProductLinks = Array.from(card.querySelectorAll('a[href]'))
+      .filter(a => productUrl(a.href) === url);
+    const title = sameProductLinks
+      .map(a => (a.innerText || a.getAttribute('title') || a.getAttribute('aria-label') || '').replace(/\s+/g,' ').trim())
+      .filter(Boolean)
+      .sort((a,b) => b.length-a.length)[0]
+      || anchor.getAttribute('title')
+      || anchor.getAttribute('aria-label')
+      || (anchor.innerText || '').trim();
+    if (!title || title.length < 4) continue;
+
+    const img = card.querySelector('img');
+    let image = img ? (
+      img.getAttribute('data-src') || img.getAttribute('data-lazy-src') ||
+      img.getAttribute('data-original') || img.getAttribute('src') || ''
+    ) : '';
+    if (!image && img && img.getAttribute('srcset')) {
+      image = img.getAttribute('srcset').split(',')[0].trim().split(/\s+/)[0];
+    }
+    try { image = image ? new URL(image, location.href).href : ''; } catch (_) {}
+
+    const record = {url,title,card_text:cardText,discount_text:discount[1],image};
+    const old = result.get(url);
+    if (!old || record.title.length > old.title.length) result.set(url,record);
   }
+
   return {
-    card_count: roots.length,
-    products: Array.from(found.values()),
+    product_anchor_count: anchors.length,
+    products: Array.from(result.values()),
     h1: (document.querySelector('h1')?.innerText || document.title || '').trim(),
     page_url: location.href,
-    title: document.title
+    title: document.title,
+    body_text_length: (document.body?.innerText || '').length,
+    has_items_per_page: /Artikel\s+pro\s+Seite/i.test(document.body?.innerText || '')
   };
 }
 """
 
-def now():
+
+def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
-def number(value):
+
+def parse_number(value: str | None) -> float | None:
+    if not value:
+        return None
     try:
-        return float(value.replace(".", "").replace(",", ".")) if "," in value else float(value)
-    except Exception:
+        if "," in value:
+            return float(value.replace(".", "").replace(",", "."))
+        return float(value)
+    except ValueError:
         return None
 
-def prices(text):
-    matches = list(PRICE_RE.finditer(text))
-    vals = [number(m.group(1)) for m in matches]
-    vals = [v for v in vals if v is not None]
-    if not vals:
+
+def parse_prices(card_text: str) -> tuple[float | None, float | None]:
+    matches = list(PRICE_RE.finditer(card_text))
+    values = [parse_number(match.group(1)) for match in matches]
+    values = [value for value in values if value is not None]
+    if not values:
         return None, None
-    current = vals[0]
-    old = None
-    statt = re.search(r"\bstatt\b", text, re.I)
+
+    current_price = values[0]
+    old_price = None
+    statt = re.search(r"\bstatt\b", card_text, re.IGNORECASE)
     if statt:
-        match = PRICE_RE.search(text, statt.end())
-        if match:
-            old = number(match.group(1))
-    if old is None and len(vals) > 1:
-        old = vals[1]
-    return current, old
+        old_match = PRICE_RE.search(card_text, statt.end())
+        if old_match:
+            old_price = parse_number(old_match.group(1))
+    if old_price is None and len(values) >= 2:
+        old_price = values[1]
+    return current_price, old_price
 
-def page_url(base, n):
-    p = urlsplit(base)
-    q = parse_qs(p.query, keep_blank_values=True)
-    q["p"] = [str(n)]
-    return urlunsplit((p.scheme,p.netloc,p.path,urlencode(q,doseq=True),""))
 
-def page_info(page):
-    txt = page.locator("body").inner_text(timeout=7000)
-    m = PAGE_RE.search(re.sub(r"\s+"," ",txt))
-    return (int(m.group(1)),int(m.group(2)),txt) if m else (None,None,txt)
+def make_page_url(base_url: str, page_number: int) -> str:
+    parts = urlsplit(base_url)
+    query = parse_qs(parts.query, keep_blank_values=True)
+    query["p"] = [str(page_number)]
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query, doseq=True), ""))
 
-def candidates(page):
-    page.goto(ROOT + "/", wait_until="domcontentloaded", timeout=TIMEOUT)
-    page.wait_for_timeout(400)
-    links = page.locator("a[href]").evaluate_all("""els => els.map(a => ({
-      href:a.href, nav:!!a.closest('nav,header,.navigation-main,.main-navigation,.main-navigation-menu')
-    }))""")
-    out = {ROOT + path for path in SEEDS}
-    for item in links:
+
+def page_info(page) -> tuple[int | None, int | None, str]:
+    body = page.locator("body").inner_text(timeout=8000)
+    normalized = re.sub(r"\s+", " ", body)
+    # "1 von 37" is a page counter on SportSpar only when the listing's
+    # "Artikel pro Seite" control is present. This avoids SparClub carousels.
+    if not re.search(r"Artikel\s+pro\s+Seite", normalized, re.IGNORECASE):
+        return None, None, body
+    matches = list(PAGE_RE.finditer(normalized))
+    if not matches:
+        return None, None, body
+    marker = re.search(r"Artikel\s+pro\s+Seite", normalized, re.IGNORECASE)
+    assert marker is not None
+    match = min(matches, key=lambda item: abs(item.start() - marker.start()))
+    return int(match.group(1)), int(match.group(2)), body
+
+
+def collect_category_candidates(page) -> list[str]:
+    page.goto(ROOT + "/", wait_until="domcontentloaded", timeout=PAGE_TIMEOUT_MS)
+    page.wait_for_timeout(PAGE_READY_MS)
+    raw_links = page.locator("a[href]").evaluate_all(
+        """els => els.map(a => ({
+          href: a.href,
+          inNav: !!a.closest('nav, header, .navigation-main, .main-navigation, .main-navigation-menu'),
+          text: (a.innerText || a.getAttribute('title') || '').trim()
+        }))"""
+    )
+
+    candidates: set[str] = {ROOT + path for path in SEED_CATEGORIES}
+    for item in raw_links:
         try:
-            p = urlsplit(item["href"])
-            if p.hostname not in ("sportspar.de","www.sportspar.de"):
+            parts = urlsplit(item["href"])
+            if parts.hostname not in ("sportspar.de", "www.sportspar.de"):
                 continue
-            seg = [x for x in p.path.split("/") if x]
-            if not seg or len(seg)>5 or seg[0].lower() in EXCLUDED:
+            segments = [part for part in parts.path.split("/") if part]
+            if not segments or len(segments) > 5:
                 continue
-            if len(seg)>=2 or item["nav"]:
-                out.add(ROOT + "/" + "/".join(seg))
+            if segments[0].lower() in EXCLUDED_TOP_LEVEL:
+                continue
+            # Only category navigation links are followed. Product links are
+            # single-slug URLs and non-navigation nested links are ignored.
+            if item.get("inNav"):
+                candidates.add(ROOT + "/" + "/".join(segments))
         except Exception:
-            pass
-    result = sorted(out)
-    if len(result)>MAX_CATEGORIES:
-        seeds = {ROOT+x for x in SEEDS}
-        others = [x for x in result if x not in seeds]
-        others.sort(key=lambda x:(x.count("/"),len(x)),reverse=True)
-        result = sorted(seeds) + others[:MAX_CATEGORIES-len(seeds)]
+            continue
+
+    result = sorted(candidates)
+    if len(result) > MAX_CATEGORY_URLS:
+        seeds = {ROOT + path for path in SEED_CATEGORIES}
+        others = [url for url in result if url not in seeds]
+        others.sort(key=lambda url: (url.count("/"), len(url)), reverse=True)
+        result = sorted(seeds) + others[: max(0, MAX_CATEGORY_URLS - len(seeds))]
     return result
 
-def navigate(page,url):
-    last = None
+
+def navigate(page, url: str) -> None:
+    last_error = None
     for attempt in range(2):
         try:
-            response = page.goto(url,wait_until="domcontentloaded",timeout=TIMEOUT)
-            page.wait_for_timeout(350)
-            if response is None:
-                return
-            if response.status >= 400:
-                raise RuntimeError("HTTP " + str(response.status))
+            response = page.goto(url, wait_until="domcontentloaded", timeout=PAGE_TIMEOUT_MS)
+            page.wait_for_timeout(PAGE_READY_MS)
+            if response is not None and response.status >= 400:
+                raise RuntimeError(f"HTTP {response.status}")
             title = page.title()
-            body = page.locator("body").inner_text(timeout=5000)
-            if "Attention Required!" in title or "Sorry, you have been blocked" in body:
-                raise RuntimeError("Cloudflare/anti-bot blocked the page")
+            body = page.locator("body").inner_text(timeout=6000)
+            if (
+                "Attention Required!" in title
+                or "Sorry, you have been blocked" in body
+                or "Access denied" in body
+            ):
+                raise RuntimeError("Anti-bot protection blocked the listing page")
             return
         except Exception as exc:
-            last = exc
+            last_error = exc
             if attempt == 0:
                 time.sleep(1)
-    raise RuntimeError(f"{url}: {last}")
+    raise RuntimeError(f"{url}: {last_error}")
 
-def extract(page):
-    data = page.evaluate(CARD_SCRIPT)
-    result=[]
-    for raw in data.get("products",[]):
-        m = DISCOUNT_RE.search(raw.get("discount_text",""))
-        if not m:
+
+def extract_products(page) -> tuple[list[dict], int, str, bool]:
+    data = page.evaluate(CARD_EXTRACT_JS)
+    products: list[dict] = []
+    for raw in data.get("products", []):
+        match = DISCOUNT_RE.search(raw.get("discount_text", ""))
+        if not match:
             continue
-        discount=float(m.group(1).replace(",","."))
+        discount = float(match.group(1).replace(",", "."))
         if discount < MIN_DISCOUNT:
             continue
-        current,old=prices(raw.get("card_text",""))
-        if current is None or current<=0:
+        current_price, old_price = parse_prices(raw.get("card_text", ""))
+        if current_price is None or current_price <= 0:
             continue
-        if old is not None and old<=current:
-            old=None
-        result.append({
-            "title":raw["title"],"url":raw["url"],"image":raw.get("image") or None,
-            "current_price":round(current,2),"old_price":round(old,2) if old is not None else None,
-            "discount":round(discount,1),"category":data.get("h1") or "SportSpar",
-            "source_category_url":data.get("page_url") or page.url,"checked_at":now()
+        if old_price is not None and old_price <= current_price:
+            old_price = None
+
+        products.append({
+            "title": raw["title"],
+            "url": raw["url"],
+            "image": raw.get("image") or None,
+            "current_price": round(current_price, 2),
+            "old_price": round(old_price, 2) if old_price is not None else None,
+            "discount": round(discount, 1),
+            "category": data.get("h1") or "SportSpar",
+            "source_category_url": data.get("page_url") or page.url,
+            "checked_at": utc_now(),
         })
-    return result,int(data.get("card_count") or 0),data.get("h1") or ""
+    return (
+        products,
+        int(data.get("product_anchor_count") or 0),
+        data.get("h1") or "",
+        bool(data.get("has_items_per_page")),
+    )
 
-def old_products():
+
+def load_previous() -> dict:
     try:
-        data=json.loads(OUT.read_text(encoding="utf-8"))
-        return data.get("products",[]) if isinstance(data.get("products"),list) else []
-    except Exception:
-        return []
+        return json.loads(OUTPUT.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
 
-def merge(*groups):
-    by_url={}
+
+def merge_products(*groups: list[dict]) -> list[dict]:
+    by_url: dict[str, dict] = {}
     for group in groups:
-        for item in group:
-            if item.get("url"):
-                by_url[item["url"]]=item
-    return sorted(by_url.values(),key=lambda x:(-float(x.get("discount") or 0),x.get("title","").casefold()))
+        for product in group:
+            url = product.get("url")
+            if url:
+                by_url[url] = product
+    return sorted(
+        by_url.values(),
+        key=lambda item: (-float(item.get("discount") or 0), item.get("title", "").casefold()),
+    )
 
-def main():
-    started=now()
-    previous=old_products()
-    warnings=[]
-    found={}
-    category_total=0
-    page_total=0
-    recognized=0
-    complete=True
-    report_categories=[]
-    category_urls=[]
-    with sync_playwright() as pw:
-        browser=pw.chromium.launch(headless=True)
-        context=browser.new_context(
+
+def main() -> int:
+    started = utc_now()
+    previous = load_previous()
+    previous_products = previous.get("products", []) if isinstance(previous.get("products"), list) else []
+
+    warnings: list[str] = []
+    found_by_url: dict[str, dict] = {}
+    scanned_categories: list[dict] = []
+    category_urls: list[str] = []
+    categories_scanned = 0
+    listing_pages_scanned = 0
+    recognized_listings = 0
+    complete = True
+    debug_count = 0
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        context = browser.new_context(
             user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-            locale="de-DE",viewport={"width":1440,"height":1000}
+            locale="de-DE",
+            viewport={"width": 1440, "height": 1000},
         )
-        page=context.new_page()
-        page.route("**/*",lambda route: route.abort() if route.request.resource_type in ("image","font","media") else route.continue_())
+        page = context.new_page()
+        page.set_default_navigation_timeout(PAGE_TIMEOUT_MS)
+        page.route(
+            "**/*",
+            lambda route: route.abort()
+            if route.request.resource_type in ("image", "font", "media")
+            else route.continue_(),
+        )
+
         try:
-            category_urls=candidates(page)
-            print(f"SportSpar: {len(category_urls)} candidate category URLs discovered from navigation and seed pages")
-            for url in category_urls:
-                if page_total>=MAX_LISTING_PAGES:
-                    complete=False
-                    warnings.append("Reached page safety cap of "+str(MAX_LISTING_PAGES))
+            category_urls = collect_category_candidates(page)
+            print(f"SportSpar: discovered {len(category_urls)} category navigation URLs")
+            print("SportSpar category sample: " + json.dumps(category_urls[:30], ensure_ascii=False))
+
+            for category_url in category_urls:
+                if listing_pages_scanned >= MAX_LISTING_PAGES:
+                    complete = False
+                    warnings.append(f"Reached MAX_LISTING_PAGES={MAX_LISTING_PAGES}; crawl was capped.")
                     break
+
                 try:
-                    navigate(page,url)
-                except Exception as exc:
-                    msg=str(exc)
-                    if "HTTP 404" in msg or "HTTP 410" in msg:
+                    navigate(page, category_url)
+                    first_items, product_anchor_count, category_title, has_items_per_page = extract_products(page)
+                    current_page, total_pages, body_text = page_info(page)
+
+                    # Ignore normal content pages, club pages and other routes.
+                    # A product listing has the per-page control or real product links.
+                    if not has_items_per_page and product_anchor_count == 0:
+                        if debug_count < 12:
+                            title = page.title()
+                            print(
+                                f"SKIP non-listing: {category_url} | title={title[:80]!r} "
+                                f"| body_chars={len(body_text)} | product_links=0"
+                            )
+                            debug_count += 1
                         continue
-                    complete=False
-                    warnings.append(msg[:300])
-                    print("WARNING category:",msg[:200])
-                    continue
 
-                items,cards,title=extract(page)
-                current,total,_=page_info(page)
-                if total is None and cards==0 and not items:
-                    continue
-                recognized+=1
-                category_total+=1
-                page_total+=1
-                if total is None:
-                    complete=False
-                    warnings.append("Could not read pagination count: "+url)
-                elif current not in (None,1):
-                    complete=False
-                    warnings.append(f"Expected page 1 but page shows {current}: {url}")
-                elif cards==0 and not items:
-                    complete=False
-                    warnings.append("Listing recognized but card selector returned no products: "+url)
-                total=total or 1
-                report_categories.append({"url":url,"title":title or url,"pages":total,"deals50_page1":len(items)})
-                for item in items:
-                    found[item["url"]]=item
-                print(f"LISTING {category_total}: {url} | pages={total} | cards={cards} | deals50+={len(items)}")
+                    if product_anchor_count == 0:
+                        complete = False
+                        warnings.append(f"Listing marker found but no product links detected: {category_url}")
+                        continue
 
-                for n in range(2,total+1):
-                    if page_total>=MAX_LISTING_PAGES:
-                        complete=False
-                        warnings.append("Reached page safety cap of "+str(MAX_LISTING_PAGES))
-                        break
-                    target=page_url(url,n)
-                    try:
-                        navigate(page,target)
-                        actual,actual_total,_=page_info(page)
-                        if actual is not None and actual!=n:
-                            raise RuntimeError(f"Pagination mismatch: requested {n}, site shows {actual}")
-                        if actual_total is not None and actual_total!=total:
-                            raise RuntimeError(f"Page count changed during scan ({total} -> {actual_total})")
-                        subitems,subcards,_=extract(page)
-                        if subcards==0 and not subitems:
-                            raise RuntimeError("Page opened but no product cards were detected")
-                        for item in subitems:
-                            found[item["url"]]=item
-                        page_total+=1
-                        print(f"  PAGE {n}/{total}: cards={subcards} deals50+={len(subitems)}")
-                    except Exception as exc:
-                        complete=False
-                        warnings.append(f"{target}: {str(exc)[:220]}")
-                        print(f"WARNING page: {target} | {str(exc)[:160]}")
-                        break
-                time.sleep(0.1)
+                    recognized_listings += 1
+                    categories_scanned += 1
+                    listing_pages_scanned += 1
+
+                    if current_page not in (None, 1):
+                        complete = False
+                        warnings.append(f"Expected page 1 but page shows {current_page}: {category_url}")
+                    if total_pages is None:
+                        complete = False
+                        warnings.append(f"Could not read pagination count: {category_url}")
+                        total_pages = 1
+
+                    scanned_categories.append({
+                        "url": category_url,
+                        "title": category_title or category_url,
+                        "pages": total_pages,
+                        "products_50plus_page1": len(first_items),
+                    })
+                    for product in first_items:
+                        found_by_url[product["url"]] = product
+
+                    print(
+                        f"LISTING {categories_scanned}: {category_url} | pages={total_pages} "
+                        f"| product_links={product_anchor_count} | deals50+={len(first_items)}"
+                    )
+
+                    for page_number in range(2, total_pages + 1):
+                        if listing_pages_scanned >= MAX_LISTING_PAGES:
+                            complete = False
+                            warnings.append(f"Reached MAX_LISTING_PAGES={MAX_LISTING_PAGES}; crawl was capped.")
+                            break
+                        target_url = make_page_url(category_url, page_number)
+                        try:
+                            navigate(page, target_url)
+                            actual_page, actual_total, _ = page_info(page)
+                            if actual_page is not None and actual_page != page_number:
+                                raise RuntimeError(
+                                    f"Pagination mismatch: requested {page_number}, site shows {actual_page}"
+                                )
+                            if actual_total is not None and actual_total != total_pages:
+                                raise RuntimeError(
+                                    f"Page count changed during scan ({total_pages} -> {actual_total})"
+                                )
+                            items, sub_anchor_count, _, has_page_control = extract_products(page)
+                            if sub_anchor_count == 0 and not has_page_control:
+                                raise RuntimeError("Listing page loaded but no product listing was detected")
+                            for product in items:
+                                found_by_url[product["url"]] = product
+                            listing_pages_scanned += 1
+                            print(
+                                f"  PAGE {page_number}/{total_pages}: product_links={sub_anchor_count} "
+                                f"| deals50+={len(items)}"
+                            )
+                        except Exception as exc:
+                            complete = False
+                            warnings.append(f"{target_url}: {str(exc)[:240]}")
+                            print(f"WARNING page: {target_url} | {str(exc)[:180]}")
+                            break
+
+                    time.sleep(0.08)
+                except Exception as exc:
+                    message = str(exc)
+                    if "HTTP 404" in message or "HTTP 410" in message:
+                        continue
+                    complete = False
+                    warnings.append(message[:320])
+                    print(f"WARNING category: {message[:220]}")
+
         finally:
             context.close()
             browser.close()
 
-    new=list(found.values())
-    if recognized==0:
-        complete=False
-        warnings.append("No product listing pages recognised.")
-    if complete and not new:
-        complete=False
-        warnings.append("No 50%+ products found; previous catalogue retained.")
+    found = list(found_by_url.values())
+    if recognized_listings == 0:
+        complete = False
+        warnings.append("No SportSpar product listing pages were recognised.")
+    if complete and not found:
+        complete = False
+        warnings.append("A complete scan returned zero products with a 50%+ discount; previous data retained.")
 
     if complete:
-        products=merge(new)
-        status="complete"
-        message=f"Полный обход: {category_total} категорий, {page_total} страниц; найдено товаров со скидкой 50%+: {len(products)}."
+        products = merge_products(found)
+        status = "complete"
+        message = (
+            f"Полный обход: проверено категорий {categories_scanned}, страниц каталога {listing_pages_scanned}. "
+            f"Найдено актуальных товаров со скидкой 50%+: {len(products)}."
+        )
     else:
-        products=merge(previous,new)
-        status="partial" if products else "blocked"
-        message=f"Сбор SportSpar не завершён полностью. Новых товаров 50%+: {len(new)}. Предыдущий каталог сохранён; полнота не подтверждена."
+        products = merge_products(previous_products, found)
+        status = "partial" if products else "blocked"
+        message = (
+            f"Сбор SportSpar не завершён полностью. Найдено в текущем запуске: {len(found)} товаров 50%+. "
+            "Предыдущий список сохранён; полнота не подтверждена."
+        )
 
-    result={
-        "store":"SportSpar","source":ROOT,"minimum_discount":MIN_DISCOUNT,
-        "collection_status":status,"collection_message":message,
-        "checked_at":now(),"scan_started_at":started,
-        "categories_discovered":len(category_urls),"categories_scanned":category_total,
-        "listing_pages_scanned":page_total,"recognized_listings":recognized,
-        "products_found_this_scan":len(new),"products_count":len(products),
-        "warnings":warnings[:100],"categories":report_categories,"products":products
+    result = {
+        "store": "SportSpar",
+        "source": ROOT,
+        "minimum_discount": MIN_DISCOUNT,
+        "collection_status": status,
+        "collection_message": message,
+        "checked_at": utc_now(),
+        "scan_started_at": started,
+        "categories_discovered": len(category_urls),
+        "categories_scanned": categories_scanned,
+        "listing_pages_scanned": listing_pages_scanned,
+        "recognized_listings": recognized_listings,
+        "products_found_this_scan": len(found),
+        "products_count": len(products),
+        "warnings": warnings[:100],
+        "categories": scanned_categories,
+        "products": products,
     }
-    OUT.parent.mkdir(parents=True,exist_ok=True)
-    OUT.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     print("SPORTSPAR COLLECTION SUMMARY")
-    print(json.dumps({k:result[k] for k in (
-        "collection_status","collection_message","categories_discovered","categories_scanned",
-        "listing_pages_scanned","recognized_listings","products_found_this_scan","products_count","warnings"
-    )},ensure_ascii=False,indent=2))
+    print(json.dumps({key: result[key] for key in (
+        "collection_status", "collection_message", "categories_discovered",
+        "categories_scanned", "listing_pages_scanned", "recognized_listings",
+        "products_found_this_scan", "products_count", "warnings"
+    )}, ensure_ascii=False, indent=2))
     return 0
 
-if __name__=="__main__":
+
+if __name__ == "__main__":
     raise SystemExit(main())
