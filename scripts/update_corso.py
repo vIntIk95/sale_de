@@ -20,8 +20,8 @@ ROOT = "https://corso.de"
 LOGIN_URL = ROOT + "/customer/account/login/referer/aHR0cHM6Ly9jb3Jzby5kZS9jdXN0b21lci9hY2NvdW50L2luZGV4Lw~~/"
 OUTPUT = Path("corso/corso-products.json")
 MIN_DISCOUNT = 50.0
-MAX_CATEGORIES = 60
-MAX_INITIAL_CATEGORIES = 25
+MAX_CATEGORIES = 100
+MAX_INITIAL_CATEGORIES = 80
 MAX_PRODUCTS_TO_VISIT = 250
 PRODUCT_PATH_RE = re.compile(r"^/c\d+-\d+-.+\.html$", re.IGNORECASE)
 TIMEOUT = 15000
@@ -396,7 +396,10 @@ def main():
             except Exception as exc:
                 warnings.append(f"account page: {str(exc)[:220]}")
                 print(f"CORSO account page unavailable; continuing with seed categories: {str(exc)[:160]}")
-            category_urls = sorted(x for x in category_urls if x and not urlsplit(x).path.lower().startswith(("/brands", "/catalog", "/customer")))[:MAX_INITIAL_CATEGORIES]
+            category_candidates = sorted(x for x in category_urls if x and not urlsplit(x).path.lower().startswith(("/brands", "/catalog", "/customer")))
+            if len(category_candidates) > MAX_INITIAL_CATEGORIES:
+                warnings.append(f"Category discovery limit reached: {len(category_candidates)} discovered, scanning first {MAX_INITIAL_CATEGORIES}")
+            category_urls = category_candidates[:MAX_INITIAL_CATEGORIES]
             product_urls = set()
             log(f"CORSO: {len(category_urls)} category URLs queued (limit {MAX_CATEGORIES})")
             for category_index, category_url in enumerate(category_urls, 1):
@@ -431,6 +434,8 @@ def main():
                     if "HTTP 403" in error_text:
                         log("CORSO category access is blocked (HTTP 403). Stopping immediately; saved catalogue will not be replaced.")
                         break
+            if len(product_urls) > MAX_PRODUCTS_TO_VISIT:
+                warnings.append(f"Product discovery limit reached: {len(product_urls)} discovered, scanning first {MAX_PRODUCTS_TO_VISIT}")
             product_urls = sorted(product_urls)[:MAX_PRODUCTS_TO_VISIT]
             log(f"CORSO: {len(categories)} category pages scanned; {len(product_urls)} product URLs discovered")
             for index, url in enumerate(product_urls, 1):
