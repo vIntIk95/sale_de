@@ -17,14 +17,17 @@ MIN_DISCOUNT = 50.0
 MAX_CATEGORY_URLS = 220
 MAX_LISTING_PAGES = 1400
 PAGE_TIMEOUT_MS = 35000
-PAGE_READY_MS = 1100
+PAGE_READY_MS = 1200
 
+# Top-level product departments and important category branches.
+# The navigation discovery below adds all deeper product categories.
 SEED_CATEGORIES = [
-    "/aktionen",
-    "/deal",
-    "/topseller",
-    "/mode-sportswear",
-    "/weitere-sportarten",
+    "/aktionen", "/deal", "/topseller", "/top-100", "/mode-sportswear",
+    "/weitere-sportarten", "/fussball", "/fitness", "/schuhe",
+    "/tierbedarf", "/game-fun", "/arbeitsequipment", "/reisegepaeck",
+    "/e-sports", "/balkon-garten", "/baby", "/colabos", "/kostueme",
+    "/home-gym", "/schaukeln", "/wellness-massage", "/camping-collection",
+    "/kindheitshelden", "/multipacks",
     "/mode-sportswear/herrenbekleidung",
     "/mode-sportswear/herrenbekleidung/sweatshirts-pullover",
     "/mode-sportswear/herrenbekleidung/hosen",
@@ -45,9 +48,9 @@ SEED_CATEGORIES = [
     "/mode-sportswear/damenbekleidung/damen-socken",
     "/mode-sportswear/kinderbekleidung",
     "/mode-sportswear/accessoires",
-    "/schuhe/herrenschuhe",
-    "/schuhe/damenschuhe",
-    "/schuhe/kinderschuhe",
+    "/mode-sportswear/herrenschuhe",
+    "/mode-sportswear/damenschuhe",
+    "/mode-sportswear/kinderschuhe",
     "/weitere-sportarten/laufsport/laufschuhe",
 ]
 EXCLUDED_TOP_LEVEL = {
@@ -56,12 +59,12 @@ EXCLUDED_TOP_LEVEL = {
     "agb", "widerruf", "versand", "zahlung", "service", "faq", "blog",
     "jobs-und-stellenangebote", "ueber-uns", "presse", "cart", "warenkorb",
     "widgets", "bundles", "detail", "media", "sparclub", "club", "hilfe",
-    "retoure", "lieferung", "zahlungsmethoden",
+    "retoure", "lieferung", "zahlungsmethoden", "cat", "magazin",
 }
 
 PRICE_RE = re.compile(r"(?<!\d)(\d{1,5}(?:\.\d{3})*[.,]\d{2})(?!\d)")
 DISCOUNT_RE = re.compile(r"[-−–]\s*(\d{1,3}(?:[.,]\d+)?)\s*%")
-PAGE_RE = re.compile(r"\b(\d{1,4})\s+von\s+(\d{1,4})\b", re.IGNORECASE)
+PAGE_RE = re.compile(r"\b(\d{1,4})\s*von\s*(\d{1,4})\b", re.IGNORECASE)
 
 CARD_EXTRACT_JS = r"""
 () => {
@@ -78,35 +81,42 @@ CARD_EXTRACT_JS = r"""
       const u = new URL(href, location.href);
       if (!['sportspar.de','www.sportspar.de'].includes(u.hostname)) return null;
       const parts = u.pathname.split('/').filter(Boolean);
+      // SportSpar product detail links use a single long slug. Multi-segment
+      // URLs are category/content routes and must not be treated as products.
       if (parts.length !== 1 || parts[0].length < 12 || excluded.has(parts[0].toLowerCase())) return null;
       return u.origin + u.pathname.replace(/\/+$/, '');
     } catch (_) { return null; }
   };
 
-  const anchors = Array.from(document.querySelectorAll('a[href]'))
-    .filter(a => productUrl(a.href));
+  const anchors = Array.from(document.querySelectorAll('a[href]')).filter(a => productUrl(a.href));
   const result = new Map();
 
   for (const anchor of anchors) {
+    const url = productUrl(anchor.href);
+    if (!url) continue;
+
     let card = null;
     let cardText = '';
     let node = anchor;
     for (let depth = 0; node && depth < 12; depth++, node = node.parentElement) {
       const text = (node.innerText || node.textContent || '').replace(/\s+/g,' ').trim();
-      if (text.length > 2200) continue;
-      if (discountRe.test(text) && priceRe.test(text)) {
-        card = node;
-        cardText = text;
-        break;
-      }
+      if (text.length > 1500) continue;
+      if (!discountRe.test(text) || !priceRe.test(text)) continue;
+
+      // Avoid grabbing a whole page/slider that contains several product cards.
+      const linkedProducts = new Set(
+        Array.from(node.querySelectorAll('a[href]')).map(a => productUrl(a.href)).filter(Boolean)
+      );
+      if (linkedProducts.size > 1) continue;
+
+      card = node;
+      cardText = text;
+      break;
     }
     if (!card) continue;
 
     const discount = cardText.match(discountRe);
     if (!discount) continue;
-    const url = productUrl(anchor.href);
-    if (!url) continue;
-
     const sameProductLinks = Array.from(card.querySelectorAll('a[href]'))
       .filter(a => productUrl(a.href) === url);
     const title = sameProductLinks
@@ -128,19 +138,34 @@ CARD_EXTRACT_JS = r"""
     }
     try { image = image ? new URL(image, location.href).href : ''; } catch (_) {}
 
-    const record = {url,title,card_text:cardText,discount_text:discount[1],image};
+    // Keep the whole badge ("-62%"), not only the number ("62").
+    const record = {url,title,card_text:cardText,discount_text:discount[0],image};
     const old = result.get(url);
     if (!old || record.title.length > old.title.length) result.set(url,record);
   }
 
+  const bodyText = document.body?.innerText || '';
+  const hasItemsPerPage = /Artikel\s+pro\s+Seite/i.test(bodyText);
+  const paginationSelectors = [
+    '.pagination-nav', '.pagination', '.pagination--list', '.listing--paging',
+    '.page-nav', '[class*="pagination"]', '[aria-label*="pagination" i]'
+  ];
+  const paginationText = Array.from(document.querySelectorAll(paginationSelectors.join(',')))
+    .map(el => (el.innerText || '').replace(/\s+/g,' ').trim())
+    .filter(Boolean)
+    .join(' | ');
+
+  const pageLinks = Array.from(document.querySelectorAll('a[href]')).map(a => a.href);
   return {
-    product_anchor_count: anchors.length,
     products: Array.from(result.values()),
+    product_card_count: result.size,
     h1: (document.querySelector('h1')?.innerText || document.title || '').trim(),
     page_url: location.href,
     title: document.title,
-    body_text_length: (document.body?.innerText || '').length,
-    has_items_per_page: /Artikel\s+pro\s+Seite/i.test(document.body?.innerText || '')
+    has_items_per_page: hasItemsPerPage,
+    pagination_text: paginationText,
+    body_text: bodyText.slice(0, 12000),
+    page_links: pageLinks
   };
 }
 """
@@ -187,20 +212,55 @@ def make_page_url(base_url: str, page_number: int) -> str:
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query, doseq=True), ""))
 
 
-def page_info(page) -> tuple[int | None, int | None, str]:
-    body = page.locator("body").inner_text(timeout=8000)
-    normalized = re.sub(r"\s+", " ", body)
-    # "1 von 37" is a page counter on SportSpar only when the listing's
-    # "Artikel pro Seite" control is present. This avoids SparClub carousels.
-    if not re.search(r"Artikel\s+pro\s+Seite", normalized, re.IGNORECASE):
-        return None, None, body
-    matches = list(PAGE_RE.finditer(normalized))
-    if not matches:
-        return None, None, body
-    marker = re.search(r"Artikel\s+pro\s+Seite", normalized, re.IGNORECASE)
-    assert marker is not None
-    match = min(matches, key=lambda item: abs(item.start() - marker.start()))
-    return int(match.group(1)), int(match.group(2)), body
+def discover_page_info(page) -> tuple[int | None, int | None, dict]:
+    """Read page count from the visible listing pager, not unrelated page text."""
+    data = page.evaluate(
+        """() => {
+          const body = document.body?.innerText || '';
+          const selectors = [
+            '.pagination-nav','.pagination','.pagination--list','.listing--paging',
+            '.page-nav','[class*="pagination"]','[aria-label*="pagination" i]'
+          ];
+          const paginationText = Array.from(document.querySelectorAll(selectors.join(',')))
+            .map(el => (el.innerText || '').replace(/\\\\s+/g,' ').trim())
+            .filter(Boolean).join(' | ');
+          const pageLinks = Array.from(document.querySelectorAll('a[href]')).map(a => a.href);
+          return {
+            body,
+            paginationText,
+            hasItemsPerPage: /Artikel\\\\s+pro\\\\s+Seite/i.test(body),
+            pageLinks
+          };
+        }"""
+    )
+
+    marker_text = data.get("paginationText") or ""
+    body_text = data.get("body") or ""
+    has_items_per_page = bool(data.get("hasItemsPerPage"))
+
+    def parse_counter(text: str):
+        normalized = re.sub(r"\\s+", " ", text.replace("\\xa0", " "))
+        matches = list(PAGE_RE.finditer(normalized))
+        if not matches:
+            return None
+        return int(matches[-1].group(1)), int(matches[-1].group(2))
+
+    counter = parse_counter(marker_text)
+    if counter is None and has_items_per_page:
+        counter = parse_counter(body_text)
+
+    if counter is not None:
+        current, total = counter
+        return current, total, data
+
+    # For single-page category listings there may be no pager. Only assume
+    # one page when the actual per-page control exists and no page links exist.
+    has_next_page_link = any(
+        re.search(r"(?:[?&])p=\\d+", link) for link in data.get("pageLinks", [])
+    )
+    if has_items_per_page and not has_next_page_link:
+        return 1, 1, data
+    return None, None, data
 
 
 def collect_category_candidates(page) -> list[str]:
@@ -221,12 +281,10 @@ def collect_category_candidates(page) -> list[str]:
             if parts.hostname not in ("sportspar.de", "www.sportspar.de"):
                 continue
             segments = [part for part in parts.path.split("/") if part]
-            if not segments or len(segments) > 5:
+            if len(segments) < 2 or len(segments) > 5:
                 continue
             if segments[0].lower() in EXCLUDED_TOP_LEVEL:
                 continue
-            # Only category navigation links are followed. Product links are
-            # single-slug URLs and non-navigation nested links are ignored.
             if item.get("inNav"):
                 candidates.add(ROOT + "/" + "/".join(segments))
         except Exception:
@@ -265,7 +323,7 @@ def navigate(page, url: str) -> None:
     raise RuntimeError(f"{url}: {last_error}")
 
 
-def extract_products(page) -> tuple[list[dict], int, str, bool]:
+def extract_products(page) -> tuple[list[dict], int, str, bool, dict]:
     data = page.evaluate(CARD_EXTRACT_JS)
     products: list[dict] = []
     for raw in data.get("products", []):
@@ -294,9 +352,10 @@ def extract_products(page) -> tuple[list[dict], int, str, bool]:
         })
     return (
         products,
-        int(data.get("product_anchor_count") or 0),
+        int(data.get("product_card_count") or 0),
         data.get("h1") or "",
         bool(data.get("has_items_per_page")),
+        data,
     )
 
 
@@ -364,37 +423,42 @@ def main() -> int:
 
                 try:
                     navigate(page, category_url)
-                    first_items, product_anchor_count, category_title, has_items_per_page = extract_products(page)
-                    current_page, total_pages, body_text = page_info(page)
+                    first_items, product_card_count, category_title, has_items_per_page, card_data = extract_products(page)
+                    current_page, total_pages, page_data = discover_page_info(page)
 
-                    # Ignore normal content pages, club pages and other routes.
-                    # A product listing has the per-page control or real product links.
-                    if not has_items_per_page and product_anchor_count == 0:
-                        if debug_count < 12:
-                            title = page.title()
+                    # Ignore normal content pages, recommendations and product details:
+                    # only a real catalogue page with an "Artikel pro Seite" control is scanned.
+                    if not has_items_per_page:
+                        if debug_count < 18:
                             print(
-                                f"SKIP non-listing: {category_url} | title={title[:80]!r} "
-                                f"| body_chars={len(body_text)} | product_links=0"
+                                f"SKIP non-listing: {category_url} | title={page.title()[:80]!r} "
+                                f"| product_cards={product_card_count} | pager={str(page_data.get('paginationText',''))[:100]!r}"
                             )
                             debug_count += 1
                         continue
 
-                    if product_anchor_count == 0:
+                    if product_card_count == 0:
                         complete = False
-                        warnings.append(f"Listing marker found but no product links detected: {category_url}")
+                        warnings.append(
+                            f"Listing marker found but no product cards extracted: {category_url}; "
+                            f"pager={str(page_data.get('paginationText',''))[:160]}"
+                        )
                         continue
 
                     recognized_listings += 1
                     categories_scanned += 1
                     listing_pages_scanned += 1
 
+                    if total_pages is None:
+                        complete = False
+                        warnings.append(
+                            f"Could not read pagination count: {category_url}; "
+                            f"pager={str(page_data.get('paginationText',''))[:160]}"
+                        )
+                        total_pages = 1
                     if current_page not in (None, 1):
                         complete = False
                         warnings.append(f"Expected page 1 but page shows {current_page}: {category_url}")
-                    if total_pages is None:
-                        complete = False
-                        warnings.append(f"Could not read pagination count: {category_url}")
-                        total_pages = 1
 
                     scanned_categories.append({
                         "url": category_url,
@@ -407,8 +471,15 @@ def main() -> int:
 
                     print(
                         f"LISTING {categories_scanned}: {category_url} | pages={total_pages} "
-                        f"| product_links={product_anchor_count} | deals50+={len(first_items)}"
+                        f"| product_cards={product_card_count} | deals50+={len(first_items)}"
                     )
+                    if total_pages == 1 and current_page is None and debug_count < 18:
+                        print(
+                            f"PAGEINFO DEBUG: {category_url} | "
+                            f"pager={str(page_data.get('paginationText',''))[:200]!r} | "
+                            f"has_items_per_page={has_items_per_page}"
+                        )
+                        debug_count += 1
 
                     for page_number in range(2, total_pages + 1):
                         if listing_pages_scanned >= MAX_LISTING_PAGES:
@@ -418,7 +489,7 @@ def main() -> int:
                         target_url = make_page_url(category_url, page_number)
                         try:
                             navigate(page, target_url)
-                            actual_page, actual_total, _ = page_info(page)
+                            actual_page, actual_total, next_page_data = discover_page_info(page)
                             if actual_page is not None and actual_page != page_number:
                                 raise RuntimeError(
                                     f"Pagination mismatch: requested {page_number}, site shows {actual_page}"
@@ -427,14 +498,14 @@ def main() -> int:
                                 raise RuntimeError(
                                     f"Page count changed during scan ({total_pages} -> {actual_total})"
                                 )
-                            items, sub_anchor_count, _, has_page_control = extract_products(page)
-                            if sub_anchor_count == 0 and not has_page_control:
-                                raise RuntimeError("Listing page loaded but no product listing was detected")
+                            items, sub_card_count, _, has_page_control, _ = extract_products(page)
+                            if sub_card_count == 0 or not has_page_control:
+                                raise RuntimeError("Listing page loaded but product cards/pagination were not detected")
                             for product in items:
                                 found_by_url[product["url"]] = product
                             listing_pages_scanned += 1
                             print(
-                                f"  PAGE {page_number}/{total_pages}: product_links={sub_anchor_count} "
+                                f"  PAGE {page_number}/{total_pages}: product_cards={sub_card_count} "
                                 f"| deals50+={len(items)}"
                             )
                         except Exception as exc:
