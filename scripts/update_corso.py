@@ -20,10 +20,11 @@ ROOT = "https://corso.de"
 LOGIN_URL = ROOT + "/customer/account/login/referer/aHR0cHM6Ly9jb3Jzby5kZS9jdXN0b21lci9hY2NvdW50L2luZGV4Lw~~/"
 OUTPUT = Path("corso/corso-products.json")
 MIN_DISCOUNT = 50.0
-MAX_CATEGORIES = 120
-MAX_PRODUCTS_TO_VISIT = 2500
-TIMEOUT = 30000
-WAIT = 7000
+MAX_CATEGORIES = 35
+MAX_PRODUCTS_TO_VISIT = 250
+TIMEOUT = 15000
+WAIT = 3000
+MAX_RUNTIME_SECONDS = 8 * 60
 
 SEED_CATEGORIES = [
     "/aktionen.html", "/neu.html", "/damen.html", "/neu/neue-herrenmode.html",
@@ -180,6 +181,9 @@ DETAIL_JS = r"""
   return {title, image, current_price: current, old_price: old, discount, body_text: body.slice(0, 1800)};
 }
 """
+
+def log(message):
+    print(message, flush=True)
 
 def now():
     return datetime.now(timezone.utc).isoformat()
@@ -350,10 +354,13 @@ def main():
             # Use Chromium's native Windows user agent; do not advertise Linux from a Windows runner.
         )
         page = context.new_page()
-        page.set_default_timeout(10000)
+        page.set_default_timeout(8000)
+        page.set_default_navigation_timeout(TIMEOUT)
+        deadline = time.monotonic() + MAX_RUNTIME_SECONDS
+        log(f"CORSO: collector started; hard time limit {MAX_RUNTIME_SECONDS // 60} min; navigation timeout {TIMEOUT // 1000}s")
         try:
             login(page, email, password)
-            print("CORSO login: successful (credentials hidden)")
+            log("CORSO login: successful (credentials hidden)")
             # Do not make the public homepage a single point of failure:
             # CORSO may return HTTP 403 for "/" even after a valid customer login.
             # Start from the authenticated account page and continue with known
@@ -374,10 +381,17 @@ def main():
                 print(f"CORSO account page unavailable; continuing with seed categories: {str(exc)[:160]}")
             category_urls = sorted(x for x in category_urls if x)[:MAX_CATEGORIES]
             product_urls = set()
-            for category_url in category_urls:
+            log(f"CORSO: {len(category_urls)} category URLs queued (limit {MAX_CATEGORIES})")
+            for category_index, category_url in enumerate(category_urls, 1):
+                if time.monotonic() >= deadline:
+                    warnings.append("Global time limit reached during category scan")
+                    log("CORSO: global time limit reached; stopping category scan")
+                    break
+                log(f"CORSO: category {category_index}/{len(category_urls)}: {category_url}")
                 try:
                     data = collect_page(page, category_url)
                     categories.append({"url": category_url, "title": data.get("title"), "product_links": len(data.get("product_links", []))})
+                    log(f"CORSO: category OK; product links={len(data.get('product_links', []))}")
                     for item in data.get("products", []):
                         url = normalize_url(item.get("url", ""))
                         if url:
@@ -398,17 +412,25 @@ def main():
                     # Stop this pass instead of sending the same blocked request
                     # to dozens of other category URLs.
                     if "HTTP 403" in error_text:
-                        print(
-                            "CORSO category access is blocked (HTTP 403). "
-                            "Stopping this scan without replacing the saved catalogue."
-                        )
+                        log("CORSO category access is blocked (HTTP 403). Stopping immediately; saved catalogue will not be replaced.")
                         break
             product_urls = sorted(product_urls)[:MAX_PRODUCTS_TO_VISIT]
-            print(f"CORSO: {len(categories)} category pages, {len(product_urls)} product URLs discovered")
+            log(f"CORSO: {len(categories)} category pages scanned; {len(product_urls)} product URLs discovered")
             for index, url in enumerate(product_urls, 1):
+                if time.monotonic() >= deadline:
+                    warnings.append("Global time limit reached during product scan")
+                    log("CORSO: global time limit reached; stopping product scan")
+                    break
+                if index == 1 or index % 10 == 0:
+                    log(f"CORSO: product {index}/{len(product_urls)}: {url}")
                 try:
                     response = page.goto(url, wait_until="domcontentloaded", timeout=TIMEOUT)
+                    if response and response.status == 403:
+                        warnings.append(f"{url}: HTTP 403")
+                        log("CORSO product access returned HTTP 403; stopping immediately.")
+                        break
                     if response and response.status >= 400:
+                        warnings.append(f"{url}: HTTP {response.status}")
                         continue
                     try:
                         page.wait_for_function("() => !!document.querySelector('h1') || (document.body?.innerText || '').length > 100", timeout=WAIT)
@@ -430,7 +452,7 @@ def main():
                         }
                     checked += 1
                     if index % 50 == 0:
-                        print(f"CORSO detail pages checked: {index}/{len(product_urls)}; 50%+ deals: {len(found)}")
+                        log(f"CORSO detail pages checked: {index}/{len(product_urls)}; 50%+ deals: {len(found)}")
                 except Exception as exc:
                     warnings.append(f"{url}: {str(exc)[:180]}")
                 if index % 20 == 0:
@@ -442,12 +464,12 @@ def main():
     products = sorted(found.values(), key=lambda x: (-x["discount"], x["title"].casefold()))
     # Do not replace a previously useful catalogue with an empty or failed login result.
     if not products:
-        print("CORSO DIAGNOSTICS — category scan failures:")
+        log("CORSO DIAGNOSTICS — category scan failures:")
         for warning in warnings[:30]:
-            print(f"  - {warning}")
+            log(f"  - {warning}")
         if not warnings:
-            print("  - No page errors were recorded; check product-card selectors and account price visibility.")
-        print(f"CORSO DIAGNOSTICS — categories discovered: {len(category_urls)}; category pages scanned: {len(categories)}; product URLs: {len(product_urls)}; product details checked: {checked}")
+            log("  - No page errors were recorded; check product-card selectors and account price visibility.")
+        log(f"CORSO DIAGNOSTICS — categories discovered: {len(category_urls)}; category pages scanned: {len(categories)}; product URLs: {len(product_urls)}; product details checked: {checked}")
         raise RuntimeError("CORSO login worked, but no verified products with 50%+ discount and readable prices were found; existing catalogue was not overwritten. See CORSO DIAGNOSTICS above.")
     result = {
         "store": "CORSO", "source": ROOT, "minimum_discount": MIN_DISCOUNT,
@@ -460,8 +482,8 @@ def main():
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("CORSO COLLECTION SUMMARY")
-    print(json.dumps({k: result[k] for k in ("collection_status","collection_message","categories_discovered","categories_scanned","product_pages_scanned","products_count","warnings")}, ensure_ascii=False, indent=2))
+    log("CORSO COLLECTION SUMMARY")
+    log(json.dumps({k: result[k] for k in ("collection_status","collection_message","categories_discovered","categories_scanned","product_pages_scanned","products_count","warnings")}, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":
     main()
