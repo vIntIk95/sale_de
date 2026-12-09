@@ -10,6 +10,8 @@ import json
 import os
 import re
 import time
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
@@ -19,16 +21,20 @@ from playwright.sync_api import sync_playwright
 ROOT = "https://corso.de"
 LOGIN_URL = ROOT + "/customer/account/login/referer/aHR0cHM6Ly9jb3Jzby5kZS9jdXN0b21lci9hY2NvdW50L2luZGV4Lw~~/"
 OUTPUT = Path("corso/corso-products.json")
+STATE_DIR = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "SALE_RADAR_DE"
+STATE_FILE = STATE_DIR / "corso-scan-state.json"
 MIN_DISCOUNT = 50.0
-MAX_CATEGORIES = 35
-MAX_PRODUCTS_TO_VISIT = 250
+MAX_CATEGORIES = 100
+MAX_INITIAL_CATEGORIES = 100
+MAX_PRODUCTS_PER_RUN = 900
+PRODUCT_PATH_RE = re.compile(r"(?:^|/)c\d+-\d+-[^/]+\.html$", re.IGNORECASE)
 TIMEOUT = 15000
-WAIT = 3000
-MAX_RUNTIME_SECONDS = 8 * 60
+WAIT = 1000
+MAX_RUNTIME_SECONDS = 7 * 60
 
 SEED_CATEGORIES = [
     "/aktionen.html", "/neu.html", "/damen.html", "/neu/neue-herrenmode.html",
-    "/kinder/schuhe.html", "/brands",
+    "/kinder/schuhe.html",
 ]
 EXCLUDED = {
     "account", "login", "logout", "register", "registrierung", "warenkorb",
@@ -57,14 +63,16 @@ EXTRACT_JS = r"""
       const path = u.pathname.toLowerCase();
       if (/\.(pdf|jpg|jpeg|png|webp|svg)$/i.test(path)) return null;
       const first = path.split('/').filter(Boolean)[0] || '';
-      if (['account','login','logout','register','registrierung','warenkorb','cart','checkout','kontakt','impressum','datenschutz','agb','widerruf','versand','zahlung','hilfe','newsletter','search'].includes(first)) return null;
+      if (['account','login','logout','register','registrierung','warenkorb','cart','checkout','kontakt','impressum','datenschutz','agb','widerruf','versand','zahlung','hilfe','newsletter','search','brands','catalog','brand'].includes(first)) return null;
+      if (u.searchParams.has('brand') || u.searchParams.has('manufacturer')) return null;
       return u.origin + u.pathname.replace(/\/+$/, '') + (u.search || '');
     } catch (_) { return null; }
   }
 
   const cardSelectors = [
-    '[class*="product-box"]','[class*="product-item"]','[class*="product-card"]',
-    '.product--box','.product-box','.product-list-item','article'
+    '.product-item-info', '.product-item', '.product--box', '.product-box',
+    '.product-list-item', '[data-product-id]', '[class*="product-card"]',
+    '[class*="product-box"]', '[class*="product-item"]', '[class*="product"]'
   ];
   const cards = [];
   for (const selector of cardSelectors) {
@@ -77,7 +85,7 @@ EXTRACT_JS = r"""
   for (const card of cards) {
     const links = Array.from(card.querySelectorAll('a[href]'))
       .map(a => ({url: sameHostUrl(a.href), text: clean(a.innerText || a.title || a.getAttribute('aria-label'))}))
-      .filter(x => x.url);
+      .filter(x => x.url && /(?:^|\/)c\d+-\d+-[^/]+\.html$/i.test(new URL(x.url).pathname));
     if (!links.length) continue;
     const text = clean(card.innerText || card.textContent);
     const discount = text.match(discountPattern);
@@ -104,10 +112,17 @@ EXTRACT_JS = r"""
   }
 
   const productLinks = Array.from(document.querySelectorAll('a[href]'))
-    .map(a => sameHostUrl(a.href)).filter(Boolean);
+    .filter(a => a.closest('.product-item-info, .product-item, .product--box, .product-box, .product-list-item, [data-product-id], [class*="product-card"], [class*="product-box"], [class*="product-item"]'))
+    .map(a => sameHostUrl(a.href)).filter(Boolean)
+    .filter(u => /(?:^|\/)c\d+-\d+-[^/]+\.html$/i.test(new URL(u).pathname));
   const navLinks = Array.from(document.querySelectorAll('nav a[href], header a[href], .navigation a[href], .main-navigation a[href]'))
     .map(a => sameHostUrl(a.href)).filter(Boolean);
-
+  const categoryLinks = Array.from(document.querySelectorAll('a[href]'))
+    .map(a => sameHostUrl(a.href)).filter(Boolean)
+    .filter(u => /\.html(?:\?|$)/i.test(u) && !/(?:^|\/)c\d+-\d+-[^/]+\.html$/i.test(new URL(u).pathname));
+  const paginationLinks = Array.from(document.querySelectorAll('a[rel="next"], .pages a.next, .pages-items a, .pagination a, a[href*="?p="], a[href*="&p="]'))
+    .map(a => sameHostUrl(a.href)).filter(Boolean)
+    .filter(u => new URL(u).searchParams.has('p'));
   const ld = [];
   for (const node of document.querySelectorAll('script[type="application/ld+json"]')) {
     try { ld.push(JSON.parse(node.textContent)); } catch (_) {}
@@ -116,7 +131,14 @@ EXTRACT_JS = r"""
     url: location.href,
     title: clean(document.querySelector('h1')?.innerText || document.title),
     products, product_links: Array.from(new Set(productLinks)),
-    nav_links: Array.from(new Set(navLinks)), json_ld: ld,
+    nav_links: Array.from(new Set(navLinks)), category_links: Array.from(new Set(categoryLinks)),
+    pagination_links: Array.from(new Set(paginationLinks)), json_ld: ld,
+    diagnostics: {
+      anchor_count: document.querySelectorAll('a[href]').length,
+      productish_element_count: document.querySelectorAll('[class*="product"], [data-product-id], [itemtype*="Product"]').length,
+      card_selector_counts: Object.fromEntries(cardSelectors.map(sel => [sel, document.querySelectorAll(sel).length])),
+      html_anchor_samples: Array.from(document.querySelectorAll('a[href]')).map(a => ({href: a.href, text: clean(a.innerText || a.title)})).filter(x => /\.html(?:[?#]|$)/i.test(x.href)).slice(0, 20)
+    },
     body_text: clean(document.body?.innerText).slice(0, 10000)
   };
 }
@@ -125,15 +147,28 @@ EXTRACT_JS = r"""
 DETAIL_JS = r"""
 () => {
   const clean = s => (s || '').replace(/\s+/g, ' ').trim();
-  const parsePrice = s => {
-    if (s == null) return null;
-    const n = Number(String(s).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.'));
+  // Schema.org prices commonly use a dot decimal (129.99), while visible
+  // German prices use comma decimals and optional dot thousands (1.299,99 €).
+  const parsePrice = value => {
+    if (value == null || value === '') return null;
+    if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? value : null;
+    let raw = String(value).replace(/[^\d,.-]/g, '');
+    if (!raw) return null;
+    if (raw.includes(',')) {
+      raw = raw.replace(/\./g, '').replace(',', '.');
+    } else if ((raw.match(/\./g) || []).length > 1) {
+      raw = raw.replace(/\./g, '');
+    } else if (/\.\d{3}$/.test(raw)) {
+      raw = raw.replace(/\\./g, '');
+    }
+    const n = Number(raw);
     return Number.isFinite(n) && n > 0 ? n : null;
   };
-  let title = clean(document.querySelector('h1')?.innerText || document.title);
+  let title = clean(document.querySelector('h1')?.innerText || '');
   let image = document.querySelector('meta[property="og:image"]')?.content ||
               document.querySelector('img[itemprop="image"]')?.src ||
               document.querySelector('main img, .product-detail img')?.src || null;
+  try { image = image ? new URL(image, location.href).href : null; } catch (_) { image = null; }
   let current = null, old = null, discount = null;
   const jsonNodes = Array.from(document.querySelectorAll('script[type="application/ld+json"]'));
   const visit = obj => {
@@ -150,12 +185,17 @@ DETAIL_JS = r"""
 
   const priceSelectors = [
     '[itemprop="price"]','meta[property="product:price:amount"]',
-    '.price--content','.product--price','.price-unit','.price'
+    '[data-price-amount][data-price-type="finalPrice"]',
+    '[data-price-amount]','.price--content','.product--price',
+    '.price-unit','.special-price .price','.price'
   ];
   for (const selector of priceSelectors) {
     const el = document.querySelector(selector);
     if (!el) continue;
-    current = current || parsePrice(el.getAttribute('content') || el.innerText || el.textContent);
+    current = current || parsePrice(
+      el.getAttribute('content') || el.getAttribute('data-price-amount') ||
+      el.innerText || el.textContent
+    );
     if (current) break;
   }
   const body = clean(document.body?.innerText);
@@ -166,11 +206,19 @@ DETAIL_JS = r"""
     const n = Number(match[1].replace(/\./g, '').replace(',', '.'));
     if (Number.isFinite(n) && n > 0 && !prices.includes(n)) prices.push(n);
   }
-  const oldSelectors = ['del','s','.price--discount-old','.price--old','.list-price','[class*="crossed"]'];
+  const oldSelectors = [
+    'del','s','[data-price-type="oldPrice"]',
+    '.old-price','.old-price .price','.price--discount-old',
+    '.price--old','.list-price','.rrp-price',
+    '[class*="old-price"]','[class*="crossed"]','[class*="strike"]'
+  ];
   for (const selector of oldSelectors) {
     const el = document.querySelector(selector);
     if (!el) continue;
-    old = parsePrice(el.innerText || el.textContent);
+    old = parsePrice(
+      el.getAttribute('content') || el.getAttribute('data-price-amount') ||
+      el.innerText || el.textContent
+    );
     if (old) break;
   }
   if (!current && prices.length) current = prices[0];
@@ -193,7 +241,20 @@ def normalize_url(url):
     if p.hostname not in ("corso.de", "www.corso.de") or p.scheme not in ("http", "https"):
         return None
     query = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if k.lower() not in ("utm_source", "utm_medium", "utm_campaign", "gclid", "fbclid")]
-    return urlunsplit(("https", "corso.de", p.path.rstrip("/"), urlencode(query), ""))
+    path = p.path.rstrip("/") or "/"
+    first = path.strip("/").split("/", 1)[0].lower()
+    if first in EXCLUDED or first in ("brands", "brand", "catalog"):
+        return None
+    if any(k.lower() in ("brand", "manufacturer") for k, _ in query):
+        return None
+    return urlunsplit(("https", "corso.de", path, urlencode(query), ""))
+
+def is_product_url(url):
+    try:
+        return bool(PRODUCT_PATH_RE.search(urlsplit(url).path))
+    except Exception:
+        return False
+
 
 def _visible_input(page, kind):
     """Return a visible, enabled login input; ignore hidden duplicate Magento fields."""
@@ -336,154 +397,287 @@ def main():
     password = os.environ.get("CORSO_PASSWORD", "")
     if not email or not password:
         raise RuntimeError("Не заданы CORSO_EMAIL и CORSO_PASSWORD в GitHub Secrets.")
+
     previous = {}
     try:
         previous = json.loads(OUTPUT.read_text(encoding="utf-8"))
     except Exception:
         pass
 
+    state = {"queue": [], "cursor": 0, "products": {}, "checked_urls": [], "failed_urls": {}}
+    try:
+        loaded = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        if isinstance(loaded, dict) and isinstance(loaded.get("queue"), list):
+            state.update(loaded)
+    except Exception:
+        pass
+
     warnings = []
-    found = {}
     categories = []
-    checked = 0
+    checked_this_run = 0
+    price_diagnostics = 0
+    product_urls = set()
+    queue = list(state.get("queue", []))
+    cursor = int(state.get("cursor", 0))
+    checked_urls = set(state.get("checked_urls", []))
+    results = dict(state.get("products", {}))
+    failed_urls = dict(state.get("failed_urls", {}))
+
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        context = browser.new_context(
-            locale="de-DE", timezone_id="Europe/Berlin",
-            viewport={"width": 1440, "height": 1000},
-            # Use Chromium's native Windows user agent; do not advertise Linux from a Windows runner.
-        )
+        context = browser.new_context(locale="de-DE", timezone_id="Europe/Berlin",
+                                      viewport={"width": 1440, "height": 1000})
         page = context.new_page()
-        page.set_default_timeout(8000)
+        # Product detail pages only need HTML/JS for price extraction. Blocking
+        # heavy visual resources reduces navigation time on the home Windows runner.
+        def skip_heavy_resources(route):
+            request = route.request
+            if request.resource_type in ("image", "font", "media"):
+                route.abort()
+                return
+            if any(host in request.url.lower() for host in (
+                "google-analytics", "googletagmanager", "facebook.net",
+                "hotjar", "clarity.ms", "doubleclick"
+            )):
+                route.abort()
+                return
+            route.continue_()
+        page.route("**/*", skip_heavy_resources)
+        page.set_default_timeout(5000)
         page.set_default_navigation_timeout(TIMEOUT)
         deadline = time.monotonic() + MAX_RUNTIME_SECONDS
-        log(f"CORSO: collector started; hard time limit {MAX_RUNTIME_SECONDS // 60} min; navigation timeout {TIMEOUT // 1000}s")
+        log(f"CORSO: incremental collector; limit {MAX_RUNTIME_SECONDS // 60} min / {MAX_PRODUCTS_PER_RUN} products per run")
         try:
             login(page, email, password)
             log("CORSO login: successful (credentials hidden)")
-            # Do not make the public homepage a single point of failure:
-            # CORSO may return HTTP 403 for "/" even after a valid customer login.
-            # Start from the authenticated account page and continue with known
-            # catalogue categories even if that page is blocked.
             category_urls = {normalize_url(ROOT + x) for x in SEED_CATEGORIES}
-            account_page_url = ROOT + "/customer/account/index/"
             try:
-                account_data = collect_page(page, account_page_url)
+                account_data = collect_page(page, ROOT + "/customer/account/index/")
                 for u in account_data.get("nav_links", []):
                     normalized = normalize_url(u)
-                    if normalized:
-                        path = urlsplit(normalized).path.lower()
-                        first = path.split("/")[1] if len(path.split("/")) > 1 else ""
-                        if first not in EXCLUDED and path not in ("/",):
-                            category_urls.add(normalized)
+                    if normalized and not is_product_url(normalized):
+                        category_urls.add(normalized)
             except Exception as exc:
-                warnings.append(f"account page: {str(exc)[:220]}")
-                print(f"CORSO account page unavailable; continuing with seed categories: {str(exc)[:160]}")
-            category_urls = sorted(x for x in category_urls if x)[:MAX_CATEGORIES]
-            product_urls = set()
-            log(f"CORSO: {len(category_urls)} category URLs queued (limit {MAX_CATEGORIES})")
-            for category_index, category_url in enumerate(category_urls, 1):
+                warnings.append(f"account page: {str(exc)[:180]}")
+
+            category_queue = sorted(
+                u for u in category_urls if u and
+                not urlsplit(u).path.lower().startswith(("/brands", "/catalog", "/customer")) and
+                not is_product_url(u)
+            )
+            category_candidates = []
+            seen_categories = set()
+            idx = 0
+            log(f"CORSO: starting category discovery from {len(category_queue)} URLs")
+            while idx < len(category_queue) and len(category_candidates) < MAX_CATEGORIES:
                 if time.monotonic() >= deadline:
-                    warnings.append("Global time limit reached during category scan")
-                    log("CORSO: global time limit reached; stopping category scan")
+                    warnings.append("Time limit reached during category discovery")
                     break
-                log(f"CORSO: category {category_index}/{len(category_urls)}: {category_url}")
+                category_url = category_queue[idx]
+                idx += 1
+                if category_url in seen_categories:
+                    continue
+                seen_categories.add(category_url)
                 try:
                     data = collect_page(page, category_url)
-                    categories.append({"url": category_url, "title": data.get("title"), "product_links": len(data.get("product_links", []))})
-                    log(f"CORSO: category OK; product links={len(data.get('product_links', []))}")
+                    category_candidates.append(category_url)
+                    categories.append({"url": category_url, "title": data.get("title"),
+                                       "product_links": len(data.get("product_links", []))})
                     for item in data.get("products", []):
-                        url = normalize_url(item.get("url", ""))
-                        if url:
-                            item["url"] = url
-                            product_urls.add(url)
-                            if item.get("current_price") and item.get("discount") and item["discount"] >= MIN_DISCOUNT:
-                                item["checked_at"] = now()
-                                item["category"] = data.get("title") or category_url
-                                found[url] = item
-                    for url in data.get("product_links", []):
-                        normalized = normalize_url(url)
-                        if normalized:
-                            product_urls.add(normalized)
+                        u = normalize_url(item.get("url", ""))
+                        if u and is_product_url(u):
+                            product_urls.add(u)
+                    for u in data.get("product_links", []):
+                        u = normalize_url(u)
+                        if u and is_product_url(u):
+                            product_urls.add(u)
+                    for u in data.get("pagination_links", []):
+                        u = normalize_url(u)
+                        if u and not is_product_url(u) and u not in seen_categories and u not in category_queue:
+                            category_queue.append(u)
                 except Exception as exc:
-                    error_text = str(exc)
-                    warnings.append(f"{category_url}: {error_text[:220]}")
-                    # A site-wide 403 from nginx is not a missing category.
-                    # Stop this pass instead of sending the same blocked request
-                    # to dozens of other category URLs.
-                    if "HTTP 403" in error_text:
-                        log("CORSO category access is blocked (HTTP 403). Stopping immediately; saved catalogue will not be replaced.")
+                    warnings.append(f"{category_url}: {str(exc)[:180]}")
+                    if "HTTP 403" in str(exc):
+                        log("CORSO category scan received HTTP 403; retaining progress.")
                         break
-            product_urls = sorted(product_urls)[:MAX_PRODUCTS_TO_VISIT]
-            log(f"CORSO: {len(categories)} category pages scanned; {len(product_urls)} product URLs discovered")
-            for index, url in enumerate(product_urls, 1):
-                if time.monotonic() >= deadline:
-                    warnings.append("Global time limit reached during product scan")
-                    log("CORSO: global time limit reached; stopping product scan")
-                    break
-                if index == 1 or index % 10 == 0:
-                    log(f"CORSO: product {index}/{len(product_urls)}: {url}")
-                try:
-                    response = page.goto(url, wait_until="domcontentloaded", timeout=TIMEOUT)
-                    if response and response.status == 403:
-                        warnings.append(f"{url}: HTTP 403")
-                        log("CORSO product access returned HTTP 403; stopping immediately.")
-                        break
-                    if response and response.status >= 400:
-                        warnings.append(f"{url}: HTTP {response.status}")
-                        continue
+            log(f"CORSO: scanned {len(category_candidates)} category pages; discovered {len(product_urls)} product URLs")
+
+            old_queue = [u for u in queue if is_product_url(u)]
+            old_set = set(old_queue)
+            queue = old_queue + sorted(u for u in product_urls if u not in old_set)
+            cursor = min(cursor, len(old_queue))
+            log(f"CORSO: discovered {len(product_urls)} products; queued {len(queue)}; cursor {cursor}; already checked {len(checked_urls)}")
+
+            # Reuse the authenticated session state across a small number of
+            # independent worker browsers. Playwright's sync API is not thread-safe,
+            # so every worker owns its own Playwright/browser/context/page.
+            auth_state = context.storage_state()
+            worker_count = 3
+            claim_lock = threading.Lock()
+            save_lock = threading.Lock()
+            next_index = [cursor]
+            checked_count = [0]
+            diagnostic_count = [0]
+            stop_workers = [False]
+
+            def save_checkpoint():
+                STATE_DIR.mkdir(parents=True, exist_ok=True)
+                STATE_FILE.write_text(json.dumps({
+                    "queue": queue, "cursor": cursor, "products": results,
+                    "checked_urls": sorted(checked_urls), "failed_urls": failed_urls,
+                    "updated_at": now()
+                }, ensure_ascii=False), encoding="utf-8")
+
+            def worker(worker_id):
+                nonlocal cursor
+                with sync_playwright() as worker_playwright:
+                    worker_browser = worker_playwright.chromium.launch(headless=True)
+                    worker_context = worker_browser.new_context(
+                        locale="de-DE", timezone_id="Europe/Berlin",
+                        viewport={"width": 1440, "height": 1000},
+                        storage_state=auth_state
+                    )
+                    worker_page = worker_context.new_page()
+                    worker_page.set_default_timeout(5000)
+                    worker_page.set_default_navigation_timeout(10000)
+
+                    def worker_skip_resources(route):
+                        request = route.request
+                        if request.resource_type in ("image", "font", "media"):
+                            route.abort()
+                        elif any(host in request.url.lower() for host in (
+                            "google-analytics", "googletagmanager", "facebook.net",
+                            "hotjar", "clarity.ms", "doubleclick"
+                        )):
+                            route.abort()
+                        else:
+                            route.continue_()
+                    worker_page.route("**/*", worker_skip_resources)
+
                     try:
-                        page.wait_for_function("() => !!document.querySelector('h1') || (document.body?.innerText || '').length > 100", timeout=WAIT)
-                    except Exception:
-                        pass
-                    detail = page.evaluate(DETAIL_JS)
-                    current, old, discount = detail.get("current_price"), detail.get("old_price"), detail.get("discount")
-                    if not discount and current and old and old > current:
-                        discount = round((1 - current / old) * 100, 1)
-                    if current and discount is not None and discount >= MIN_DISCOUNT:
-                        found[url] = {
-                            "title": detail.get("title") or urlsplit(url).path.rsplit("/", 1)[-1],
-                            "url": url, "image": detail.get("image"),
-                            "current_price": round(current, 2),
-                            "old_price": round(old, 2) if old else None,
-                            "discount": round(discount, 1),
-                            "category": next((c["title"] for c in categories if urlsplit(c["url"]).path in urlsplit(url).path), "CORSO"),
-                            "checked_at": now()
-                        }
-                    checked += 1
-                    if index % 50 == 0:
-                        log(f"CORSO detail pages checked: {index}/{len(product_urls)}; 50%+ deals: {len(found)}")
-                except Exception as exc:
-                    warnings.append(f"{url}: {str(exc)[:180]}")
-                if index % 20 == 0:
-                    time.sleep(0.15)
+                        while time.monotonic() < deadline:
+                            with claim_lock:
+                                if stop_workers[0] or checked_count[0] >= MAX_PRODUCTS_PER_RUN:
+                                    break
+                                while next_index[0] < len(queue) and queue[next_index[0]] in checked_urls:
+                                    next_index[0] += 1
+                                if next_index[0] >= len(queue):
+                                    break
+                                index = next_index[0]
+                                next_index[0] += 1
+                                url = queue[index]
+                            try:
+                                response = worker_page.goto(
+                                    url, wait_until="domcontentloaded", timeout=10000
+                                )
+                                if response and response.status == 404:
+                                    with claim_lock:
+                                        warnings.append(f"{url}: HTTP 404; skipped")
+                                        checked_urls.add(url)
+                                        failed_urls.pop(url, None)
+                                        checked_count[0] += 1
+                                    continue
+                                if response and response.status >= 400:
+                                    with claim_lock:
+                                        failed_urls[url] = f"HTTP {response.status}"
+                                        warnings.append(f"{url}: HTTP {response.status}; retry next run")
+                                        if response.status in (403, 429):
+                                            stop_workers[0] = True
+                                    continue
+                                try:
+                                    worker_page.wait_for_selector("h1", state="attached", timeout=1500)
+                                except Exception:
+                                    pass
+                                detail = worker_page.evaluate(DETAIL_JS)
+                                current, old = detail.get("current_price"), detail.get("old_price")
+                                title = (detail.get("title") or "").strip()
+                                image = detail.get("image")
+                                discount = round((1 - current / old) * 100, 1) if current and old and old > current else None
+
+                                with claim_lock:
+                                    if diagnostic_count[0] < 5:
+                                        log("CORSO PRICE SAMPLE: " + json.dumps({
+                                            "title_found": bool(title), "current_price": current,
+                                            "old_price": old, "discount_percent": discount,
+                                            "image_found": bool(image)
+                                        }, ensure_ascii=False))
+                                        diagnostic_count[0] += 1
+                                    if (current and old and discount is not None and
+                                        discount >= MIN_DISCOUNT and len(title) >= 4 and image and
+                                        image.startswith(("https://", "http://"))):
+                                        results[url] = {
+                                            "title": title, "url": url, "image": image,
+                                            "current_price": round(current, 2),
+                                            "old_price": round(old, 2),
+                                            "discount": round(discount, 1),
+                                            "category": "CORSO", "checked_at": now()
+                                        }
+                                    else:
+                                        results.pop(url, None)
+                                    checked_urls.add(url)
+                                    failed_urls.pop(url, None)
+                                    checked_count[0] += 1
+                                    while cursor < len(queue) and queue[cursor] in checked_urls:
+                                        cursor += 1
+                                    if checked_count[0] % 10 == 0:
+                                        log(
+                                            f"CORSO: checked this run {checked_count[0]}; "
+                                            f"total {len(checked_urls)}/{len(queue)}; "
+                                            f"deals 50%+: {len(results)}"
+                                        )
+                                        save_checkpoint()
+                            except Exception as exc:
+                                with claim_lock:
+                                    failed_urls[url] = str(exc)[:180]
+                                    warnings.append(f"{url}: {str(exc)[:180]}; retry next run")
+                    finally:
+                        worker_context.close()
+                        worker_browser.close()
+
+            log(f"CORSO: checking product pages with {worker_count} parallel workers")
+            with ThreadPoolExecutor(max_workers=worker_count) as pool:
+                futures = [pool.submit(worker, worker_id) for worker_id in range(worker_count)]
+                for future in futures:
+                    future.result()
+            checked_this_run = checked_count[0]
+            while cursor < len(queue) and queue[cursor] in checked_urls:
+                cursor += 1
+            save_checkpoint()
+
         finally:
             context.close()
             browser.close()
 
-    products = sorted(found.values(), key=lambda x: (-x["discount"], x["title"].casefold()))
-    # Do not replace a previously useful catalogue with an empty or failed login result.
-    if not products:
-        log("CORSO DIAGNOSTICS — category scan failures:")
-        for warning in warnings[:30]:
-            log(f"  - {warning}")
-        if not warnings:
-            log("  - No page errors were recorded; check product-card selectors and account price visibility.")
-        log(f"CORSO DIAGNOSTICS — categories discovered: {len(category_urls)}; category pages scanned: {len(categories)}; product URLs: {len(product_urls)}; product details checked: {checked}")
-        raise RuntimeError("CORSO login worked, but no verified products with 50%+ discount and readable prices were found; existing catalogue was not overwritten. See CORSO DIAGNOSTICS above.")
-    result = {
-        "store": "CORSO", "source": ROOT, "minimum_discount": MIN_DISCOUNT,
-        "collection_status": "complete" if not warnings else "partial",
-        "collection_message": f"Проверено страниц товаров: {checked}. Найдено товаров со скидкой 50%+: {len(products)}.",
-        "checked_at": now(), "categories_discovered": len(category_urls),
-        "categories_scanned": len(categories), "product_pages_scanned": checked,
-        "products_count": len(products), "warnings": warnings[:100],
-        "categories": categories, "products": products
-    }
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    log("CORSO COLLECTION SUMMARY")
-    log(json.dumps({k: result[k] for k in ("collection_status","collection_message","categories_discovered","categories_scanned","product_pages_scanned","products_count","warnings")}, ensure_ascii=False, indent=2))
+    complete = cursor >= len(queue)
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    STATE_FILE.write_text(json.dumps({
+        "queue": queue, "cursor": cursor, "products": results,
+        "checked_urls": sorted(checked_urls), "failed_urls": failed_urls,
+        "updated_at": now()
+    }, ensure_ascii=False), encoding="utf-8")
+
+    deals = sorted(results.values(), key=lambda x: (-x["discount"], x["title"].casefold()))
+    if deals or not previous.get("products"):
+        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+        OUTPUT.write_text(json.dumps({
+            "store": "CORSO", "source": ROOT, "minimum_discount": MIN_DISCOUNT,
+            "collection_status": "complete" if complete else "partial",
+            "collection_message": f"Проверено {len(checked_urls)} из {len(queue)} товаров; найдено скидок 50%+: {len(deals)}. " +
+                                  ("Обход завершён." if complete else "Проверка продолжится при следующем запуске."),
+            "checked_at": now(), "categories_discovered": len(category_candidates) if 'category_candidates' in locals() else 0,
+            "categories_scanned": len(categories), "product_pages_scanned": len(checked_urls),
+            "products_count": len(deals), "warnings": warnings[:100],
+            "categories": categories, "products": deals
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    log("CORSO INCREMENTAL SUMMARY")
+    log(json.dumps({"status": "complete" if complete else "partial",
+                    "checked_this_run": checked_this_run, "checked_total": len(checked_urls),
+                    "queue_total": len(queue), "remaining": max(0, len(queue) - cursor),
+                    "products_50_plus": len(deals), "retry_pending": len(failed_urls),
+                    "checkpoint": str(STATE_FILE)}, ensure_ascii=False, indent=2))
+    for warning in warnings[:20]:
+        log("CORSO WARNING: " + warning)
 
 if __name__ == "__main__":
     main()
