@@ -10,6 +10,8 @@ import json
 import os
 import re
 import time
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
@@ -150,13 +152,13 @@ DETAIL_JS = r"""
   const parsePrice = value => {
     if (value == null || value === '') return null;
     if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? value : null;
-    let raw = String(value).replace(/[^\\d,.-]/g, '');
+    let raw = String(value).replace(/[^\d,.-]/g, '');
     if (!raw) return null;
     if (raw.includes(',')) {
-      raw = raw.replace(/\\./g, '').replace(',', '.');
-    } else if ((raw.match(/\\./g) || []).length > 1) {
-      raw = raw.replace(/\\./g, '');
-    } else if (/\\.\\d{3}$/.test(raw)) {
+      raw = raw.replace(/\./g, '').replace(',', '.');
+    } else if ((raw.match(/\./g) || []).length > 1) {
+      raw = raw.replace(/\./g, '');
+    } else if (/\.\d{3}$/.test(raw)) {
       raw = raw.replace(/\\./g, '');
     }
     const n = Number(raw);
@@ -493,64 +495,141 @@ def main():
             cursor = min(cursor, len(old_queue))
             log(f"CORSO: discovered {len(product_urls)} products; queued {len(queue)}; cursor {cursor}; already checked {len(checked_urls)}")
 
-            while cursor < len(queue) and checked_this_run < MAX_PRODUCTS_PER_RUN and time.monotonic() < deadline:
-                url = queue[cursor]
-                if url in checked_urls:
-                    cursor += 1
-                    continue
-                try:
-                    # Heavy visual resources are blocked above; keep the DOM-ready
-                    # navigation event but cap slow individual product loads.
-                    response = page.goto(url, wait_until="domcontentloaded", timeout=10000)
-                    if response and response.status == 404:
-                        warnings.append(f"{url}: HTTP 404; skipped")
-                        checked_urls.add(url)
-                        failed_urls.pop(url, None)
-                        cursor += 1
-                        checked_this_run += 1
-                        continue
-                    if response and response.status >= 400:
-                        failed_urls[url] = f"HTTP {response.status}"
-                        warnings.append(f"{url}: HTTP {response.status}; retry next run")
-                        break
-                    try:
-                        page.wait_for_selector("h1", state="attached", timeout=2000)
-                    except Exception:
-                        pass
-                    detail = page.evaluate(DETAIL_JS)
-                    current, old = detail.get("current_price"), detail.get("old_price")
-                    title, image = (detail.get("title") or "").strip(), detail.get("image")
-                    discount = round((1 - current / old) * 100, 1) if current and old and old > current else None
-                    if price_diagnostics < 5:
-                        log("CORSO PRICE SAMPLE: " + json.dumps({
-                            "title_found": bool(title), "current_price": current,
-                            "old_price": old, "discount_percent": discount,
-                            "image_found": bool(image)
-                        }, ensure_ascii=False))
-                        price_diagnostics += 1
-                    if current and old and discount is not None and discount >= MIN_DISCOUNT and len(title) >= 4 and image and image.startswith(("https://", "http://")):
-                        results[url] = {"title": title, "url": url, "image": image,
-                                        "current_price": round(current, 2), "old_price": round(old, 2),
-                                        "discount": round(discount, 1), "category": "CORSO", "checked_at": now()}
-                    else:
-                        results.pop(url, None)
-                    checked_urls.add(url)
-                    failed_urls.pop(url, None)
-                    cursor += 1
-                    checked_this_run += 1
-                except Exception as exc:
-                    failed_urls[url] = str(exc)[:180]
-                    warnings.append(f"{url}: {str(exc)[:180]}; retry next run")
-                    break
+            # Reuse the authenticated session state across a small number of
+            # independent worker browsers. Playwright's sync API is not thread-safe,
+            # so every worker owns its own Playwright/browser/context/page.
+            auth_state = context.storage_state()
+            worker_count = 3
+            claim_lock = threading.Lock()
+            save_lock = threading.Lock()
+            next_index = [cursor]
+            checked_count = [0]
+            diagnostic_count = [0]
+            stop_workers = [False]
 
-                if checked_this_run % 10 == 0:
-                    log(f"CORSO: checked this run {checked_this_run}; total {len(checked_urls)}/{len(queue)}; deals 50%+: {len(results)}")
-                    STATE_DIR.mkdir(parents=True, exist_ok=True)
-                    STATE_FILE.write_text(json.dumps({
-                        "queue": queue, "cursor": cursor, "products": results,
-                        "checked_urls": sorted(checked_urls), "failed_urls": failed_urls,
-                        "updated_at": now()
-                    }, ensure_ascii=False), encoding="utf-8")
+            def save_checkpoint():
+                STATE_DIR.mkdir(parents=True, exist_ok=True)
+                STATE_FILE.write_text(json.dumps({
+                    "queue": queue, "cursor": cursor, "products": results,
+                    "checked_urls": sorted(checked_urls), "failed_urls": failed_urls,
+                    "updated_at": now()
+                }, ensure_ascii=False), encoding="utf-8")
+
+            def worker(worker_id):
+                with sync_playwright() as worker_playwright:
+                    worker_browser = worker_playwright.chromium.launch(headless=True)
+                    worker_context = worker_browser.new_context(
+                        locale="de-DE", timezone_id="Europe/Berlin",
+                        viewport={"width": 1440, "height": 1000},
+                        storage_state=auth_state
+                    )
+                    worker_page = worker_context.new_page()
+                    worker_page.set_default_timeout(5000)
+                    worker_page.set_default_navigation_timeout(10000)
+
+                    def worker_skip_resources(route):
+                        request = route.request
+                        if request.resource_type in ("image", "font", "media"):
+                            route.abort()
+                        elif any(host in request.url.lower() for host in (
+                            "google-analytics", "googletagmanager", "facebook.net",
+                            "hotjar", "clarity.ms", "doubleclick"
+                        )):
+                            route.abort()
+                        else:
+                            route.continue_()
+                    worker_page.route("**/*", worker_skip_resources)
+
+                    try:
+                        while time.monotonic() < deadline:
+                            with claim_lock:
+                                if stop_workers[0] or checked_count[0] >= MAX_PRODUCTS_PER_RUN:
+                                    break
+                                while next_index[0] < len(queue) and queue[next_index[0]] in checked_urls:
+                                    next_index[0] += 1
+                                if next_index[0] >= len(queue):
+                                    break
+                                index = next_index[0]
+                                next_index[0] += 1
+                                url = queue[index]
+                            try:
+                                response = worker_page.goto(
+                                    url, wait_until="domcontentloaded", timeout=10000
+                                )
+                                if response and response.status == 404:
+                                    with claim_lock:
+                                        warnings.append(f"{url}: HTTP 404; skipped")
+                                        checked_urls.add(url)
+                                        failed_urls.pop(url, None)
+                                        checked_count[0] += 1
+                                    continue
+                                if response and response.status >= 400:
+                                    with claim_lock:
+                                        failed_urls[url] = f"HTTP {response.status}"
+                                        warnings.append(f"{url}: HTTP {response.status}; retry next run")
+                                        if response.status in (403, 429):
+                                            stop_workers[0] = True
+                                    continue
+                                try:
+                                    worker_page.wait_for_selector("h1", state="attached", timeout=1500)
+                                except Exception:
+                                    pass
+                                detail = worker_page.evaluate(DETAIL_JS)
+                                current, old = detail.get("current_price"), detail.get("old_price")
+                                title = (detail.get("title") or "").strip()
+                                image = detail.get("image")
+                                discount = round((1 - current / old) * 100, 1) if current and old and old > current else None
+
+                                with claim_lock:
+                                    if diagnostic_count[0] < 5:
+                                        log("CORSO PRICE SAMPLE: " + json.dumps({
+                                            "title_found": bool(title), "current_price": current,
+                                            "old_price": old, "discount_percent": discount,
+                                            "image_found": bool(image)
+                                        }, ensure_ascii=False))
+                                        diagnostic_count[0] += 1
+                                    if (current and old and discount is not None and
+                                        discount >= MIN_DISCOUNT and len(title) >= 4 and image and
+                                        image.startswith(("https://", "http://"))):
+                                        results[url] = {
+                                            "title": title, "url": url, "image": image,
+                                            "current_price": round(current, 2),
+                                            "old_price": round(old, 2),
+                                            "discount": round(discount, 1),
+                                            "category": "CORSO", "checked_at": now()
+                                        }
+                                    else:
+                                        results.pop(url, None)
+                                    checked_urls.add(url)
+                                    failed_urls.pop(url, None)
+                                    checked_count[0] += 1
+                                    while cursor < len(queue) and queue[cursor] in checked_urls:
+                                        cursor += 1
+                                    if checked_count[0] % 10 == 0:
+                                        log(
+                                            f"CORSO: checked this run {checked_count[0]}; "
+                                            f"total {len(checked_urls)}/{len(queue)}; "
+                                            f"deals 50%+: {len(results)}"
+                                        )
+                                        save_checkpoint()
+                            except Exception as exc:
+                                with claim_lock:
+                                    failed_urls[url] = str(exc)[:180]
+                                    warnings.append(f"{url}: {str(exc)[:180]}; retry next run")
+                    finally:
+                        worker_context.close()
+                        worker_browser.close()
+
+            log(f"CORSO: checking product pages with {worker_count} parallel workers")
+            with ThreadPoolExecutor(max_workers=worker_count) as pool:
+                futures = [pool.submit(worker, worker_id) for worker_id in range(worker_count)]
+                for future in futures:
+                    future.result()
+            checked_this_run = checked_count[0]
+            while cursor < len(queue) and queue[cursor] in checked_urls:
+                cursor += 1
+            save_checkpoint()
+
         finally:
             context.close()
             browser.close()
