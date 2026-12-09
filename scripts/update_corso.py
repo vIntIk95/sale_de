@@ -185,12 +185,17 @@ DETAIL_JS = r"""
 
   const priceSelectors = [
     '[itemprop="price"]','meta[property="product:price:amount"]',
-    '.price--content','.product--price','.price-unit','.price'
+    '[data-price-amount][data-price-type="finalPrice"]',
+    '[data-price-amount]','.price--content','.product--price',
+    '.price-unit','.special-price .price','.price'
   ];
   for (const selector of priceSelectors) {
     const el = document.querySelector(selector);
     if (!el) continue;
-    current = current || parsePrice(el.getAttribute('content') || el.innerText || el.textContent);
+    current = current || parsePrice(
+      el.getAttribute('content') || el.getAttribute('data-price-amount') ||
+      el.innerText || el.textContent
+    );
     if (current) break;
   }
   const body = clean(document.body?.innerText);
@@ -201,11 +206,19 @@ DETAIL_JS = r"""
     const n = Number(match[1].replace(/\./g, '').replace(',', '.'));
     if (Number.isFinite(n) && n > 0 && !prices.includes(n)) prices.push(n);
   }
-  const oldSelectors = ['del','s','.price--discount-old','.price--old','.list-price','[class*="crossed"]'];
+  const oldSelectors = [
+    'del','s','[data-price-type="oldPrice"]',
+    '.old-price','.old-price .price','.price--discount-old',
+    '.price--old','.list-price','.rrp-price',
+    '[class*="old-price"]','[class*="crossed"]','[class*="strike"]'
+  ];
   for (const selector of oldSelectors) {
     const el = document.querySelector(selector);
     if (!el) continue;
-    old = parsePrice(el.innerText || el.textContent);
+    old = parsePrice(
+      el.getAttribute('content') || el.getAttribute('data-price-amount') ||
+      el.innerText || el.textContent
+    );
     if (old) break;
   }
   if (!current && prices.length) current = prices[0];
