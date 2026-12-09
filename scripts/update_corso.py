@@ -516,6 +516,7 @@ def main():
                 }, ensure_ascii=False), encoding="utf-8")
 
             def worker(worker_id):
+                nonlocal cursor
                 with sync_playwright() as worker_playwright:
                     worker_browser = worker_playwright.chromium.launch(headless=True)
                     worker_context = worker_browser.new_context(
